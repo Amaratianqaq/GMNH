@@ -224,6 +224,12 @@ setblock 1 72 6 gtceu:gmnh_brass_overpressure_furnace
 - 当前所有 `gmnh:` 贴图都是**占位稿**，待重画：`kubejs/assets/gmnh/textures/block/brass_overpressure_casing.png`（炉壁）、`.../block/machines/brass_overpressure_furnace/overlay_front*.png`（controller 正面四态）、`.../block/machines/grace_refining_tower/overlay_front*.png`（塔正面四态）。改完贴图后游戏内 `F3+T` 重载资源即可看效果（没改 startup 脚本时）。
 - **不要覆盖 `gtceu:` 原版**：之前的 steam 总线/蒸汽仓模型与 steel 外壳贴图覆盖已全部撤回，`tools/draw_g1_textures.py` 也只写 gmnh 目录。
 
+### 黄铜贴图候选 v1（2026-12-28，待定稿）
+
+- 预览：[art-candidates/brass-v1/preview.png](../art-candidates/brass-v1/preview.png)；说明：[README.md](../art-candidates/brass-v1/README.md)。
+- 做法：以 GTCEu 7.0.2 原版 `bronze/top`（炉壁）、`steam_oven`（熔炉正面四态）、`steam_grinder`（塔正面四态）的构图/明度为参考，把 bronze 8 阶亮度重映射为黄铜 8 阶（`#5D421B → … → #F4C75A`）；不修改原版贴图。
+- **状态：仅候选，尚未替换 `gmnh:` 占位稿，也未同步实例**。塔 active 目前取原动画首帧静态。确认后才会替换并提交。
+
 ## 复现测试实例
 
 本机隔离实例位于 `D:\Game\PCL\.minecraft\versions\GMNH-1.21.1`（不在仓库内）：
