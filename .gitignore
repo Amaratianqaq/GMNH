@@ -6,3 +6,6 @@ data/
 *.iml
 .DS_Store
 Thumbs.db
+
+.backups/
+.tmp_ref/

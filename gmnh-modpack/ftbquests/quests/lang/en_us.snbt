@@ -1,0 +1,80 @@
+{
+	chapter.1A2B3C4D5E6F7001.title: "G0：原初期 · 炉火初燃"
+	chapter.1A2B3C4D5E6F7002.title: "G1：青铜蒸汽期 · 炉泪"
+	chapter_group.1A2B3C4D5E6F7000.title: "第一幕：炉火与铜汽"
+	quest.1A2B3C4D5E6F7101.quest_desc: [
+		"从这里开始。先砍树、做工作台和熔炉，再炼出第一块青铜。"
+	]
+	quest.1A2B3C4D5E6F7111.quest_desc: [
+		"砍下 8 块橡木原木。原木用来做木炭、工作台和熔炉。"
+	]
+	quest.1A2B3C4D5E6F7121.quest_desc: [
+		"用 4 块橡木木板合成工作台。"
+	]
+	quest.1A2B3C4D5E6F7131.quest_desc: [
+		"用 8 块圆石合成熔炉。"
+	]
+	quest.1A2B3C4D5E6F7141.quest_desc: [
+		"把橡木原木放进熔炉烧成木炭，先做 8 块。"
+	]
+	quest.1A2B3C4D5E6F7151.quest_desc: [
+		"烧出石头，再用 4 块石头合成 4 块石砖。"
+	]
+	quest.1A2B3C4D5E6F7161.quest_desc: [
+		"任务需要 4 块铜锭和 2 块锡锭。铜来自原版铜矿，锡来自 GTCEu 锡矿。"
+	]
+	quest.1A2B3C4D5E6F7171.quest_desc: [
+		"3 铜锭 + 1 锡锭在工作台直接合成 4 块青铜锭。还没有合金设备时先用这个。"
+	]
+	quest.1A2B3C4D5E6F7181.quest_desc: [
+		"用石砖、青铜锭、熔炉和铜锭做一台 GMNH 石窑。配方在 JEI 里搜“GMNH 石窑”。"
+	]
+	quest.1A2B3C4D5E6F7191.quest_desc: [
+		"用铜锭、玻璃和熔炉做一台低压蒸汽固体锅炉。把它放到石窑旁边，加水加煤，接上蒸汽管。"
+	]
+	quest.1A2B3C4D5E6F8101.quest_desc: [
+		"把低压固体锅炉接上水、燃料和蒸汽管道，给 GMNH 石窑供汽。跑通一次蒸汽配方后点下这个勾。"
+	]
+	quest.1A2B3C4D5E6F8111.quest_desc: [
+		"用 GMNH 石窑做出 16 块青铜锭。"
+	]
+	quest.1A2B3C4D5E6F8401.quest_desc: [
+		"用焦炉砖搭一台 GTCEu 焦炉，把煤炭烧成焦炭。"
+	]
+	quest.1A2B3C4D5E6F8411.quest_desc: [
+		"用焦炉烤出 32 块焦炭。炼钢和精炼都要用。"
+	]
+	quest.1A2B3C4D5E6F8421.quest_desc: [
+		"用耐火砖搭一台原始高炉，放在焦炉旁边。"
+	]
+	quest.1A2B3C4D5E6F8431.quest_desc: [
+		"在原始高炉里炼出 8 块钢锭。配方需要铁锭和焦炭。"
+	]
+	quest.1A2B3C4D5E6F8441.quest_desc: [
+		"用合金炉把铜和锌熔成黄铜，先备 16 块黄铜锭。黄铜块还能做成黄铜超压炉壁。"
+	]
+	quest.1A2B3C4D5E6F8451.quest_desc: [
+		"用钢锭把低压 GMNH 石窑升级成高压型。"
+	]
+	quest.1A2B3C4D5E6F8461.quest_desc: [
+		"用钢锭把低压固体锅炉升级成高压固体锅炉。"
+	]
+	quest.1A2B3C4D5E6F8471.quest_desc: [
+		"用黄铜锭、玻璃和高压 GMNH 石窑造一台黄铜超压熔炉。炉体用黄铜超压炉壁搭成 3×3×3，控制器放在顶面正中。"
+	]
+	quest.1A2B3C4D5E6F8481.quest_desc: [
+		"把普通烧制配方放进黄铜超压熔炉。每份烧制有 25% 概率额外产出 1 份炉泪粗矿，攒够 12 份。输出总线留出位置。"
+	]
+	quest.1A2B3C4D5E6F8491.quest_desc: [
+		"用钢锭、玻璃和黄铜块造一台炉泪精炼塔。它要接高压蒸汽。"
+	]
+	quest.1A2B3C4D5E6F84A1.quest_desc: [
+		"把 12 份炉泪粗矿、1 块钢锭和 2 份焦炭送进炉泪精炼塔，炼出 SC1 神赐金属锭。"
+	]
+	quest.1A2B3C4D5E6F84B1.quest_desc: [
+		"G1 阶段目标完成。把第一块 SC1 锭收好。"
+	]
+
+	task.1A2B3C4D5E6F8201.title: "低压锅炉正式点火"
+	task.1A2B3C4D5E6F85B1.title: "神赐初现"
+}

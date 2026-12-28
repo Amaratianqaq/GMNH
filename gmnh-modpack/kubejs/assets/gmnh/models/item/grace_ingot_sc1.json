@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "gmnh:item/grace_ingot_sc1"
+  }
+}

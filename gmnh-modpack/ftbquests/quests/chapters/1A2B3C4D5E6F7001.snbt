@@ -1,0 +1,143 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: ""
+	filename: "1a2b3c4d5e6f7001"
+	group: "1A2B3C4D5E6F7000"
+	id: "1A2B3C4D5E6F7001"
+	images: [ ]
+	order_index: 0
+	quest_links: [ ]
+	quests: [
+		{
+			id: "1A2B3C4D5E6F7101"
+			size: 1.5d
+			tasks: [{
+				id: "1A2B3C4D5E6F7201"
+				type: "checkmark"
+			}]
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["1A2B3C4D5E6F7101"]
+			id: "1A2B3C4D5E6F7111"
+			size: 1.5d
+			tasks: [{
+				count: 8L
+				id: "1A2B3C4D5E6F7211"
+				item: { count: 1, id: "minecraft:oak_log" }
+				type: "item"
+			}]
+			x: 3.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["1A2B3C4D5E6F7111"]
+			id: "1A2B3C4D5E6F7121"
+			size: 1.5d
+			tasks: [{
+				id: "1A2B3C4D5E6F7221"
+				item: { count: 1, id: "minecraft:crafting_table" }
+				type: "item"
+			}]
+			x: 6.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["1A2B3C4D5E6F7121"]
+			id: "1A2B3C4D5E6F7131"
+			size: 1.5d
+			tasks: [{
+				id: "1A2B3C4D5E6F7231"
+				item: { count: 1, id: "minecraft:furnace" }
+				type: "item"
+			}]
+			x: 9.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["1A2B3C4D5E6F7131"]
+			id: "1A2B3C4D5E6F7141"
+			size: 1.5d
+			tasks: [{
+				count: 8L
+				id: "1A2B3C4D5E6F7241"
+				item: { count: 1, id: "minecraft:charcoal" }
+				type: "item"
+			}]
+			x: 12.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["1A2B3C4D5E6F7141"]
+			id: "1A2B3C4D5E6F7151"
+			size: 1.5d
+			tasks: [{
+				count: 4L
+				id: "1A2B3C4D5E6F7251"
+				item: { count: 1, id: "minecraft:stone_bricks" }
+				type: "item"
+			}]
+			x: 15.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["1A2B3C4D5E6F7151"]
+			id: "1A2B3C4D5E6F7161"
+			size: 1.5d
+			tasks: [
+				{
+					count: 4L
+					id: "1A2B3C4D5E6F7261"
+					item: { count: 1, id: "minecraft:copper_ingot" }
+					type: "item"
+				}
+				{
+					count: 2L
+					id: "1A2B3C4D5E6F7262"
+					item: { count: 1, id: "gtceu:tin_ingot" }
+					type: "item"
+				}
+			]
+			x: 15.0d
+			y: 3.5d
+		}
+		{
+			dependencies: ["1A2B3C4D5E6F7161"]
+			id: "1A2B3C4D5E6F7171"
+			size: 1.5d
+			tasks: [{
+				count: 4L
+				id: "1A2B3C4D5E6F7271"
+				item: { count: 1, id: "gtceu:bronze_ingot" }
+				type: "item"
+			}]
+			x: 12.0d
+			y: 3.5d
+		}
+		{
+			dependencies: ["1A2B3C4D5E6F7171"]
+			id: "1A2B3C4D5E6F7181"
+			size: 1.5d
+			tasks: [{
+				id: "1A2B3C4D5E6F7281"
+				item: { count: 1, id: "gtceu:lp_gmnh_stone_kiln" }
+				type: "item"
+			}]
+			x: 9.0d
+			y: 3.5d
+		}
+		{
+			dependencies: ["1A2B3C4D5E6F7181"]
+			id: "1A2B3C4D5E6F7191"
+			size: 1.5d
+			tasks: [{
+				id: "1A2B3C4D5E6F7291"
+				item: { count: 1, id: "gtceu:lp_steam_solid_boiler" }
+				type: "item"
+			}]
+			x: 6.0d
+			y: 3.5d
+		}
+	]
+}

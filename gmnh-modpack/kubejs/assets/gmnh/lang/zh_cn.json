@@ -1,0 +1,7 @@
+{
+  "block.gmnh.brass_overpressure_casing": "黄铜超压炉壁",
+  "item.gmnh.brass_overpressure_casing": "黄铜超压炉壁",
+  "item.gmnh.raw_grace_ore": "炉泪粗矿",
+  "item.gmnh.grace_ingot_sc1": "神赐金属锭 · SC1",
+  "recipe_type.gtceu.gmnh_grace_refining": "炉泪精炼"
+}

@@ -2,14 +2,14 @@
 
 | 项目 | 内容 |
 |---|---|
-| 文档版本 | 2.19（2026-12-19；G1–G8 已确认，Java 21 + Swing/Java2D 桌面客户端；Minecraft 式第一/第三人称全视距世界 + 右侧 7³ 剖切检视；本次修复贴墙近裁剪/可见面缓存与 1 格高台阶跳跃，见 §1.10） |
+| 文档版本 | 2.25（2026-12-28；**方向转为 Minecraft 整合包**；**G0「原初期」10 任务与 G1「青铜蒸汽期」8 任务已实装并验证**（18 个 FTB 任务；G1 改版为滤芯副产物→金色粗矿→SC1 锭，神赐金属锭用 MC 锭形并随纯度变浅）。品牌路线已确认“元数据 fork、保留 gtceu ID”，发布目标为**非商业整合包**；血魔法选用 **NeoVitae** 并复用其 **Meteo 坠星仪式**，空间恶魔仅作文本设定。版本/加载器/mod 清单见 [modpack-foundation.md](plans/modpack-foundation.md)，G0–G7 时代与后续 7 阶段预留见 [gregmagic-progression.md](plans/gregmagic-progression.md)。此前 Java 桌面客户端保留为规则与表现验证原型，见 §1.10） |
 | 目标名称 | **GMNH（Greg Magic New Horizon）** |
 | 出品方设定 | Gray "Magic" Technology Co., Ltd. |
-| 目标平台 | PC 上独立运行的离线软件；不依赖局域网、网页或浏览器；**技术栈定为 Java 21 + Swing/Java2D（`gmnh-desktop`）** |
+| 目标平台 | **Minecraft Java Edition 1.21.1 + NeoForge 21.1.x 整合包 + GMNH Core mod**（2026-12-22 转向；替代此前自研 Java 桌面端方案） |
 | 内容范围 | 蒸汽时代及之前与 GTNH 同线的石器/青铜/蒸汽；蒸汽之后逐步进入奇术与魔法 |
-| 当前代码状态 | **`gmnh-desktop` 独立 Java 桌面客户端已可运行**（29 方块 / 16 物品 / 9 配方 / 石窑；3D、移动/重力/跳跃、物品栏/背包）；旧网页原型 v0.2.0 + W1.2/W1.3（commit `3d73366`）与旧 `game-core`/`game-server` 保留作迁移输入/历史，不再被桌面版依赖 |
+| 当前代码状态 | **方向：Minecraft 整合包**（尚无整合包文件，选型见 [modpack-foundation.md](plans/modpack-foundation.md)）。`gmnh-desktop` 独立 Java 客户端已可运行但转为规则/表现验证原型；旧网页原型与旧 `game-core`/`game-server` 保留作历史/迁移输入 |
 
-> 2026-12-19 主创已确认 **G1–G7** 并决定**启动技术栈迁移**；**G8 选为 Java 21 + Swing/Java2D 的独立离线桌面软件**。首次迁移见 [gmnh-desktop](../gmnh-desktop/README.md) 与 §1.10。旧网页代码仅保留作历史/迁移输入，桌面版运行时不需要它。
+> **2026-12-22 方向更新**：主创决定从自研桌面引擎转向 **Minecraft 1.21.1 + NeoForge 整合包 + 薄 GMNH Core mod**，优先复用 AE2、JEI/EMI、FTB Quests、JourneyMap 等现有生态。版本、候选 mod、加载器与开发工具见 [modpack-foundation.md](plans/modpack-foundation.md)。2026-12-19 的 G8“Java 桌面客户端”决定转为已完成的验证原型，见 [gmnh-desktop](../gmnh-desktop/README.md) 与 §1.10；旧网页代码保留作历史/迁移输入。
 >
 > **第 2 节起是旧网页原型（Gearbound Idle）的实现快照**，用于记录已有资产与迁移输入，不代表 GMNH 的最终架构、界面或世界模型。旧的 W1.4 计划也暂停，不能直接接着做。
 

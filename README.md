@@ -1,6 +1,6 @@
 # 齿轮长阶 · Gearbound Idle
 
-> **2026-12-19 迁移状态**：GMNH 已启动到独立 **Java 21 + Swing/Java2D** 桌面客户端的迁移，入口见 [gmnh-desktop/README.md](gmnh-desktop/README.md)。本 README 仍描述旧的 Gearbound Idle 网页/Spring 原型，仅作为历史与迁移输入；桌面版不依赖其中任何运行时。
+> **2026-12-22 方向**：GMNH 转向 **Minecraft Java Edition 1.21.1 + NeoForge 整合包 + GMNH Core mod**，优先复用 AE2、JEI/EMI、FTB Quests、JourneyMap 等现有 mod。候选 mod、加载器、版本与开发工具见 [整合包基础梳理](docs/plans/modpack-foundation.md)。此前的 [Java 桌面客户端](gmnh-desktop/README.md) 保留为规则与表现验证原型，不再作为主开发方向。本 README 仍描述旧的 Gearbound Idle 网页/Spring 原型，仅作历史与迁移输入。
 
 一款以 **Java 21** 为主要开发语言的单机放置工业游戏原型。界面借鉴梅尔沃放置的沉稳面板、技能式导航和低干扰挂机体验；流程借鉴 GTNH 的“多层中间品、套娃式加工、长线推进”，当前内容包的目标是走到 **蒸汽时代**，并为后续时代预留内容扩展接口。
 
