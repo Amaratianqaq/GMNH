@@ -1,6 +1,6 @@
 # GMNH 整合包 · G0「原初期」+ G1「青铜蒸汽期」纵切
 
-状态：已用 **PCL CE** 在测试实例中实跑机器、JSON 配方与 FTB 任务。G0 完成（10 个任务）。2026-12-28 按主创反馈把 G1 改成 **黄铜超压熔炉 + steel 阶段**：焦炉/原始高炉炼钢 → 高压设备用钢 → 黄铜超压熔炉的普通烧制概率副产炉泪粗矿 → 炉泪精炼塔 240 秒提纯 SC1。旧的集渣滤芯/超压炭化已删除。G1 共 **14 个任务**（G0+G1 合计 24 个）。2026-12-28 二改：副产从 ChanceLogic 汇总改成 **每份烧制独立 25% 掷骰**（每批 0~4 份）；炉体改用自绘 **黄铜超压炉壁** 方块；controller / 蒸汽总线 / 蒸汽仓 / 炉泪精炼塔使用自绘黄铜贴图，塔改用 3 输入槽独立配方类型。启动与世界加载已过，投料与 UI 待主创实测。
+状态：已用 **PCL CE** 在测试实例中实跑机器、JSON 配方与 FTB 任务。G0 完成（10 个任务）。2026-12-28 按主创反馈把 G1 改成 **黄铜超压熔炉 + steel 阶段**：焦炉/原始高炉炼钢 → 高压设备用钢 → 黄铜超压熔炉的普通烧制概率副产炉泪粗矿 → 炉泪精炼塔 240 秒提纯 SC1。旧的集渣滤芯/超压炭化已删除。G1 共 **14 个任务**（G0+G1 合计 24 个）。2026-12-28 二改：副产从 ChanceLogic 汇总改成 **每份烧制独立 25% 掷骰**（每批 0~4 份）；炉体改用 **黄铜超压炉壁** 方块；塔改用 3 输入槽独立配方类型。贴图先用 `gmnh:` 占位（待主创用像素工坊重画）；**不再覆盖任何 gtceu: 原版机器/总线/钢材贴图**（已回滚）。启动与世界加载已过，投料与 UI 待主创实测。
 
 ## 当前版本锁定
 
@@ -53,10 +53,10 @@
 - **只执行 `electric_furnace`（普通烧制）配方**，不执行 alloy_smelter 合金配方。示例：铜粉→铜锭，基础 10 秒；4 并行 + 蒸汽修正后 Jade 显示 15 秒、28 mB/t。
 - **副产物（真概率）**：机器自己的 recipe modifier 先调用 `SteamParallelMultiblockMachine.recipeModifier(machine, recipe)`，再 `.andThen(...)` 给 `outputs[ItemRecipeCapability.CAP]` 按 `modifiedRecipe.parallels` 逐份 `GTValues.RNG.nextInt(10000) < 2500` 掷骰，把成功次数 n 作为必出 Content（`chance == maxChance`，`Item.of('gmnh:raw_grace_ore', n)`）追加；n=0 不追加。**不写逐配方掉落表**，所有 electric_furnace 配方每份统一 25%、每份至多 1 份粗矿；4 并行每批 0~4 份，二项分布、期望 1 份。不再使用会被 ChanceLogic 汇总的 `Content.chance=2500`。
 - 机器输出上限 `addOutputLimit(ItemRecipeCapability.CAP, 2)`；实际放两条蒸汽输出总线：主产物进一条、炉泪粗矿进另一条（测试中铜锭去了东侧总线，粗矿去了 NW 角总线）。只有一格输出空间时多出来的粗矿会丢——所以 G1 任务提示“输出总线留出位置”。
-- 外观：`workableCasingModel('gmnh:block/brass_overpressure_casing','gmnh:block/machines/brass_overpressure_furnace')`，正面自绘 4 态 overlay 在 `kubejs/assets/gmnh/textures/block/machines/brass_overpressure_furnace/`（压力表+火膛，idle/active/emissive）；炉壁 16×16 黄铜铆接板及全部 PNG 用 [tools/draw_g1_textures.py](tools/draw_g1_textures.py) 生成。蒸汽入/出口总线与蒸汽仓的模型覆盖在 `kubejs/assets/gtceu/models/block/machine/`，casing 纹理替换为 `gmnh:block/brass_overpressure_casing`；`kubejs/assets/gtceu/textures/block/casings/steam/steel/{side,top,bottom}.png` 也覆盖成黄铜炉壁（全局：所有用 steel 高压外壳的 GTCEu 蒸汽机都会变黄铜）。物品 tooltip 写明 electric_furnace 与 25% 概率。
+- 外观（**占位贴图，待主创重画**）：`workableCasingModel('gmnh:block/brass_overpressure_casing','gmnh:block/machines/brass_overpressure_furnace')`；正面 4 态 overlay 与炉壁占位 PNG 都在 `kubejs/assets/gmnh/`，生成脚本 [tools/draw_g1_textures.py](tools/draw_g1_textures.py) 只写 gmnh: 自己目录，**绝不改 gtceu: 原版**。之前覆盖的 GTCEu steam 总线/蒸汽仓模型和 steel 外壳贴图已全部撤回（`git rm`），原版恢复。物品 tooltip 写 electric_furnace 与 25% 概率。
 - 合成配方 [g1_brass_overpressure_furnace.json](kubejs/data/gmnh/recipe/g1_brass_overpressure_furnace.json)：`BGB / GKG / BGB`，B=黄铜锭、G=玻璃、K=高压 GMNH 石窑。炉壁配方 [g1_brass_overpressure_casing.json](kubejs/data/gmnh/recipe/g1_brass_overpressure_casing.json)：`gtceu:brass_block` → `gmnh:brass_overpressure_casing`。
 
-![G1 自绘贴图预览：炉壁、黄铜超压熔炉正面（idle/active/active emissive）、炉泪精炼塔正面（idle/active/active emissive）](screenshots/g1-texture-preview.png)
+
 
 **改版前实测（2026-12-28 早先版本）**：在测试世界用指令搭出 3×3×3 黄铜壳 + 顶面控制器 + 北面蒸汽仓/西面输入总线/东面与 NW 输出总线，Jade 显示“结构已成型 无需维护”。creative tank（蒸汽）供汽后：
 - 放 8 铜粉：东侧总线铜锭 64→72（+8），NW 总线炉泪粗矿 +2；
@@ -71,7 +71,7 @@
 
 ![NW 输出总线：修正后两批测试共收到 3 份炉泪粗矿](screenshots/g1-brass-furnace-byproduct-bus.png)
 
-> ⚠ 以上 4 张图和数字是**改版前**（黄铜块壳体 + `Content.chance` 汇总 + 旧贴图）的记录。改成炉壁 / 自绘贴图 / 真概率后，本轮只通过了启动和世界加载冒烟（5/5 脚本 0 错误、30794 配方 0 失败、无 `Tried to set null recipe type`），尚未重新投料测试；新版的粗矿每批应为 0~4 份随机。
+> ⚠ 以上 4 张图和数字是**改版前**（黄铜块壳体 + `Content.chance` 汇总 + 旧贴图）的记录。改成炉壁 / 真概率后，本轮只通过了启动和世界加载冒烟（5/5 脚本 0 错误、30794 配方 0 失败、无 `Tried to set null recipe type`），尚未重新投料测试；新版的粗矿每批应为 0~4 份随机。
 
 ## 炉泪精炼塔
 
@@ -82,7 +82,7 @@
 - 配方 `gmnh:g1_grace_ingot_sc1`：**12 炉泪粗矿 + 1 钢锭 + 2 焦煤 → 1 神赐金属锭 SC1，duration 4800 tick（240 秒）**。
 - 合成配方 [g1_grace_refining_tower.json](kubejs/data/gmnh/recipe/g1_grace_refining_tower.json)：`SGS / GBG / SGS`，S=钢锭、G=玻璃、B=黄铜块。
 - 物品模型手动补在 [hp_gmnh_grace_refining_tower.json](kubejs/assets/gtceu/models/item/hp_gmnh_grace_refining_tower.json)（KubeJS steam builder 的 auto item model 缺文件）。
-- 外观：`workableSteamHullModel(true, 'gmnh:block/machines/grace_refining_tower')`，自绘 4 态正面 overlay（塔身 + 炉泪观察窗）在 `kubejs/assets/gmnh/textures/block/machines/grace_refining_tower/`；外壳由上面的 steel 黄铜覆盖贴图统一。物品 tooltip 写配方概要，配方 JSON 的 `type` 为 `gtceu:gmnh_grace_refining`。
+- 外观（**占位贴图，待主创重画**）：`workableSteamHullModel(true, 'gmnh:block/machines/grace_refining_tower')`，4 态正面 overlay 在 `kubejs/assets/gmnh/textures/block/machines/grace_refining_tower/`；外壳仍是 GTCEu 原版高压钢壳（未改原版贴图）。物品 tooltip 写配方概要，配方 JSON 的 `type` 为 `gtceu:gmnh_grace_refining`。
 
 **改版前实测（mixer 6 槽旧版）**：把塔临时放在 (1,71,5) 接 creative tank 的 South 输出，Jade 显示“炉泪精炼塔 / 蒸汽 16B”。放入 12 粗矿 + 1 钢锭 + 2 焦煤后开始运行，Jade 显示“17 / 240 s、配方输出：1× [神赐金属锭 · SC1]、无需维护”。（喂料放在 3×2 输入槽的同一排；放入第三样后配方立刻消耗并开始跑。）
 
@@ -217,6 +217,12 @@ setblock 1 72 6 gtceu:gmnh_brass_overpressure_furnace
 - “高压石窑/锅炉用钢锭升级”“黄铜超压熔炉/炉泪精炼塔合成”只验证了 JSON 加载与物品 ID；没有逐个走工作台的合成预览。
 - G2（电磁与空间恶魔）尚未开始；T0/T1 魔法金属材料/矿脉尚未开始。
 - 独立 `gmnh_stone_kiln` 配方类型、Java `gmnh-core` 仍后置；G3 NeoVitae 血魔法/坠星尚未安装（等 G1/G2）。还没有 `packwiz` manifest。
+
+## 贴图自绘工具：像素工坊
+
+- **ClastarStudio v1.2.0**（Pixel Workshop，MIT）：[GitHub Release](https://github.com/lyingice/ClastarStudio/releases/tag/v1.2.0)。本机已下载 Windows 便携包并解压到 `F:\GMNH\.tools\ClastarStudio-v1.2.0-portable\clastar-studio.exe`（SHA-256 校验与 Release 一致），桌面快捷方式「像素工坊」。
+- 当前所有 `gmnh:` 贴图都是**占位稿**，待重画：`kubejs/assets/gmnh/textures/block/brass_overpressure_casing.png`（炉壁）、`.../block/machines/brass_overpressure_furnace/overlay_front*.png`（controller 正面四态）、`.../block/machines/grace_refining_tower/overlay_front*.png`（塔正面四态）。改完贴图后游戏内 `F3+T` 重载资源即可看效果（没改 startup 脚本时）。
+- **不要覆盖 `gtceu:` 原版**：之前的 steam 总线/蒸汽仓模型与 steel 外壳贴图覆盖已全部撤回，`tools/draw_g1_textures.py` 也只写 gmnh 目录。
 
 ## 复现测试实例
 

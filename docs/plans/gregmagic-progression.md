@@ -111,8 +111,8 @@ Jade 提示最下方的 `GregTech` 来自 **GTCEu 的 mod 元数据 displayName*
 **气质**：黄铜按钮、压力表、铆钉、蒸汽呼啸；旧技术尚能解释一切，直到“炉泪”出现。
 
 - **当前实现（2026-12-28 二次改版，14 个 FTB 任务）**：低压锅炉点火 checkmark → 青铜×16 → GTCEu 焦炉 → 焦炭×32 → GTCEu 原始高炉 → 钢锭×8 → 黄铜锭×16 → 高压 GMNH 石窑 → 高压固体锅炉 → 黄铜超压熔炉 → 炉泪粗矿×12 → 炉泪精炼塔 → 神赐金属锭 SC1 → G1 结业 checkmark。**钢阶段**：复用焦炉/原始高炉，用 `gmnh:g1_steel_from_*` 覆盖 GTCEu 18 条内置快钢配方为 1 铁 + 2 焦炭 → 1 钢锭 240 秒（煤/木炭 360 秒）；高压石窑/高压锅炉升级改为 4 钢锭 + 4 玻璃 + 低压机器。
-- **黄铜超压熔炉**（`gtceu:gmnh_brass_overpressure_furnace`）：3×3×3 自绘 **黄铜超压炉壁**（`gmnh:brass_overpressure_casing`，block tag `gmnh:brass_furnace_casing`；中心空气，控制器在顶面中心），只执行 `electric_furnace` 普通烧制、4 并行；**每份烧制各自独立 25% 掷骰**额外产出 1 炉泪粗矿（recipe modifier 内按 parallels 用 `GTValues.RNG` 逐份判定，成功 n 次就追加 n 份必出 Content；4 并行每批 0~4 份、期望 1 份，不使用会被 ChanceLogic 汇总的 `Content.chance`），不写逐配方掉落表；需要两条蒸汽输出总线分装主产物与粗矿。控制器/蒸汽总线/蒸汽仓用自绘黄铜贴图（总线与高压 steel 外壳纹理为资源覆盖，全局生效）。
-- **炉泪精炼塔**（`gtceu:hp_gmnh_grace_refining_tower`）：高压单方块蒸汽机，自绘塔形 overlay；独立配方类型 `gtceu:gmnh_grace_refining`（3 输入槽，修掉 mixer 6 槽 UI 偏下）；**12 炉泪粗矿 + 1 钢锭 + 2 焦煤 → 1 `gmnh:grace_ingot_sc1`，4800 tick / 240 秒，8V/1A**。
+- **黄铜超压熔炉**（`gtceu:gmnh_brass_overpressure_furnace`）：3×3×3 **黄铜超压炉壁**（占位贴图待主创重画）（`gmnh:brass_overpressure_casing`，block tag `gmnh:brass_furnace_casing`；中心空气，控制器在顶面中心），只执行 `electric_furnace` 普通烧制、4 并行；**每份烧制各自独立 25% 掷骰**额外产出 1 炉泪粗矿（recipe modifier 内按 parallels 用 `GTValues.RNG` 逐份判定，成功 n 次就追加 n 份必出 Content；4 并行每批 0~4 份、期望 1 份，不使用会被 ChanceLogic 汇总的 `Content.chance`），不写逐配方掉落表；需要两条蒸汽输出总线分装主产物与粗矿。控制器/炉壁/塔正面用 `gmnh:` 占位贴图（待主创重画）；不覆盖 gtceu: 原版机器/总线/钢材贴图（之前的覆盖已撤回）。
+- **炉泪精炼塔**（`gtceu:hp_gmnh_grace_refining_tower`）：高压单方块蒸汽机，`gmnh:` 占位塔形 overlay（待重画）；独立配方类型 `gtceu:gmnh_grace_refining`（3 输入槽，修掉 mixer 6 槽 UI 偏下）；**12 炉泪粗矿 + 1 钢锭 + 2 焦煤 → 1 `gmnh:grace_ingot_sc1`，4800 tick / 240 秒，8V/1A**。
 - 旧的集渣滤芯 / 超压炭化（8 橡木木板+1 滤芯→8 木炭）流程、`gmnh:soot_filter` 物品及 `gmnh:sc1_grace_tear`/玻璃+锡配方已删除；木炭仍由 GMNH 石窑或普通熔炉产出。“GMNH 青铜锅炉 / 炉泪捕集器”仍留作未来风味机器。
 - **核心技术**：低压/高压蒸汽、青铜机壳、密封、热效率、压力容器。GTCEu 的蒸汽锅炉/管道/蒸汽机器照常接入。
 - **新增机器（从重要到装饰）**：

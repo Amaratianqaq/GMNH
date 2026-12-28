@@ -9,3 +9,7 @@ Thumbs.db
 
 .backups/
 .tmp_ref/
+
+.tools/
+
+__pycache__/

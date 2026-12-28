@@ -2,7 +2,8 @@
 
 Run:
     python tools/draw_g1_textures.py
-from the modpack root.  Outputs go to kubejs/assets/{gmnh,gtceu}/
+from the modpack root.  Outputs go to kubejs/assets/gmnh/ only; never touch
+the GTCEu original machine textures (those belong to the mod, not this pack).
 """
 from pathlib import Path
 from PIL import Image
@@ -232,9 +233,7 @@ def _tower_front(active: bool, emissive_only: bool) -> Image.Image:
 def main() -> None:
     casing = make_casing()
     save(casing, "gmnh/textures/block/brass_overpressure_casing.png")
-    # High-pressure steam hulls on this pack are brass: override the shared steel hull textures.
-    for face in ("side", "top", "bottom"):
-        save(casing, f"gtceu/textures/block/casings/steam/steel/{face}.png")
+    # 只写 gmnh: 自己的占位贴图；不要覆盖 gtceu: 原版机器 / 总线 / 钢外壳贴图。
 
     for suffix, active in (("", False), ("_active", True)):
         save(_furnace_front(active=active, emissive_only=False),
