@@ -7,9 +7,11 @@
 | 出品方设定 | Gray "Magic" Technology Co., Ltd. |
 | 目标平台 | **Minecraft Java Edition 1.21.1 + NeoForge 21.1.x 整合包 + GMNH Core mod**（2026-12-22 转向；替代此前自研 Java 桌面端方案） |
 | 内容范围 | 蒸汽时代及之前与 GTNH 同线的石器/青铜/蒸汽；蒸汽之后逐步进入奇术与魔法 |
-| 当前代码状态 | **Minecraft 整合包已有原型**：`gmnh-modpack/`（KubeJS 脚本 + FTB Quests + 自绘资源）已在测试实例跑过 G0/G1；选型见 [modpack-foundation.md](plans/modpack-foundation.md)。`gmnh-desktop` 独立 Java 客户端已可运行但转为规则/表现验证原型；旧网页原型与旧 `game-core`/`game-server` 保留作历史/迁移输入 |
+| 当前代码状态 | **Minecraft 整合包已有原型**：`gmnh-modpack/`（KubeJS 脚本 + FTB Quests + 自绘资源）已在测试实例跑过 G0/G1；选型见 [modpack-foundation.md](plans/modpack-foundation.md)。`gmnh-desktop` 独立 Java 客户端、旧网页原型与旧 `game-core`/`game-server` **均已停止开发**（2026-12-29），仅保留作规则/表现验证原型与历史/迁移输入 |
 
 > **2026-12-22 方向更新**：主创决定从自研桌面引擎转向 **Minecraft 1.21.1 + NeoForge 整合包 + 薄 GMNH Core mod**，优先复用 AE2、JEI/EMI、FTB Quests、JourneyMap 等现有生态。版本、候选 mod、加载器与开发工具见 [modpack-foundation.md](plans/modpack-foundation.md)。2026-12-19 的 G8“Java 桌面客户端”决定转为已完成的验证原型，见 [gmnh-desktop](../gmnh-desktop/README.md) 与 §1.10；旧网页代码保留作历史/迁移输入。
+>
+> **2026-12-29 状态**：**独立软件版本（旧 Java 桌面客户端与网页版/Spring 原型）已停止开发**，仅保留作历史/验证原型；当前只继续 Minecraft 整合包 + GMNH Core mod 方向。
 >
 > **第 2 节起是旧网页原型（Gearbound Idle）的实现快照**，用于记录已有资产与迁移输入，不代表 GMNH 的最终架构、界面或世界模型。旧的 W1.4 计划也暂停，不能直接接着做。
 
