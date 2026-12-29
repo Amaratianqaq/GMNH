@@ -32,6 +32,11 @@
 - **`/reload` 不能重载 startup_scripts**（只重载 server scripts 与配方）；改 startup 脚本必须退出重进。KubeJS 的 `/reload` 还会复用 Rhino 作用域，server script 里重复 `const` 会报 `redeclaration of var ...`，调试代码请用 var/唯一名。`ServerEvents.recipes` 里没有 `event.server`，`commandRegistry` 也不随 `/reload` 重新注册；测试用 `PlayerEvents.tick` + `event.player.level`（属性，不是方法）取世界。
 - creative tank 旧坑：对它空罐把空单元点入幽灵槽会触发 GTCEu `Cannot encode empty FluidStack` 存档报错，重启后 tank 的蒸汽会丢（读回来是 empty 1000）。本轮的测试储罐每次重启后都要用带蒸汽的 `gtceu:fluid_cell` 再点一次“流体”幽灵槽并点“已激活”。
 
+## 多方块机器设计约定（2026-12-29 主创确认）
+
+- **主方块必须露在外侧，正面朝外。** 控制器是玩家检查运行状态的入口：有正面的机器（如炉泪精炼塔）主方块要放在结构外露的一侧、朝向塔外（玩家站外面能看到炉口/窗口/运行状态）；不要把唯一的正面 overlay 面遮进结构或朝内。写 pattern 和验收时都要把“正面外露可见”当硬约束。
+- **需要视觉验证（多模态）的测试尽量交给主创。** AI 只给测试步骤（坐标、命令、站在哪里看、预期看到什么），由主创进游戏看画面反馈；不要自己用 CUA 反复截图/多模态试错（太慢）。日志、数值、JSON、`/data get` 这类纯文本断言 AI 自己检查。
+
 ## 第一台机器：GMNH 石窑
 
 文件：[01_gmnh_stone_kiln_machine.js](kubejs/startup_scripts/01_gmnh_stone_kiln_machine.js)
