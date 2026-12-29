@@ -1,0 +1,36 @@
+{
+  "type": "gtceu:primitive_blast_furnace",
+  "duration": 7200,
+  "inputs": {
+    "item": [
+      {
+        "content": {
+          "ingredient": {
+            "tag": "c:ingots/iron"
+          },
+          "count": 1
+        }
+      },
+      {
+        "content": {
+          "ingredient": {
+            "item": "minecraft:coal"
+          },
+          "count": 2
+        }
+      }
+    ]
+  },
+  "outputs": {
+    "item": [
+      {
+        "content": {
+          "ingredient": {
+            "item": "gtceu:steel_ingot"
+          },
+          "count": 1
+        }
+      }
+    ]
+  }
+}

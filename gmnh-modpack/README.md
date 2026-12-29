@@ -1,6 +1,6 @@
 # GMNH 整合包 · G0「原初期」+ G1「青铜蒸汽期」纵切
 
-状态：已用 **PCL CE** 在测试实例中实跑机器、JSON 配方与 FTB 任务。G0 完成（10 个任务）。2026-12-28 按主创反馈把 G1 改成 **黄铜超压熔炉 + steel 阶段**：焦炉/原始高炉炼钢 → 高压设备用钢 → 黄铜超压熔炉的普通烧制概率副产炉泪粗矿 → 炉泪精炼塔 240 秒提纯 SC1。旧的集渣滤芯/超压炭化已删除。G1 共 **14 个任务**（G0+G1 合计 24 个）。2026-12-28 二改：副产从 ChanceLogic 汇总改成 **每份烧制独立 25% 掷骰**（每批 0~4 份）；炉体改用 **黄铜超压炉壁** 方块；塔改用 3 输入槽独立配方类型。贴图先用 `gmnh:` 占位（待主创用像素工坊重画）；**不再覆盖任何 gtceu: 原版机器/总线/钢材贴图**（已回滚）。启动与世界加载已过，投料与 UI 待主创实测。
+状态：已用 **PCL CE** 在测试实例中实跑机器、JSON 配方与 FTB 任务。G0 完成（10 个任务）。2026-12-28 按主创反馈把 G1 改成 **黄铜超压熔炉 + steel 阶段**：焦炉/原始高炉炼钢 → 高压设备用钢 → 黄铜超压熔炉的普通烧制概率副产炉泪粗矿 → 炉泪精炼塔 240 秒提纯 SC1。旧的集渣滤芯/超压炭化已删除。G1 共 **14 个任务**（G0+G1 合计 24 个）。2026-12-28 二改：副产从 ChanceLogic 汇总改成 **每份烧制独立 25% 掷骰**（每批 0~4 份）；炉体改用 **黄铜超压炉壁** 方块；塔改用 3 输入槽独立配方类型。贴图已采用主创确认的 **黄铜 brass-v1**（炉壁/炉口/塔正面）；2026-12-29 新增 **GMNH 黄铜蒸汽输入/输出总线与蒸汽输入仓**，与炉壁共用同一张 casing 纹理做无缝拼接（不改任何 `gtceu:` 原版贴图/模型）。7/7 startup、世界加载、结构成型与部件 overlay 已实测；投料与 UI 待主创实测。
 
 ## 当前版本锁定
 
@@ -49,11 +49,12 @@
 文件：[03_gmnh_brass_overpressure_furnace.js](kubejs/startup_scripts/03_gmnh_brass_overpressure_furnace.js)
 
 - 注册 `gtceu:gmnh_brass_overpressure_furnace`（黄铜超压熔炉），`SteamParallelMultiblockMachine`，**4 并行**（`setMaxParallels(4)`）。
-- **3×3×3 黄铜超压炉壁炉体**：整壳为自绘方块 `gmnh:brass_overpressure_casing`，中间一格空气，**控制器在顶面正中**（不是侧面；见上方 pattern 轴顺序坑）；壳上可放 `steam_input_bus`、`steam_output_bus` 与 `steam_input_hatch`（1 个输入总线 + 1 个蒸汽仓 + 2 条输出总线），至少 12 块炉壁。谓词用 block tag `gmnh:brass_furnace_casing`（`kubejs/data/gmnh/tags/block/brass_furnace_casing.json`），不依赖方块注册顺序；写 `.where(' ', Predicates.air())`。炉壁由 1 个 `gtceu:brass_block` 无序合成 1 个（与原成本一致）。
+- **3×3×3 黄铜超压炉壁炉体**：整壳为自绘方块 `gmnh:brass_overpressure_casing`，中间一格空气，**控制器在顶面正中**（不是侧面；见上方 pattern 轴顺序坑）；壳上可放蒸汽总线/输入仓：推荐用 GMNH 黄铜版 `gtceu:hp_gmnh_brass_steam_input_bus` / `gtceu:hp_gmnh_brass_steam_output_bus` / `gtceu:hp_gmnh_brass_steam_input_hatch`，**原版 `steam_input_bus`、`steam_output_bus`、`steam_input_hatch` 也仍可放**（同一 PartAbility，但显示原版铜色）。至少 12 块炉壁。谓词用 block tag `gmnh:brass_furnace_casing`（`kubejs/data/gmnh/tags/block/brass_furnace_casing.json`），不依赖方块注册顺序；写 `.where(' ', Predicates.air())`。炉壁由 1 个 `gtceu:brass_block` 无序合成 1 个（与原成本一致）。
 - **只执行 `electric_furnace`（普通烧制）配方**，不执行 alloy_smelter 合金配方。示例：铜粉→铜锭，基础 10 秒；4 并行 + 蒸汽修正后 Jade 显示 15 秒、28 mB/t。
 - **副产物（真概率）**：机器自己的 recipe modifier 先调用 `SteamParallelMultiblockMachine.recipeModifier(machine, recipe)`，再 `.andThen(...)` 给 `outputs[ItemRecipeCapability.CAP]` 按 `modifiedRecipe.parallels` 逐份 `GTValues.RNG.nextInt(10000) < 2500` 掷骰，把成功次数 n 作为必出 Content（`chance == maxChance`，`Item.of('gmnh:raw_grace_ore', n)`）追加；n=0 不追加。**不写逐配方掉落表**，所有 electric_furnace 配方每份统一 25%、每份至多 1 份粗矿；4 并行每批 0~4 份，二项分布、期望 1 份。不再使用会被 ChanceLogic 汇总的 `Content.chance=2500`。
 - 机器输出上限 `addOutputLimit(ItemRecipeCapability.CAP, 2)`；实际放两条蒸汽输出总线：主产物进一条、炉泪粗矿进另一条（测试中铜锭去了东侧总线，粗矿去了 NW 角总线）。只有一格输出空间时多出来的粗矿会丢——所以 G1 任务提示“输出总线留出位置”。
-- 外观（**占位贴图，待主创重画**）：`workableCasingModel('gmnh:block/brass_overpressure_casing','gmnh:block/machines/brass_overpressure_furnace')`；正面 4 态 overlay 与炉壁占位 PNG 都在 `kubejs/assets/gmnh/`，生成脚本 [tools/draw_g1_textures.py](tools/draw_g1_textures.py) 只写 gmnh: 自己目录，**绝不改 gtceu: 原版**。之前覆盖的 GTCEu steam 总线/蒸汽仓模型和 steel 外壳贴图已全部撤回（`git rm`），原版恢复。物品 tooltip 写 electric_furnace 与 25% 概率。
+- 外观（已采用主创确认的 **brass-v1**）：`workableCasingModel('gmnh:block/brass_overpressure_casing','gmnh:block/machines/brass_overpressure_furnace')`；炉壁与正面 4 态 overlay 在 `kubejs/assets/gmnh/textures/block/...`，生成脚本 [art-candidates/brass-v1/build_brass_v1.py](../art-candidates/brass-v1/build_brass_v1.py)。**不改任何 gtceu: 原版贴图/模型**（之前对 steam 总线/蒸汽仓模型与 steel 外壳的覆盖已撤回；旧占位稿生成脚本已删）。物品 tooltip 写 electric_furnace 与 25% 概率。
+- **结构观察（2026-12-29）**：控制器在 3×3×3 顶面正中时，四个水平面被同层炉壁遮住，所以 `workableCasingModel` 的炉口 overlay 看不到；可见的顶面显示 casing 黄铜纹理。这是当前 pattern 的结构结果，**不是贴图丢失**（用 execute 确认为控制器）。若要让炉口正面可见，需把控制器改到外墙（改 pattern）。
 - 合成配方 [g1_brass_overpressure_furnace.json](kubejs/data/gmnh/recipe/g1_brass_overpressure_furnace.json)：`BGB / GKG / BGB`，B=黄铜锭、G=玻璃、K=高压 GMNH 石窑。炉壁配方 [g1_brass_overpressure_casing.json](kubejs/data/gmnh/recipe/g1_brass_overpressure_casing.json)：`gtceu:brass_block` → `gmnh:brass_overpressure_casing`。
 
 
@@ -82,7 +83,7 @@
 - 配方 `gmnh:g1_grace_ingot_sc1`：**12 炉泪粗矿 + 1 钢锭 + 2 焦煤 → 1 神赐金属锭 SC1，duration 4800 tick（240 秒）**。
 - 合成配方 [g1_grace_refining_tower.json](kubejs/data/gmnh/recipe/g1_grace_refining_tower.json)：`SGS / GBG / SGS`，S=钢锭、G=玻璃、B=黄铜块。
 - 物品模型手动补在 [hp_gmnh_grace_refining_tower.json](kubejs/assets/gtceu/models/item/hp_gmnh_grace_refining_tower.json)（KubeJS steam builder 的 auto item model 缺文件）。
-- 外观（**占位贴图，待主创重画**）：`workableSteamHullModel(true, 'gmnh:block/machines/grace_refining_tower')`，4 态正面 overlay 在 `kubejs/assets/gmnh/textures/block/machines/grace_refining_tower/`；外壳仍是 GTCEu 原版高压钢壳（未改原版贴图）。物品 tooltip 写配方概要，配方 JSON 的 `type` 为 `gtceu:gmnh_grace_refining`。
+- 外观（已采用主创确认的 **brass-v1**）：`workableSteamHullModel(true, 'gmnh:block/machines/grace_refining_tower')`，4 态正面 overlay 在 `kubejs/assets/gmnh/textures/block/machines/grace_refining_tower/`（active 暂取原动画首帧静态）；外壳仍是 GTCEu 原版高压钢壳（未改原版贴图）。物品 tooltip 写配方概要，配方 JSON 的 `type` 为 `gtceu:gmnh_grace_refining`。
 
 **改版前实测（mixer 6 槽旧版）**：把塔临时放在 (1,71,5) 接 creative tank 的 South 输出，Jade 显示“炉泪精炼塔 / 蒸汽 16B”。放入 12 粗矿 + 1 钢锭 + 2 焦煤后开始运行，Jade 显示“17 / 240 s、配方输出：1× [神赐金属锭 · SC1]、无需维护”。（喂料放在 3×2 输入槽的同一排；放入第三样后配方立刻消耗并开始跑。）
 
@@ -221,14 +222,27 @@ setblock 1 72 6 gtceu:gmnh_brass_overpressure_furnace
 ## 贴图自绘工具：像素工坊
 
 - **ClastarStudio v1.2.0**（Pixel Workshop，MIT）：[GitHub Release](https://github.com/lyingice/ClastarStudio/releases/tag/v1.2.0)。本机已下载 Windows 便携包并解压到 `F:\GMNH\.tools\ClastarStudio-v1.2.0-portable\clastar-studio.exe`（SHA-256 校验与 Release 一致），桌面快捷方式「像素工坊」。
-- 当前所有 `gmnh:` 贴图都是**占位稿**，待重画：`kubejs/assets/gmnh/textures/block/brass_overpressure_casing.png`（炉壁）、`.../block/machines/brass_overpressure_furnace/overlay_front*.png`（controller 正面四态）、`.../block/machines/grace_refining_tower/overlay_front*.png`（塔正面四态）。改完贴图后游戏内 `F3+T` 重载资源即可看效果（没改 startup 脚本时）。
-- **不要覆盖 `gtceu:` 原版**：之前的 steam 总线/蒸汽仓模型与 steel 外壳贴图覆盖已全部撤回，`tools/draw_g1_textures.py` 也只写 gmnh 目录。
+- 当前 `gmnh:` 贴图均为已采纳的 **brass-v1**：`brass_overpressure_casing.png`（炉壁）、`brass_overpressure_furnace/overlay_front*.png`（熔炉正面四态）、`grace_refining_tower/overlay_front*.png`（塔正面四态）、`brass_steam_{input_bus,output_bus,input_hatch}/overlay_front*.png`（3 组黄铜部件）。改完贴图后游戏内 `F3+T` 重载资源即可看效果（没改 startup 脚本时）。
+- **不要覆盖 `gtceu:` 原版**：之前的 steam 总线/蒸汽仓模型与 steel 外壳贴图覆盖已全部撤回；新的黄铜部件是 GMNH 自己的 part machine（原版类 + PartAbility），不是改原版。旧占位稿生成脚本已删，当前生成脚本是 `art-candidates/brass-v1/build_*.py`。
 
-### 黄铜贴图候选 v1（2026-12-28，待定稿）
+### 黄铜贴图 v1（已采纳，2026-12-28 主创确认）
 
 - 预览：[art-candidates/brass-v1/preview.png](../art-candidates/brass-v1/preview.png)；说明：[README.md](../art-candidates/brass-v1/README.md)。
 - 做法：以 GTCEu 7.0.2 原版 `bronze/top`（炉壁）、`steam_oven`（熔炉正面四态）、`steam_grinder`（塔正面四态）的构图/明度为参考，把 bronze 8 阶亮度重映射为黄铜 8 阶（`#5D421B → … → #F4C75A`）；不修改原版贴图。
-- **状态：仅候选，尚未替换 `gmnh:` 占位稿，也未同步实例**。塔 active 目前取原动画首帧静态。确认后才会替换并提交。
+- **状态：主创确认“可以有”后已覆盖 `gmnh:` 的占位稿并同步实例**。塔 active 暂取原动画首帧静态。
+
+### 纹理拼接：GMNH 黄铜 steam 部件（2026-12-29）
+
+- **原理**：无缝拼接不需要 CTM。相邻方块只要用同一张 `gmnh:block/brass_overpressure_casing`（同 16×16、同 UV、同边界）就自然连续；炉壁与控制器顶面已经是同一张 casing，新部件也照样用同一张。
+- **不改 `gtceu:` 原版**：新增 GMNH 专属 part machine（机器行为复用原版类，同 PartAbility）：
+  - `gtceu:hp_gmnh_brass_steam_input_bus` — 原版 `SteamItemBusPartMachine(IO.IN)`，`PartAbility.STEAM_IMPORT_ITEMS`
+  - `gtceu:hp_gmnh_brass_steam_output_bus` — 原版 `SteamItemBusPartMachine(IO.OUT)`，`PartAbility.STEAM_EXPORT_ITEMS`
+  - `gtceu:hp_gmnh_brass_steam_input_hatch` — 原版 `SteamHatchPartMachine`，`PartAbility.STEAM`
+  - 注册脚本 [06_gmnh_brass_steam_parts.js](kubejs/startup_scripts/06_gmnh_brass_steam_parts.js)：KubeJS steam builder 的 `.machine((info, hp) => new ...)` 返回原版 part machine，`.definition(...)` 里 `.abilities(...)` + `.workableCasingModel(CASING, 'gmnh:block/machines/<part>')`。
+- **overlay**：输入总线 = 原版绿色 pipe-in 框 + 橙色 item_hatch 标记；输出总线 = 红色 pipe-out 框 + 橙标；输入仓 = 原版 pump 图案。放在 `kubejs/assets/gmnh/textures/block/machines/brass_steam_{input_bus,output_bus,input_hatch}/overlay_front*.png`，生成脚本 [art-candidates/brass-v1/build_part_overlays.py](../art-candidates/brass-v1/build_part_overlays.py)。
+- **兼容/获取**：03 的 pattern 仍按 PartAbility 匹配 → 原版 `steam_input_bus` / `steam_output_bus` / `steam_input_hatch` 也仍可放（显示原版铜色，可混用）。转换配方 `g1_brass_steam_*.json`：原版对应部件 + 1 黄铜炉壁 → 1 黄铜部件。物品模型手动补在 `kubejs/assets/gtceu/models/item/hp_gmnh_brass_steam_*.json`。
+- **关键坑（trackGenerated）**：`WorkableOverlays.get` 在模型生成时用 datagen 的 `ExistingFileHelper.exists` 检查 `overlay_front*.png`；它看不到 `kubejs/assets/gmnh`，导致 casing 正常但 overlay 全空（机器像透明方块）。用 [00_gmnh_overlay_tracking.js](kubejs/startup_scripts/00_gmnh_overlay_tracking.js) 在 `gtceu:machine` 事件里把 20 个 gmnh overlay 路径 `trackGenerated(RL, PackType.CLIENT_RESOURCES, '.png', 'textures')`；Rhino 里必须用 4 参数重载（2 参数 `(RL, IResourceType)` 会与 `(RL, PackType)` 报 ambiguous）。startup.log 应出现：`[GMNH] tracked 20 gmnh overlay textures; exists before=false after=true`。
+- **实测（2026-12-29）**：7/7 startup、世界 `Found 30797 recipes`（+3 新转换配方）/0 failed。高空搭 (20..22,95..97,20..22) 黄铜炉壁+3 个黄铜部件+控制器：`is_formed=true`，F3 目标为 `gtceu:hp_gmnh_brass_steam_output_bus`，输入仓 pump 与输出总线红框 overlay 可见、无缝。**未重跑长时间投料/UI**。
 
 ## 复现测试实例
 

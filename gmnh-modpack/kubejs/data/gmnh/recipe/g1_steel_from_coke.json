@@ -1,0 +1,36 @@
+{
+  "type": "gtceu:primitive_blast_furnace",
+  "duration": 4800,
+  "inputs": {
+    "item": [
+      {
+        "content": {
+          "ingredient": {
+            "tag": "c:ingots/iron"
+          },
+          "count": 1
+        }
+      },
+      {
+        "content": {
+          "ingredient": {
+            "item": "gtceu:coke_gem"
+          },
+          "count": 2
+        }
+      }
+    ]
+  },
+  "outputs": {
+    "item": [
+      {
+        "content": {
+          "ingredient": {
+            "item": "gtceu:steel_ingot"
+          },
+          "count": 1
+        }
+      }
+    ]
+  }
+}

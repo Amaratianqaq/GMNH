@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BGB",
+    "GKG",
+    "BGB"
+  ],
+  "key": {
+    "B": { "item": "gtceu:brass_ingot" },
+    "G": { "item": "minecraft:glass" },
+    "K": { "item": "gtceu:hp_gmnh_stone_kiln" }
+  },
+  "result": {
+    "id": "gtceu:gmnh_brass_overpressure_furnace",
+    "count": 1
+  }
+}

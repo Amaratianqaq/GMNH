@@ -1,5 +1,7 @@
-target/
+﻿target/
 data/
+!gmnh-modpack/kubejs/data/
+!gmnh-modpack/kubejs/data/**
 *.log
 .idea/
 .vscode/

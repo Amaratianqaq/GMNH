@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    { "item": "gtceu:brass_block" }
+  ],
+  "result": {
+    "id": "gmnh:brass_overpressure_casing",
+    "count": 1
+  }
+}

@@ -1,6 +1,6 @@
 # GMNH · 黄铜贴图候选 v1
 
-**状态：候选稿，尚未替换 `gmnh-modpack/kubejs/assets/gmnh/` 里的旧占位稿，也未同步到测试实例。**
+**状态：主创已确认“可以有”（2026-12-28），已替换 `gmnh-modpack/kubejs/assets/gmnh/` 的旧占位稿并同步测试实例。2026-12-29 加入三组黄铜蒸汽部件 overlay（`build_part_overlays.py`）。**
 
 先看 [preview.png](preview.png)（1320×930，放大 15× 的对比预览）。
 
@@ -26,13 +26,14 @@
 ## 目录
 
 ```
-assets/gmnh/textures/block/...        候选贴图（路径与最终资产一致）
-preview.png                            预览：候选 + 原版对照 + 色板
+assets/gmnh/textures/block/...        已应用的贴图（路径与最终资产一致）
+preview.png                            预览：候选 + 原版对照 + 色板（主创确认时的候选版）
 build_brass_v1.py                      生成脚本（读 .tools/gtceu-7.0.2-assets 的参考图）
+build_part_overlays.py                 三组黄铜蒸汽部件（输入/输出总线、输入仓）overlay
 ```
 
-`build_brass_v1.py` 依赖 `.tools/gtceu-7.0.2-assets/` 里的已解压 GTCEu 参考（外部缓存，不在 git 里）。
+`build_brass_v1.py` / `build_part_overlays.py` 依赖 `.tools/gtceu-7.0.2-assets/` 里的已解压 GTCEu 参考（外部缓存，不在 git 里）。
 
-## 如果定稿
+## 应用状态（2026-12-29）
 
-把候选的 `assets/gmnh/textures/...` 覆盖 `gmnh-modpack/kubejs/assets/gmnh/textures/...`（同名覆盖），同步测试实例后在游戏内 `F3+T`。原版 GTCEu 仍保持不动。
+已把 `assets/gmnh/textures/...` 复制到 `gmnh-modpack/kubejs/assets/gmnh/textures/...` 并同步测试实例。另在 2026-12-29 新增三组蒸汽部件 overlay；部件机器与 `trackGenerated` 见 gmnh-modpack README 的“纹理拼接”小节。原版 GTCEu 仍保持不动。

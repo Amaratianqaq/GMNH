@@ -1,0 +1,36 @@
+{
+  "type": "gtceu:alloy_smelter",
+  "duration": 40,
+  "inputs": {
+    "item": [
+      {
+        "content": {
+          "ingredient": {
+            "item": "minecraft:oak_log"
+          },
+          "count": 1
+        }
+      }
+    ],
+    "eu": [
+      {
+        "content": {
+          "voltage": 8,
+          "amperage": 1
+        }
+      }
+    ]
+  },
+  "outputs": {
+    "item": [
+      {
+        "content": {
+          "ingredient": {
+            "item": "minecraft:charcoal"
+          },
+          "count": 1
+        }
+      }
+    ]
+  }
+}

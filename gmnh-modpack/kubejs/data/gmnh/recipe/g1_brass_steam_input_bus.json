@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    { "item": "gtceu:steam_input_bus" },
+    { "item": "gmnh:brass_overpressure_casing" }
+  ],
+  "result": {
+    "id": "gtceu:hp_gmnh_brass_steam_input_bus",
+    "count": 1
+  }
+}

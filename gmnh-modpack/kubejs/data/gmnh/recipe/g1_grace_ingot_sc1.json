@@ -1,0 +1,52 @@
+{
+  "type": "gtceu:gmnh_grace_refining",
+  "duration": 4800,
+  "inputs": {
+    "item": [
+      {
+        "content": {
+          "ingredient": {
+            "item": "gmnh:raw_grace_ore"
+          },
+          "count": 12
+        }
+      },
+      {
+        "content": {
+          "ingredient": {
+            "item": "gtceu:steel_ingot"
+          },
+          "count": 1
+        }
+      },
+      {
+        "content": {
+          "ingredient": {
+            "item": "gtceu:coke_gem"
+          },
+          "count": 2
+        }
+      }
+    ],
+    "eu": [
+      {
+        "content": {
+          "voltage": 8,
+          "amperage": 1
+        }
+      }
+    ]
+  },
+  "outputs": {
+    "item": [
+      {
+        "content": {
+          "ingredient": {
+            "item": "gmnh:grace_ingot_sc1"
+          },
+          "count": 1
+        }
+      }
+    ]
+  }
+}
