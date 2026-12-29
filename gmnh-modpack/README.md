@@ -244,6 +244,10 @@ setblock 1 72 6 gtceu:gmnh_brass_overpressure_furnace
 - **关键坑（trackGenerated）**：`WorkableOverlays.get` 在模型生成时用 datagen 的 `ExistingFileHelper.exists` 检查 `overlay_front*.png`；它看不到 `kubejs/assets/gmnh`，导致 casing 正常但 overlay 全空（机器像透明方块）。用 [00_gmnh_overlay_tracking.js](kubejs/startup_scripts/00_gmnh_overlay_tracking.js) 在 `gtceu:machine` 事件里把 20 个 gmnh overlay 路径 `trackGenerated(RL, PackType.CLIENT_RESOURCES, '.png', 'textures')`；Rhino 里必须用 4 参数重载（2 参数 `(RL, IResourceType)` 会与 `(RL, PackType)` 报 ambiguous）。startup.log 应出现：`[GMNH] tracked 20 gmnh overlay textures; exists before=false after=true`。
 - **实测（2026-12-29）**：7/7 startup、世界 `Found 30797 recipes`（+3 新转换配方）/0 failed。高空搭 (20..22,95..97,20..22) 黄铜炉壁+3 个黄铜部件+控制器：`is_formed=true`，F3 目标为 `gtceu:hp_gmnh_brass_steam_output_bus`，输入仓 pump 与输出总线红框 overlay 可见、无缝。**未重跑长时间投料/UI**。
 
+![NW：输入仓 pump 与输入总线绿框，叠在同一黄铜炉壁 casing 上](screenshots/g1-brass-steam-parts-nw.png)
+
+![NE：输出总线红框 + 橙色 item 标记，与炉壁 casing 无缝](screenshots/g1-brass-steam-parts-ne.png)
+
 ## 复现测试实例
 
 本机隔离实例位于 `D:\Game\PCL\.minecraft\versions\GMNH-1.21.1`（不在仓库内）：
