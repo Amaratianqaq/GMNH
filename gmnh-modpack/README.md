@@ -84,7 +84,7 @@
 - 注册 `gtceu:hp_gmnh_grace_refining_tower`（炉泪精炼塔）：2026-12-29 晚从单方块改为 `SteamParallelMultiblockMachine` 多方块；id、物品模型、`…8491` 任务与合成配方不变。`.rotationState(NON_Y_AXIS)` → `facing` 是 `HORIZONTAL_FACING`，**只能东西南北**，`setblock … [facing=down]` 直接被游戏拒绝（实测）。
 - **十字砖塔**（3×3 九宫格，从下往上；`aisleRepeatable(0,2)`）：
   - 第 1 层：九宫格中心 **1 格** `gmnh:grace_tower_brick`；
-  - 第 2 层：四条边中点 **4 格 = 1 台主方块 + 3 块塔砖**（中心/四角空）。以 facing=north 为例，控制器位于南边中点；东/西/北边中点放塔砖或限定仓室。**控制器正面必须朝向塔中心**：在南边放就用 `facing=north`，在北边放就用 `facing=south`…（facing 朝外不会成形；2026-12-29 深夜实测：`facing=south` 朝外 → 结构不完整，改 `facing=north` → 立刻 `is_formed=true`）；
+  - 第 2 层：四条边中点 **4 格 = 1 台主方块 + 3 块塔砖**（中心/四角空）。以 facing=south 为例，控制器位于南边中点、**正面朝南=朝塔外**；北/东/西边中点放塔砖或限定仓室。**控制器正面必须朝塔外**（facing 就是外露的正面，方便玩家看运行状态）：在南边放用 `facing=south`，在北边放用 `facing=north`，东西边同理；2026-12-29 深夜修正：H 翻到 facing 正向边后，南边控制器 `facing=south` → `is_formed=true`；
   - 第 3 层起：四条边中点 4 格都是塔砖，最多到第 4 层（总层数 2~4）。
   - **蒸汽输入仓恰好 1 个；蒸汽输入总线、输出总线各至多 1 个**（可缺省）。其它位置不接受仓室/总线，因此不能拿仓室全部替掉塔砖来逃避造价。允许把第 2 层 3 个 T 位全部放成这 3 种部件（此时该层没有砖，下面层数扫描必须把机器方块也计入）。
 - **层数 → 并行**：`recipeModifier` 先按当前机器数层 `setMaxParallels(layers)` 再调 `SteamParallelMultiblockMachine.recipeModifier`（它读取 maxParallels 字段）。每层 +1 并行：最低成型 2 层 → 2 并行，最高 4 层 → 4 并行。层数扫描：在 controllerPos 周围 ±2 格、上下 ±4 格内，某个 y 层只要有**塔砖 tag 或带 BlockEntity 的方块**（蒸汽仓/总线/控制器）就 +1 层。
@@ -93,7 +93,8 @@
 - **塔砖**：`gmnh:grace_tower_brick`（炉泪精炼塔砖，05 注册）。贴图 16×16 由 GTCEu `bricked_bronze/bottom` 的 7 级砖面重映射到 BRASS 前 7 阶，生成在 [build_brass_v1.py](../art-candidates/brass-v1/build_brass_v1.py)；配方 [g1_grace_tower_brick.json](kubejs/data/gmnh/recipe/g1_grace_tower_brick.json)：4 黄铜锭 + 1 钢锭 + 1 玻璃 → 4 塔砖；block tag [grace_tower_brick.json](kubejs/data/gmnh/tags/block/grace_tower_brick.json)。4 层塔共需 1+3+4+4=12 块塔砖 + 1 台控制器。
 - **外观**：`workableCasingModel('gmnh:block/grace_tower_brick', 'gmnh:block/machines/grace_refining_tower')`；塔正面四态 overlay 不变（brass-v1，active 首帧静态）。
 - **合成/模型**：合成配方 [g1_grace_refining_tower.json](kubejs/data/gmnh/recipe/g1_grace_refining_tower.json) `SGS / GBG / SGS`（S 钢锭、G 玻璃、B 黄铜块）；item model 仍为 [hp_gmnh_grace_refining_tower.json](kubejs/assets/gtceu/models/item/hp_gmnh_grace_refining_tower.json)。
-- **验证（2026-12-29 晚，quickplay 自动测试 + 日志）**：KubeJS startup 7/7 0 error；2 层十字塔 `is_formed=true`；加满 4 层并放蒸汽仓+输入/输出总线后 `is_formed=true`（此时 parts=3）；`maxParallels=4`、status=WORKING、duration=4800、progress 在涨；一次投入 48 粗矿/4 钢/8 焦被整批消耗（4 份并行量），随后总线为空。4 层塔留在了测试世界 y=199..202 一带（控制器 31,200,32，facing=north，creative）。**本轮没有把 240 秒批次跑完看出锭**；旧单方块版曾跑满 240 秒得到 SC1（下面是当时的旧截图）。
+- **验证（2026-12-29 晚）**：KubeJS startup 7/7 0 error；旧（H 朝内）版十字塔 quickplay 自动测试：2 层 `is_formed=true`；4 层 + 蒸汽仓/输入总线/输出总线 `is_formed=true`、`getParts().size()=3`；`maxParallels=4`、status=WORKING、duration=4800、progress 在涨；一次投入 48 粗矿/4 钢/8 焦被整批扣完（4 份并行量）。4 层塔留在 y=199..202（控制器 31,200,32，facing=north，creative）。**没有等满 240 秒看出锭**；旧单方块版曾跑满 240 秒得到 SC1（下面是当时的旧截图）。
+- **2026-12-29 深夜按主创意见翻正 H 到 facing 正向（正面朝外）后的 fresh 实测**：破掉控制器再放 `facing=north`（朝塔内）→ 结构不完整、`is_formed=false`；改 `facing=south`（朝南=朝塔外，控制器仍在南边 31,100,32）→ 结构已成型、`is_formed=true`，且玩家这侧能直接看到主方块正面的炉口窗。层数扫描/并行逻辑未受行镜像影响（4层/4并行验证是翻正前的同一形状）。
 
 ## G1 钢阶段
 
@@ -193,12 +194,12 @@ setblock 1 72 6 gtceu:gmnh_brass_overpressure_furnace
 
 - 控制器的 blockstate 是 `facing=up, upwards_facing=north`（该 multiblock 的 extended facing=true）；H 谓词用 `Predicates.states(upState)` 只接受这个状态，`facing=down` 或在水平方向 `setblock` 都不会成型。**底心 (1,70,6) 必须保持纯炉壁**（C 谓词，不能放仓室）。蒸汽仓恰好 1 个。新放置的 Y_AXIS 控制器固定 UP，不需要手动转朝向。
 
-搭 4 层十字塔（示例坐标；控制器 (31,200,32) facing=north；第2层其余三边中点：西=蒸汽仓、东=输入总线、北=输出总线；第3~4层四边中点为塔砖）：
+搭 4 层十字塔（示例坐标；控制器 (31,200,32) facing=south（正面朝南=塔外）；第2层其余三边中点：西=蒸汽仓、东=输入总线、北=输出总线；第3~4层四边中点为塔砖）：
 
 ```mcfunction
 fill 29 198 29 33 203 33 minecraft:air
 setblock 31 199 31 gmnh:grace_tower_brick
-setblock 31 200 32 gtceu:hp_gmnh_grace_refining_tower[facing=north]
+setblock 31 200 32 gtceu:hp_gmnh_grace_refining_tower[facing=south]
 setblock 30 200 31 gtceu:hp_gmnh_brass_steam_input_hatch
 setblock 32 200 31 gtceu:hp_gmnh_brass_steam_input_bus
 setblock 31 200 30 gtceu:hp_gmnh_brass_steam_output_bus
@@ -212,7 +213,7 @@ setblock 30 202 31 gmnh:grace_tower_brick
 setblock 31 202 30 gmnh:grace_tower_brick
 ```
 
-- **控制器正面要朝向塔中心**：上面示例控制器在南边 (31,200,32)，所以是 `[facing=north]`；如果你把控制器放在北边就改用 `facing=south`，东西边同理。水平朝向但朝外的控制器也会显示“结构不完整”。
+- **控制器正面要朝塔外**：上面示例控制器在南边 (31,200,32)，所以是 `[facing=south]`；如果你把控制器放在北边就改用 `facing=north`，东西边同理。正面就是朝外、面向玩家的外露面（运行时状态/炉口 overlay 都在这一面）；水平朝向但朝里的控制器会显示“结构不完整”。
 - 第1层只有中心 (31,199,31)；第2层只有四个边中点，四角与中心都留空；第3/4层只填四边中点。不要建 y201/202 就是 2 层；逐层加 y201、y202 即 3、4 层。
 - 上面 4 层例子里第2层 3 个 T 位全被仓室占满（没有砖）——层数扫描按“塔砖或带 BlockEntity 方块”仍会算 4 层 → 4 并行。输入/输出总线可缺省（各≤1），但蒸汽输入仓必须恰好 1 个。
 - 旧的空心环塔不再匹配新十字形（会显示结构不完整）；改版后要重搭。
