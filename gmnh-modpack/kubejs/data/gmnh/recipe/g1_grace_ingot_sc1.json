@@ -1,6 +1,6 @@
 {
   "type": "gtceu:gmnh_grace_refining",
-  "duration": 4800,
+  "duration": 3200,
   "inputs": {
     "item": [
       {
@@ -27,7 +27,9 @@
           "count": 2
         }
       }
-    ],
+    ]
+  },
+  "tickInputs": {
     "eu": [
       {
         "content": {

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    { "item": "gtceu:brass_ingot" },
+    { "item": "gtceu:brass_ingot" },
+    { "item": "gtceu:brass_ingot" },
+    { "item": "gtceu:brass_ingot" },
+    { "item": "gtceu:steel_ingot" },
+    { "item": "minecraft:glass" }
+  ],
+  "result": {
+    "id": "gmnh:grace_tower_brick",
+    "count": 4
+  }
+}

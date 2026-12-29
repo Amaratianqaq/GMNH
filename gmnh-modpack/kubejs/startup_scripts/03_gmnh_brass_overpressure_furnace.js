@@ -22,6 +22,7 @@ const $GTValues = Java.loadClass('com.gregtechceu.gtceu.api.GTValues')
 const $Component = Java.loadClass('net.minecraft.network.chat.Component')
 const $TagKey = Java.loadClass('net.minecraft.tags.TagKey')
 const $Registries = Java.loadClass('net.minecraft.core.registries.Registries')
+const $RotationState = Java.loadClass('com.gregtechceu.gtceu.api.machine.RotationState')
 
 const GRACE_BYPRODUCT_CHANCE = 2500 // 10000 为 100%，即每份烧制 25%
 
@@ -63,9 +64,16 @@ StartupEvents.registry('gtceu:machine', event => {
         .langValue('黄铜超压熔炉')
         .tooltips(
             $Component.literal('§7只处理普通烧制配方（electric_furnace）'),
-            $Component.literal('§7每份烧制独立 25% 概率额外产出 1 份炉泪粗矿')
+            $Component.literal('§7每份烧制独立 25% 概率额外产出 1 份炉泪粗矿'),
+            $Component.literal('§7默认朝上放置；只有朝向 UP 时才成型，炉口就在顶面正中')
         )
-        .rotationState(RotationState.NON_Y_AXIS)
+        // 改成 Y_AXIS：GTCEu 的 getStateForPlacement 对 Y_AXIS 永远写 facing=UP
+        // （不像 ALL 会按玩家朝向给 horizontal）。Y_AXIS 的可选值为 UP/DOWN，默认 UP。
+        // “只有 UP 成形”的硬约束在 pattern 里：H 用 Predicates.states(upState)
+        // 精确只接受 facing=UP 的 controller BlockState（PredicateStates 做 BlockState
+        // 相等判断），facing=DOWN 永远匹配不上。
+        // 另外把底心 C 设为不可替换成仓室的纯炉壁（多一层防止拿仓室塞满；不影响成型）。
+        .rotationState($RotationState.Y_AXIS)
         .recipeType('electric_furnace')
         .recipeModifier((machine, recipe) => addGraceByproduct(machine, recipe), true)
         .addOutputLimit($ItemRecipeCapability.CAP, 2)
@@ -80,13 +88,21 @@ StartupEvents.registry('gtceu:machine', event => {
                 .or($Predicates.abilities($PartAbility.STEAM_IMPORT_ITEMS).setPreviewCount(1))
                 .or($Predicates.abilities($PartAbility.STEAM_EXPORT_ITEMS).setPreviewCount(1))
                 .or($Predicates.abilities($PartAbility.STEAM).setExactLimit(1))
+            // C = 只能是纯炉壁（不能放任何仓室/总线），位置是底心。
+            // H 的谓词用 states(upState) 精确限定为 facing=UP 的控制器 blockstate：
+            // PredicateStates 是 BlockState 相等判断，所以 facing=DOWN 永远匹配不上。
+            // （即使不靠“唯一蒸汽仓无法在 180° 对称轴上”的间接推论，也硬性只有 UP 能成形。）
+            const plainCasing = $Predicates.blockTag(casingTag)
+            const upState = definition.getBlock().defaultBlockState()
+                .setValue(definition.getRotationState().property, definition.getRotationState().defaultDirection)
             return $FactoryBlockPattern.start()
                 .aisle('BBB', 'BBB', 'BBB')
-                .aisle('BBB', 'B B', 'BHB')
+                .aisle('BCB', 'B B', 'BHB')
                 .aisle('BBB', 'BBB', 'BBB')
                 .where('B', casing)
+                .where('C', plainCasing)
                 .where(' ', $Predicates.air())
-                .where('H', $Predicates.controller($Predicates.blocks(definition.getBlock())))
+                .where('H', $Predicates.controller($Predicates.states(upState)))
                 .build()
         })
         .workableCasingModel('gmnh:block/brass_overpressure_casing', 'gmnh:block/machines/brass_overpressure_furnace')

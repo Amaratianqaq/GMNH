@@ -1,27 +1,46 @@
-// GMNH · G1 炉泪精炼塔
-// 只注册高压蒸汽版本（gtceu:hp_gmnh_grace_refining_tower），配方为：
-// 12 炉泪粗矿 + 1 钢锭 + 2 焦煤 → 1 SC1 神赐金属锭，240 秒，8 V/1 A（ULV 蒸汽）。
+// GMNH · G1 炉泪精炼塔（多方块，2026-12-29 第二次改版：十字砖塔）
 //
-// 独立配方类型 gtceu:gmnh_grace_refining（3 个物品输入槽）——之前复用 mixer 的
-// 6 输入模板比 SimpleSteamMachine 固定 176×166 背景大，UI 会偏下/溢出。
+// 形状（3×3 九宫格坐标，y 向上；最低 2 层、最高 MAX_LAYERS=4 层）：
+//   第1层：九宫格中心 1 格炉泪精炼塔砖；
+//   第2层：四条边的中点 4 格 = 1 台控制器 + 3 块塔砖（中心与四角空）；
+//   第3层起：四条边的中点 4 格全是塔砖，可再叠到第 4 层（aisleRepeatable 0..2）。
+//   配合方块：蒸汽输入仓恰好 1 个；蒸汽输入总线、输出总线各最多 1 个（可缺）。
+//   → 仓室只能在 T 位，且输入/输出总线各≤1、蒸汽仓恰1，不能全用仓室代替塔砖逃造价。
+// 并行：层数 = 并行上限（最低成型 2 层→2 并行；最高 4 层→4 并行）。由 recipeModifier
+// 按每层（塔砖或部件所在的 y 层）动态 setMaxParallels(layers)，再调用
+// SteamParallelMultiblockMachine.recipeModifier（它在被调用时读 maxParallels 字段）。
+// 层数是用当前机器 controllerPos 周围 ±2 格、controller 上下 ±4 格扫
+// gmnh:grace_tower_brick 的 tag **或 GTCEu 机器方块（蒸汽仓/总线/控制器）** 所在 y 层数得到的
+// （per-machine，不依赖共享 BlockPattern 数组）。不能只数塔砖：第2层若 3 个 T 全放了
+// 蒸汽仓+输入总线+输出总线，该层就没有砖，只数砖会把 4 层算成 3 层。
+// 朝向：NON_Y_AXIS（只能东西南北，不存在上/下朝向）；H 在 facing 相对的第2层南边中点。
 //
-// ⚠ 关键：GTRecipeTypes 的 Java.loadClass 与 register 都只能在 gtceu:machine 注册回调
-// 里执行。脚本加载期（20:54 的日志）就 loadClass('GTRecipeTypes') 会提前触发它的静态
-// 初始化（早于 GTCEu 材料注册），让所有机器的 recipe type 变 null。以前踩过的
-// “脚本顶层 register 崩所有机器”其实是这个初始化时序，而不是 register 方法本身。
+// 配方（类型仍在回调内注册）：12 炉泪粗矿 + 1 钢锭 + 2 焦煤 → 1 SC1。
+// 蒸汽多方块 modifier 固定 duration×1.5，所以 JSON duration 写 3200（→ 4800 tick = 240 秒）。
+// 壳用 gmnh:grace_tower_brick（黄铜砖）；正面 overlay 沿用 brass-v1 的 grace_refining_tower 四态
+// (gmnh:block/machines/grace_refining_tower/overlay_front*.png；00_gmnh_overlay_tracking.js 已 track)。
 //
-// 自绘塔形正面 overlay：kubejs/assets/gmnh/textures/block/machines/grace_refining_tower/
-// overlay_front{,_active,_emissive,_active_emissive}.png；高压外壳由
-// gtceu:block/casings/steam/steel/* 的黄铜覆盖贴图统一。
+// ⚠ GTRecipeTypes 的 Java.loadClass 与 register 只能在 gtceu:machine 回调里执行：脚本加载期
+// loadClass 会提前触发 GTRecipeTypes 静态初始化（早于 GTCEu 材料注册），把所有 recipe type 变 null。
 
 StartupEvents.registry('gtceu:machine', event => {
-    // 必须在回调里 loadClass（此时材料已注册，事件尚未冻结）
     const $IO = Java.loadClass('com.gregtechceu.gtceu.api.capability.recipe.IO')
     const $GTRecipeTypes = Java.loadClass('com.gregtechceu.gtceu.data.recipe.GTRecipeTypes')
     const $RL = Java.loadClass('net.minecraft.resources.ResourceLocation')
     const $Component = Java.loadClass('net.minecraft.network.chat.Component')
     const $GuiTextures = Java.loadClass('com.gregtechceu.gtceu.api.gui.GuiTextures')
     const $FillDirection = Java.loadClass('com.lowdragmc.lowdraglib.gui.texture.ProgressTexture$FillDirection')
+    const $SteamMulti = Java.loadClass('com.gregtechceu.gtceu.common.machine.multiblock.steam.SteamParallelMultiblockMachine')
+    const $FactoryBlockPattern = Java.loadClass('com.gregtechceu.gtceu.api.multiblock.FactoryBlockPattern')
+    const $Predicates = Java.loadClass('com.gregtechceu.gtceu.api.multiblock.Predicates')
+    const $PartAbility = Java.loadClass('com.gregtechceu.gtceu.api.machine.multiblock.PartAbility')
+    const $RotationState = Java.loadClass('com.gregtechceu.gtceu.api.machine.RotationState')
+    const $RelativeDirection = Java.loadClass('com.gregtechceu.gtceu.api.multiblock.util.RelativeDirection')
+    const $TagKey = Java.loadClass('net.minecraft.tags.TagKey')
+    const $Registries = Java.loadClass('net.minecraft.core.registries.Registries')
+
+    const MAX_LAYERS = 4
+    const brickTag = $TagKey.create($Registries.BLOCK, $RL.parse('gmnh:grace_tower_brick'))
 
     const graceRefiningType = $GTRecipeTypes.register('gmnh_grace_refining', 'gmnh')
         .setMaxIOSize(3, 1, 0, 0)
@@ -29,17 +48,70 @@ StartupEvents.registry('gtceu:machine', event => {
         .setProgressBar($GuiTextures.PROGRESS_BAR_ARROW, $FillDirection.LEFT_TO_RIGHT)
         .setSteamProgressBar($GuiTextures.PROGRESS_BAR_ARROW_STEAM, $FillDirection.LEFT_TO_RIGHT)
 
-    event.create('gmnh_grace_refining_tower', 'steam')
-        .hasLowPressure(false)
-        .hasHighPressure(true)
-        .definition((isHighPressure, builder) => {
-            builder
-                .recipeType(graceRefiningType)
-                .workableSteamHullModel(true, $RL.parse('gmnh:block/machines/grace_refining_tower'))
-                .tooltips(
-                    $Component.literal('§712 炉泪粗矿 + 1 钢锭 + 2 焦煤 → 1 神赐金属锭·SC1，240 秒'),
-                    $Component.literal('§7高压蒸汽单方块；配方类型：炉泪精炼')
-                )
-                .langValue('炉泪精炼塔')
+    function countTowerLayers(machine) {
+        if (!machine.isFormed()) return 1
+        const state = machine.getMultiblockState()
+        const level = state.getWorld()
+        const pos = state.controllerPos
+        let layers = 0
+        for (let dy = -MAX_LAYERS; dy <= MAX_LAYERS; dy++) {
+            let found = false
+            for (let dx = -2; dx <= 2 && !found; dx++) {
+                for (let dz = -2; dz <= 2 && !found; dz++) {
+                    var bp = pos.offset(dx, dy, dz)
+                    // 该层有塔砖或带 BlockEntity 的机器（仓室/总线/控制器，GTCEu 机器都带 BE）
+                    // 都算一层。用 getBlockEntity 判断最直接，也不依赖 JS 的 instanceof。
+                    if (level.getBlockState(bp).is(brickTag) || level.getBlockEntity(bp) != null) found = true
+                }
+            }
+            if (found) layers++
+        }
+        return Math.max(1, Math.min(MAX_LAYERS, layers))
+    }
+
+    function refineTowerModifier(machine, recipe) {
+        const layers = countTowerLayers(machine)
+        machine.setMaxParallels(layers)
+        return $SteamMulti.recipeModifier(machine, recipe)
+    }
+
+    event.create('gtceu:hp_gmnh_grace_refining_tower', 'multiblock')
+        .machine(info => {
+            const machine = new $SteamMulti(info)
+            machine.setMaxParallels(1)
+            return machine
         })
+        .langValue('炉泪精炼塔')
+        .tooltips(
+            $Component.literal('§7十字砖塔：第1层中心砖；第2层四边=1主方块+3砖；第3~4层四边皆砖'),
+            $Component.literal('§7层数=并行上限（2~4 并行）；层数越高并行越高'),
+            $Component.literal('§7蒸汽输入仓恰好 1 个；蒸汽输入/输出总线各至多 1 个'),
+            $Component.literal('§712 炉泪粗矿 + 1 钢锭 + 2 焦煤 → 1 神赐金属锭·SC1，240 秒'),
+            $Component.literal('§7物品走蒸汽输入/输出总线；只能朝东西南北，不能朝上/下')
+        )
+        .rotationState($RotationState.NON_Y_AXIS)
+        .recipeType(graceRefiningType)
+        .recipeModifier((machine, recipe) => refineTowerModifier(machine, recipe), true)
+        .pattern(definition => {
+            // 防止用仓室替代结构砖逃避造价：输入、输出总线各至多 1 个；
+            // 蒸汽输入仓仍 setExactLimit(1)（恰好 1 个）。
+            const wall = $Predicates.blockTag(brickTag)
+                .or($Predicates.abilities($PartAbility.STEAM_IMPORT_ITEMS).setMaxGlobalLimited(1).setPreviewCount(1))
+                .or($Predicates.abilities($PartAbility.STEAM_EXPORT_ITEMS).setMaxGlobalLimited(1).setPreviewCount(1))
+                .or($Predicates.abilities($PartAbility.STEAM).setExactLimit(1))
+            // start(charDir, stringDir, aisleDir)：把 aisle 方向设为 UP，
+            // 这样 aisleRepeatable 才是竖直叠层（默认 start() 的 aisle 是水平轴）。
+            // 每行=沿 FRONT(z)，每字符=沿 LEFT(x)，每个 aisle=一个水平层。
+            // 以 facing=north 为例：字符 index→世界 x=1-a，行 index→z=-b，aisle→y。
+            return $FactoryBlockPattern.start($RelativeDirection.LEFT, $RelativeDirection.FRONT, $RelativeDirection.UP)
+                .aisle('   ', ' T ', '   ')              // 第1层：九宫格中心 1 格
+                .aisle(' H ', 'T T', ' T ')              // 第2层：四边中点=南 H、东西 T、北 T
+                .aisleRepeatable(0, MAX_LAYERS - 2,      // 第3层起：四边中点皆 T（0~2 层→总 2~4 层）
+                    ' T ', 'T T', ' T ')
+                .where('T', wall)
+                .where(' ', $Predicates.air())
+                .where('H', $Predicates.controller($Predicates.blocks(definition.getBlock())))
+                .build()
+        })
+        .workableCasingModel('gmnh:block/grace_tower_brick', 'gmnh:block/machines/grace_refining_tower')
 })

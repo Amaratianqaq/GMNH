@@ -29,6 +29,22 @@ CASING_SRC = REF / "casings" / "steam" / "bronze" / "top.png"
 STEEL_SRC = REF / "casings" / "steam" / "steel" / "side.png"
 FURNACE_DIR = REF / "multiblock" / "steam_oven"
 TOWER_DIR = REF / "multiblock" / "steam_grinder"
+BRICK_SRC = REF / "casings" / "steam" / "bricked_bronze" / "bottom.png"
+
+
+def make_tower_brick() -> Image.Image:
+    """GTCEu bricked_bronze 的 7 级砖面 → 黄铜砖（用 BRASS 的前 7 阶）。"""
+    im = Image.open(BRICK_SRC).convert("RGBA")
+    cols = sorted({p[:3] for p in im.getdata() if p[3] > 200},
+                  key=lambda c: 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2])
+    remap = dict(zip(cols, BRASS[:7]))
+    px = im.load()
+    for y in range(16):
+        for x in range(16):
+            r, g, b, a = px[x, y]
+            if a and (r, g, b) in remap:
+                px[x, y] = (*remap[(r, g, b)], a)
+    return im
 FURNACE_DST = TEX / "machines" / "brass_overpressure_furnace"
 TOWER_DST = TEX / "machines" / "grace_refining_tower"
 
@@ -53,6 +69,7 @@ def save(im: Image.Image, dst: Path) -> None:
 def main() -> None:
     casing = recolour(CASING_SRC)
     save(casing, TEX / "brass_overpressure_casing.png")
+    save(make_tower_brick(), TEX / "grace_tower_brick.png")
 
     for suffix in ("", "_active", "_emissive", "_active_emissive"):
         # steam_oven: all 4 states are single 16x16 frames

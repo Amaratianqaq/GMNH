@@ -1,4 +1,4 @@
-﻿target/
+target/
 data/
 !gmnh-modpack/kubejs/data/
 !gmnh-modpack/kubejs/data/**
@@ -15,3 +15,4 @@ Thumbs.db
 .tools/
 
 __pycache__/
+referrance/

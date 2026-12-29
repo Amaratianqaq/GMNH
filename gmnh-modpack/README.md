@@ -1,6 +1,6 @@
 # GMNH 整合包 · G0「原初期」+ G1「青铜蒸汽期」纵切
 
-状态：已用 **PCL CE** 在测试实例中实跑机器、JSON 配方与 FTB 任务。G0 完成（10 个任务）。2026-12-28 按主创反馈把 G1 改成 **黄铜超压熔炉 + steel 阶段**：焦炉/原始高炉炼钢 → 高压设备用钢 → 黄铜超压熔炉的普通烧制概率副产炉泪粗矿 → 炉泪精炼塔 240 秒提纯 SC1。旧的集渣滤芯/超压炭化已删除。G1 共 **14 个任务**（G0+G1 合计 24 个）。2026-12-28 二改：副产从 ChanceLogic 汇总改成 **每份烧制独立 25% 掷骰**（每批 0~4 份）；炉体改用 **黄铜超压炉壁** 方块；塔改用 3 输入槽独立配方类型。贴图已采用主创确认的 **黄铜 brass-v1**（炉壁/炉口/塔正面）；2026-12-29 新增 **GMNH 黄铜蒸汽输入/输出总线与蒸汽输入仓**，与炉壁共用同一张 casing 纹理做无缝拼接（不改任何 `gtceu:` 原版贴图/模型）。7/7 startup、世界加载、结构成型与部件 overlay 已实测；投料与 UI 待主创实测。
+状态：已用 **PCL CE** 在测试实例中实跑机器、JSON 配方与 FTB 任务。G0 完成（10 个任务）。2026-12-28 按主创反馈把 G1 改成 **黄铜超压熔炉 + steel 阶段**：焦炉/原始高炉炼钢 → 高压设备用钢 → 黄铜超压熔炉的普通烧制概率副产炉泪粗矿 → 炉泪精炼塔 240 秒提纯 SC1。旧的集渣滤芯/超压炭化已删除。G1 共 **14 个任务**（G0+G1 合计 24 个）。2026-12-28 二改：副产从 ChanceLogic 汇总改成 **每份烧制独立 25% 掷骰**（每批 0~4 份）；炉体改用 **黄铜超压炉壁** 方块；塔改用独立配方类型 `gtceu:gmnh_grace_refining`。贴图已采用主创确认的 **黄铜 brass-v1**（炉壁/炉口/塔正面）；2026-12-29 新增 **GMNH 黄铜蒸汽输入/输出总线与蒸汽输入仓**，与炉壁共用同一张 casing 纹理做无缝拼接（不改任何 `gtceu:` 原版贴图/模型）。7/7 startup、世界加载、结构成型与部件 overlay 已实测。2026-12-29 晚二改：黄铜超压熔炉控制器改为 Y_AXIS 默认向上、只有朝上成形（底心为不可放仓室的纯炉壁）；炉泪精炼塔改为十字砖塔（2~4 层、输入/输出总线各至多 1、蒸汽仓恰好 1）；并修好蒸汽多方块配方 EU 必须写 `tickInputs.eu` 的问题（4 层→4 并行、4800 tick=240 秒实跑已确认）。
 
 ## 当前版本锁定
 
@@ -50,11 +50,14 @@
 
 - 注册 `gtceu:gmnh_brass_overpressure_furnace`（黄铜超压熔炉），`SteamParallelMultiblockMachine`，**4 并行**（`setMaxParallels(4)`）。
 - **3×3×3 黄铜超压炉壁炉体**：整壳为自绘方块 `gmnh:brass_overpressure_casing`，中间一格空气，**控制器在顶面正中**（不是侧面；见上方 pattern 轴顺序坑）；壳上可放蒸汽总线/输入仓：推荐用 GMNH 黄铜版 `gtceu:hp_gmnh_brass_steam_input_bus` / `gtceu:hp_gmnh_brass_steam_output_bus` / `gtceu:hp_gmnh_brass_steam_input_hatch`，**原版 `steam_input_bus`、`steam_output_bus`、`steam_input_hatch` 也仍可放**（同一 PartAbility，但显示原版铜色）。至少 12 块炉壁。谓词用 block tag `gmnh:brass_furnace_casing`（`kubejs/data/gmnh/tags/block/brass_furnace_casing.json`），不依赖方块注册顺序；写 `.where(' ', Predicates.air())`。炉壁由 1 个 `gtceu:brass_block` 无序合成 1 个（与原成本一致）。
+- **朝向（2026-12-29 晚，第二次改）**：`.rotationState(RotationState.Y_AXIS)` → GTCEu 的 `getStateForPlacement` 对 Y_AXIS 永远写 `facing=UP`，放置即默认朝上；炉口 overlay 在顶面正中被直接看到。不再用 `RotationState.ALL`：把 facing 调到 up 后 pattern 的字符/行/aisle 相对轴也跟着变（水平轴等效翻转 180°），旧布局里单侧放的蒸汽仓/总线会对不上 → 就不成形（主创实测）。
+  - Y_AXIS 枚举还允许 DOWN，所以把 3×3×3 的**底心**设为 `C`：只能是纯 `gmnh:brass_overpressure_casing`，不能放任何仓室/总线；全炉又必须**恰好 1 个蒸汽仓**（`setExactLimit(1)`）。这个蒸汽仓不可能落在 180° 翻转的对称轴（顶心 H、底心 C、中心空气）上，因此 DOWN 的翻转 pattern 必然配不满 → 只有 UP 能成型。
+  - 底心必须是炉壁；旧存法/旧布局若底心放的是别的方块会 `Pattern formed checking failed`。
 - **只执行 `electric_furnace`（普通烧制）配方**，不执行 alloy_smelter 合金配方。示例：铜粉→铜锭，基础 10 秒；4 并行 + 蒸汽修正后 Jade 显示 15 秒、28 mB/t。
 - **副产物（真概率）**：机器自己的 recipe modifier 先调用 `SteamParallelMultiblockMachine.recipeModifier(machine, recipe)`，再 `.andThen(...)` 给 `outputs[ItemRecipeCapability.CAP]` 按 `modifiedRecipe.parallels` 逐份 `GTValues.RNG.nextInt(10000) < 2500` 掷骰，把成功次数 n 作为必出 Content（`chance == maxChance`，`Item.of('gmnh:raw_grace_ore', n)`）追加；n=0 不追加。**不写逐配方掉落表**，所有 electric_furnace 配方每份统一 25%、每份至多 1 份粗矿；4 并行每批 0~4 份，二项分布、期望 1 份。不再使用会被 ChanceLogic 汇总的 `Content.chance=2500`。
 - 机器输出上限 `addOutputLimit(ItemRecipeCapability.CAP, 2)`；实际放两条蒸汽输出总线：主产物进一条、炉泪粗矿进另一条（测试中铜锭去了东侧总线，粗矿去了 NW 角总线）。只有一格输出空间时多出来的粗矿会丢——所以 G1 任务提示“输出总线留出位置”。
 - 外观（已采用主创确认的 **brass-v1**）：`workableCasingModel('gmnh:block/brass_overpressure_casing','gmnh:block/machines/brass_overpressure_furnace')`；炉壁与正面 4 态 overlay 在 `kubejs/assets/gmnh/textures/block/...`，生成脚本 [art-candidates/brass-v1/build_brass_v1.py](../art-candidates/brass-v1/build_brass_v1.py)。**不改任何 gtceu: 原版贴图/模型**（之前对 steam 总线/蒸汽仓模型与 steel 外壳的覆盖已撤回；旧占位稿生成脚本已删）。物品 tooltip 写 electric_furnace 与 25% 概率。
-- **结构观察（2026-12-29）**：控制器在 3×3×3 顶面正中时，四个水平面被同层炉壁遮住，所以 `workableCasingModel` 的炉口 overlay 看不到；可见的顶面显示 casing 黄铜纹理。这是当前 pattern 的结构结果，**不是贴图丢失**（用 execute 确认为控制器）。若要让炉口正面可见，需把控制器改到外墙（改 pattern）。
+- **顶面看不到炉口的旧问题已解决（2026-12-29 晚）**：现在是默认 UP；`workableCasingModel` 的炉口 overlay 直接渲染在顶面正中（Jade 显示“结构已成型 无需维护”），不再需要把控制器改到外墙。
 - 合成配方 [g1_brass_overpressure_furnace.json](kubejs/data/gmnh/recipe/g1_brass_overpressure_furnace.json)：`BGB / GKG / BGB`，B=黄铜锭、G=玻璃、K=高压 GMNH 石窑。炉壁配方 [g1_brass_overpressure_casing.json](kubejs/data/gmnh/recipe/g1_brass_overpressure_casing.json)：`gtceu:brass_block` → `gmnh:brass_overpressure_casing`。
 
 
@@ -74,26 +77,23 @@
 
 > ⚠ 以上 4 张图和数字是**改版前**（黄铜块壳体 + `Content.chance` 汇总 + 旧贴图）的记录。改成炉壁 / 真概率后，本轮只通过了启动和世界加载冒烟（5/5 脚本 0 错误、30794 配方 0 失败、无 `Tried to set null recipe type`），尚未重新投料测试；新版的粗矿每批应为 0~4 份随机。
 
-## 炉泪精炼塔
+## 炉泪精炼塔（十字砖塔多方块）
 
-文件：[04_gmnh_grace_refining.js](kubejs/startup_scripts/04_gmnh_grace_refining.js)、[g1_grace_ingot_sc1.json](kubejs/data/gmnh/recipe/g1_grace_ingot_sc1.json)
+文件：[04_gmnh_grace_refining.js](kubejs/startup_scripts/04_gmnh_grace_refining.js)、[g1_grace_ingot_sc1.json](kubejs/data/gmnh/recipe/g1_grace_ingot_sc1.json)、[g1_grace_tower_brick.json](kubejs/data/gmnh/recipe/g1_grace_tower_brick.json)、[grace_tower_brick.png](kubejs/assets/gmnh/textures/block/grace_tower_brick.png)
 
-- 注册 `gtceu:hp_gmnh_grace_refining_tower`（炉泪精炼塔），只生成高压蒸汽型（`hasLowPressure(false).hasHighPressure(true)`）；中文名“炉泪精炼塔”。
-- 独立配方类型 **`gtceu:gmnh_grace_refining`**（3 物品输入槽、1 物品输出、EU 输入）：3 输入槽的默认 UI 模板正好放进 `SimpleSteamMachine.createUI` 的固定 176×166 背景（模板 y=32），修掉复用 `mixer` 6 输入 3×2 模板造成的 UI 偏下/溢出。`GTRecipeTypes` 的 loadClass/register 都放在 `gtceu:machine` 回调内（脚本顶层会提前初始化全部 recipe type，见坑记录）。HP 单方块蒸汽机，每 240 秒耗 8V/1A 的 ULV 蒸汽能量。
-- 配方 `gmnh:g1_grace_ingot_sc1`：**12 炉泪粗矿 + 1 钢锭 + 2 焦煤 → 1 神赐金属锭 SC1，duration 4800 tick（240 秒）**。
-- 合成配方 [g1_grace_refining_tower.json](kubejs/data/gmnh/recipe/g1_grace_refining_tower.json)：`SGS / GBG / SGS`，S=钢锭、G=玻璃、B=黄铜块。
-- 物品模型手动补在 [hp_gmnh_grace_refining_tower.json](kubejs/assets/gtceu/models/item/hp_gmnh_grace_refining_tower.json)（KubeJS steam builder 的 auto item model 缺文件）。
-- 外观（已采用主创确认的 **brass-v1**）：`workableSteamHullModel(true, 'gmnh:block/machines/grace_refining_tower')`，4 态正面 overlay 在 `kubejs/assets/gmnh/textures/block/machines/grace_refining_tower/`（active 暂取原动画首帧静态）；外壳仍是 GTCEu 原版高压钢壳（未改原版贴图）。物品 tooltip 写配方概要，配方 JSON 的 `type` 为 `gtceu:gmnh_grace_refining`。
-
-**改版前实测（mixer 6 槽旧版）**：把塔临时放在 (1,71,5) 接 creative tank 的 South 输出，Jade 显示“炉泪精炼塔 / 蒸汽 16B”。放入 12 粗矿 + 1 钢锭 + 2 焦煤后开始运行，Jade 显示“17 / 240 s、配方输出：1× [神赐金属锭 · SC1]、无需维护”。（喂料放在 3×2 输入槽的同一排；放入第三样后配方立刻消耗并开始跑。）
-
-![炉泪精炼塔已收到蒸汽（Jade 蒸汽 16B）](screenshots/g1-refining-tower-steam.png)
-
-![炉泪精炼塔 240 秒精炼 SC1 运行中](screenshots/g1-refining-tower-running.png)
-
-![炉泪精炼塔完成：Jade 显示 1× 神赐金属锭 · SC1，输出槽里是 SC1 锭](screenshots/g1-refining-tower-sc1-output.png)
-
-> ⚠ 以上塔图/文字是**改版前**旧版（`gtceu:mixer` 6 槽 + 旧钢壳贴图），仅保留作流程验证记录；新的 3 输入槽 UI 与黄铜塔贴图尚未投料重测。
+- 注册 `gtceu:hp_gmnh_grace_refining_tower`（炉泪精炼塔）：2026-12-29 晚从单方块改为 `SteamParallelMultiblockMachine` 多方块；id、物品模型、`…8491` 任务与合成配方不变。`.rotationState(NON_Y_AXIS)` → `facing` 是 `HORIZONTAL_FACING`，**只能东西南北**，`setblock … [facing=down]` 直接被游戏拒绝（实测）。
+- **十字砖塔**（3×3 九宫格，从下往上；`aisleRepeatable(0,2)`）：
+  - 第 1 层：九宫格中心 **1 格** `gmnh:grace_tower_brick`；
+  - 第 2 层：四条边中点 **4 格 = 1 台主方块 + 3 块塔砖**（中心/四角空）。以 facing=north 为例，控制器位于南边中点；东/西/北边中点放塔砖或限定仓室；
+  - 第 3 层起：四条边中点 4 格都是塔砖，最多到第 4 层（总层数 2~4）。
+  - **蒸汽输入仓恰好 1 个；蒸汽输入总线、输出总线各至多 1 个**（可缺省）。其它位置不接受仓室/总线，因此不能拿仓室全部替掉塔砖来逃避造价。允许把第 2 层 3 个 T 位全部放成这 3 种部件（此时该层没有砖，下面层数扫描必须把机器方块也计入）。
+- **层数 → 并行**：`recipeModifier` 先按当前机器数层 `setMaxParallels(layers)` 再调 `SteamParallelMultiblockMachine.recipeModifier`（它读取 maxParallels 字段）。每层 +1 并行：最低成型 2 层 → 2 并行，最高 4 层 → 4 并行。层数扫描：在 controllerPos 周围 ±2 格、上下 ±4 格内，某个 y 层只要有**塔砖 tag 或带 BlockEntity 的方块**（蒸汽仓/总线/控制器）就 +1 层。
+  - 不能只数塔砖（第 2 层可能被 3 个部件占满 → 4 层会算成 3 层，实测）；循环体内用 `var` 不要用 `const`（Rhino 会 `redeclaration of var …`）。
+- **配方**：12 炉泪粗矿 + 1 钢锭 + 2 焦煤 → 1 神赐金属锭 SC1；JSON `duration: 3200`，SteamParallel 固定 ×1.5 → 4800 tick（240 秒）。**EU 必须写在 `tickInputs.eu`**：`{ "voltage": 8, "amperage": 1 }`。7.0.2 的 `SteamParallelMultiblockMachine.recipeModifier` 的 `eutMultiplier` 只走 `tickInputs/tickOutputs`；之前把 EU 写在普通 `inputs.eu`，原配方 `matchContents` 能过但 modifier 后报 `insufficient_out: eu`、永远 IDLE（本轮实测定位并修复）。
+- **塔砖**：`gmnh:grace_tower_brick`（炉泪精炼塔砖，05 注册）。贴图 16×16 由 GTCEu `bricked_bronze/bottom` 的 7 级砖面重映射到 BRASS 前 7 阶，生成在 [build_brass_v1.py](../art-candidates/brass-v1/build_brass_v1.py)；配方 [g1_grace_tower_brick.json](kubejs/data/gmnh/recipe/g1_grace_tower_brick.json)：4 黄铜锭 + 1 钢锭 + 1 玻璃 → 4 塔砖；block tag [grace_tower_brick.json](kubejs/data/gmnh/tags/block/grace_tower_brick.json)。4 层塔共需 1+3+4+4=12 块塔砖 + 1 台控制器。
+- **外观**：`workableCasingModel('gmnh:block/grace_tower_brick', 'gmnh:block/machines/grace_refining_tower')`；塔正面四态 overlay 不变（brass-v1，active 首帧静态）。
+- **合成/模型**：合成配方 [g1_grace_refining_tower.json](kubejs/data/gmnh/recipe/g1_grace_refining_tower.json) `SGS / GBG / SGS`（S 钢锭、G 玻璃、B 黄铜块）；item model 仍为 [hp_gmnh_grace_refining_tower.json](kubejs/assets/gtceu/models/item/hp_gmnh_grace_refining_tower.json)。
+- **验证（2026-12-29 晚，quickplay 自动测试 + 日志）**：KubeJS startup 7/7 0 error；2 层十字塔 `is_formed=true`；加满 4 层并放蒸汽仓+输入/输出总线后 `is_formed=true`（此时 parts=3）；`maxParallels=4`、status=WORKING、duration=4800、progress 在涨；一次投入 48 粗矿/4 钢/8 焦被整批消耗（4 份并行量），随后总线为空。4 层塔留在了测试世界 y=199..202 一带（控制器 31,200,32，facing=north，creative）。**本轮没有把 240 秒批次跑完看出锭**；旧单方块版曾跑满 240 秒得到 SC1（下面是当时的旧截图）。
 
 ## G1 钢阶段
 
@@ -108,7 +108,7 @@
 
 ## G0 配方：datapack JSON
 
-不再使用 KubeJS 的 GTCEu 配方 builder（7.0.2 的 `output()` 会把输出写进 `ALL_INPUTS`，见 [GTCEu issue #3635](https://github.com/GregTechCEu/GregTech-Modern/issues/3635)）。自定义配方都是纯 **datapack JSON**，放在 `kubejs/data/gmnh/recipe/`。格式要点：物品 `inputs.item[].content = {ingredient:{item:"..."},count:n}`（也支持 `ingredient:{tag:"c:ingots/iron"}`）；能量 `inputs.eu[].content = {voltage:8,amperage:1}`；输出放 `outputs.item[].content`；`duration` 在顶层。
+不再使用 KubeJS 的 GTCEu 配方 builder（7.0.2 的 `output()` 会把输出写进 `ALL_INPUTS`，见 [GTCEu issue #3635](https://github.com/GregTechCEu/GregTech-Modern/issues/3635)）。自定义配方都是纯 **datapack JSON**，放在 `kubejs/data/gmnh/recipe/`。格式要点：物品 `inputs.item[].content = {ingredient:{item:"..."},count:n}`（也支持 `ingredient:{tag:"c:ingots/iron"}`）；**耗能（每 tick）写 `tickInputs.eu[].content = {voltage:8,amperage:1}`**（7.0.2 的 SteamParallel modifier 只认 tickInputs；普通 `inputs.eu` 会让它把 EU 写到 tickOutputs → `insufficient_out: eu` 永远 IDLE）；输出放 `outputs.item[].content`；`duration` 在顶层。
 
 | 文件 | 配方 | 用途 |
 |---|---|---|
@@ -179,7 +179,7 @@ give @s gtceu:fluid_cell[gtceu:fluid_content={id:"gtceu:steam",amount:1000}]
 
 在储罐 GUI 中拿起该单元点“流体”幽灵槽，再点“未激活/已激活”按钮。重启后 tank 的蒸汽会因 `Cannot encode empty FluidStack` 旧坑丢失，重做一次即可。
 
-搭黄铜超压熔炉（3×3×3 **黄铜超压炉壁**，中心留空气，**控制器在顶面中心**）：
+搭黄铜超压熔炉（3×3×3 **黄铜超压炉壁**，中间留空气，**控制器在顶面中心**；Y_AXIS **默认 facing=up**）：
 
 ```mcfunction
 fill 0 70 5 2 72 7 gmnh:brass_overpressure_casing
@@ -191,7 +191,39 @@ setblock 0 70 5 gtceu:steam_output_bus
 setblock 1 72 6 gtceu:gmnh_brass_overpressure_furnace
 ```
 
-按 `F3` 可确认：控制器的 `facing` 可任意水平朝向；`rotationState(NON_Y_AXIS)` 不影响“顶面中心”的成型。旧存档里原来铺的 `gtceu:brass_block` 不再算壳体，要用上面的炉壁重新铺。
+- 控制器的 blockstate 是 `facing=up, upwards_facing=north`（该 multiblock 的 extended facing=true）；H 谓词用 `Predicates.states(upState)` 只接受这个状态，`facing=down` 或在水平方向 `setblock` 都不会成型。**底心 (1,70,6) 必须保持纯炉壁**（C 谓词，不能放仓室）。蒸汽仓恰好 1 个。新放置的 Y_AXIS 控制器固定 UP，不需要手动转朝向。
+
+搭 4 层十字塔（示例坐标；控制器 (31,200,32) facing=north；第2层其余三边中点：西=蒸汽仓、东=输入总线、北=输出总线；第3~4层四边中点为塔砖）：
+
+```mcfunction
+fill 29 198 29 33 203 33 minecraft:air
+setblock 31 199 31 gmnh:grace_tower_brick
+setblock 31 200 32 gtceu:hp_gmnh_grace_refining_tower[facing=north]
+setblock 30 200 31 gtceu:hp_gmnh_brass_steam_input_hatch
+setblock 32 200 31 gtceu:hp_gmnh_brass_steam_input_bus
+setblock 31 200 30 gtceu:hp_gmnh_brass_steam_output_bus
+setblock 31 201 32 gmnh:grace_tower_brick
+setblock 32 201 31 gmnh:grace_tower_brick
+setblock 30 201 31 gmnh:grace_tower_brick
+setblock 31 201 30 gmnh:grace_tower_brick
+setblock 31 202 32 gmnh:grace_tower_brick
+setblock 32 202 31 gmnh:grace_tower_brick
+setblock 30 202 31 gmnh:grace_tower_brick
+setblock 31 202 30 gmnh:grace_tower_brick
+```
+
+- 第1层只有中心 (31,199,31)；第2层只有四个边中点，四角与中心都留空；第3/4层只填四边中点。不要建 y201/202 就是 2 层；逐层加 y201、y202 即 3、4 层。
+- 上面 4 层例子里第2层 3 个 T 位全被仓室占满（没有砖）——层数扫描按“塔砖或带 BlockEntity 方块”仍会算 4 层 → 4 并行。输入/输出总线可缺省（各≤1），但蒸汽输入仓必须恰好 1 个。
+- 旧的空心环塔不再匹配新十字形（会显示结构不完整）；改版后要重搭。
+
+**2026-12-29 晚（十字塔 + 朝向二改）已验证**：
+
+- 7/7 startup 0 error 0 warning；`[GMNH] tracked 20 ...`；世界加载 `Found 30798 recipes`。
+- 黄铜超压熔炉：(21,97,21) blockstate = `facing=up, upwards_facing=north`，`isFormed=true`，且 `state==upState`（该 multiblock 的 extended facing=true）。Jade 显示“结构已成型 无需维护”，顶面正中能看到炉口。
+  - 之前 `.rotationState(ALL)` 时 facing=up 不成形：BlockPattern 的字符/行/aisle 轴是相对 controller facing（和 upwardsFacing）来摆的；按水平朝向摆的布局（尤其单侧蒸汽仓/总线）转 up 后相对坐标重排 → 对不上。现在默认 UP，且 H 用 `Predicates.states(upState)` 硬限制 facing=up。
+  - 用 `/setblock` 把**已成型**控制器原地改 facing=down 时，GTCEu 不会自动重检（`isFormed` 暂为 stale true）；pattern 本身已经只接受 UP（新放置/重检时 DOWN 不会成型）。
+- 炉泪精炼塔：quickplay 自动测试（临时 server script，已删）在测试世界 (31,200,32) 重建十字塔：2 层 `is_formed=true`；加满 4 层+仓室后 `is_formed=true`、`getParts().size()=3`；`maxParallels=4`、status=WORKING、duration=4800、progress 在涨；一次投入 48 粗矿/4 钢/8 焦在启动时全部扣掉（4 并行量）。`facing=down`/`facing=up` 之类垂直状态根本不能设（塔只有 `HORIZONTAL_FACING`，只允许东西南北）。**本轮未等满 240 秒验证出锭**（旧单方块版曾跑满）。
+- 中途发现：把已成型结构的砖改成总线后，GTCEu 不会自动重检/刷新 parts（isFormed 仍 stale true、parts仍1、searchRecipe=false）；重新放置控制器（air→原方块）才触发重检并 parts=3。玩家正常逐块搭好后放主方块/最后重放主方块即可避免。
 
 ## 已验证 / 未完成
 
@@ -208,7 +240,7 @@ setblock 1 72 6 gtceu:gmnh_brass_overpressure_furnace
 
 - KubeJS startup **5/5** 脚本 0 错误 0 警告；把 `GTRecipeTypes` 的 loadClass 移进 `gtceu:machine` 回调后，日志不再出现 `Tried to set null recipe type`。
 - 进入测试世界：`Found 30794 recipes`，KubeJS `removed 18 / 0 failed`；无配方或 block tag 解析错误。
-- ⚠ 尚未重测：新炉壁 tag 的结构成型、真概率下每批 0~4 份粗矿的分布、塔 3 输入槽的新 UI 布局及 240 秒跑完——等你实测反馈。
+- > 这一节是 2026-12-28 晚的阶段性记录；2026-12-29 晚的结论见上一节（旧塔形状、旧朝向已验证被取代）。
 
 尚未完成（下一步）：
 
@@ -222,7 +254,7 @@ setblock 1 72 6 gtceu:gmnh_brass_overpressure_furnace
 ## 贴图自绘工具：像素工坊
 
 - **ClastarStudio v1.2.0**（Pixel Workshop，MIT）：[GitHub Release](https://github.com/lyingice/ClastarStudio/releases/tag/v1.2.0)。本机已下载 Windows 便携包并解压到 `F:\GMNH\.tools\ClastarStudio-v1.2.0-portable\clastar-studio.exe`（SHA-256 校验与 Release 一致），桌面快捷方式「像素工坊」。
-- 当前 `gmnh:` 贴图均为已采纳的 **brass-v1**：`brass_overpressure_casing.png`（炉壁）、`brass_overpressure_furnace/overlay_front*.png`（熔炉正面四态）、`grace_refining_tower/overlay_front*.png`（塔正面四态）、`brass_steam_{input_bus,output_bus,input_hatch}/overlay_front*.png`（3 组黄铜部件）。改完贴图后游戏内 `F3+T` 重载资源即可看效果（没改 startup 脚本时）。
+- 当前 `gmnh:` 贴图均为已采纳的 **brass-v1**：`brass_overpressure_casing.png`（炉壁）、`grace_tower_brick.png`（炉泪精炼塔砖，bricked_bronze 重映射）、`brass_overpressure_furnace/overlay_front*.png`（熔炉正面四态）、`grace_refining_tower/overlay_front*.png`（塔正面四态）、`brass_steam_{input_bus,output_bus,input_hatch}/overlay_front*.png`（3 组黄铜部件）。改完贴图后游戏内 `F3+T` 重载资源即可看效果（没改 startup 脚本时）。
 - **不要覆盖 `gtceu:` 原版**：之前的 steam 总线/蒸汽仓模型与 steel 外壳贴图覆盖已全部撤回；新的黄铜部件是 GMNH 自己的 part machine（原版类 + PartAbility），不是改原版。旧占位稿生成脚本已删，当前生成脚本是 `art-candidates/brass-v1/build_*.py`。
 
 ### 黄铜贴图 v1（已采纳，2026-12-28 主创确认）

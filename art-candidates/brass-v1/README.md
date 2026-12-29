@@ -1,6 +1,6 @@
 # GMNH · 黄铜贴图候选 v1
 
-**状态：主创已确认“可以有”（2026-12-28），已替换 `gmnh-modpack/kubejs/assets/gmnh/` 的旧占位稿并同步测试实例。2026-12-29 加入三组黄铜蒸汽部件 overlay（`build_part_overlays.py`）。**
+**状态：主创已确认“可以有”（2026-12-28），已替换 `gmnh-modpack/kubejs/assets/gmnh/` 的旧占位稿并同步测试实例。2026-12-29 加入三组黄铜蒸汽部件 overlay（`build_part_overlays.py`）；2026-12-29 晚加入炉泪精炼塔砖 `grace_tower_brick.png`（bricked_bronze/bottom → BRASS 前 7 阶）。**
 
 先看 [preview.png](preview.png)（1320×930，放大 15× 的对比预览）。
 
@@ -11,6 +11,7 @@
 | GMNH 候选 | 参考的原版构图 | 处理 |
 |---|---|---|
 | `brass_overpressure_casing.png`（炉壁，cube_all） | `casings/steam/bronze/top.png` | bronze 8 阶 → 黄铜 8 阶 |
+| `grace_tower_brick.png`（炉泪精炼塔砖，cube_all） | `casings/steam/bricked_bronze/bottom.png` | 砖面 7 级明度 → BRASS 前 7 阶 |
 | 黄铜超压熔炉正面四态 | `multiblock/steam_oven/overlay_front*.png` | 炉口边框 bronze → 黄铜；内部灰/火色保留 |
 | 炉泪精炼塔正面四态 | `multiblock/steam_grinder/overlay_front*.png` | 机械窗边框 bronze → 黄铜；active 取原 16×64 动画的第 0 帧（静态候选） |
 
