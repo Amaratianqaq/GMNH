@@ -13,7 +13,8 @@
 // gmnh:grace_tower_brick 的 tag **或 GTCEu 机器方块（蒸汽仓/总线/控制器）** 所在 y 层数得到的
 // （per-machine，不依赖共享 BlockPattern 数组）。不能只数塔砖：第2层若 3 个 T 全放了
 // 蒸汽仓+输入总线+输出总线，该层就没有砖，只数砖会把 4 层算成 3 层。
-// 朝向：NON_Y_AXIS（只能东西南北，不存在上/下朝向）；H 在 facing 相对的第2层南边中点。
+// 朝向：NON_Y_AXIS（只能东西南北，不存在上/下朝向）；H 在 facing 相对的第2层南边中点，
+// 即“控制器正面必须朝向塔中心”：在南边放用 facing=north；在北边放用 facing=south，以此类推。
 //
 // 配方（类型仍在回调内注册）：12 炉泪粗矿 + 1 钢锭 + 2 焦煤 → 1 SC1。
 // 蒸汽多方块 modifier 固定 duration×1.5，所以 JSON duration 写 3200（→ 4800 tick = 240 秒）。
@@ -87,7 +88,7 @@ StartupEvents.registry('gtceu:machine', event => {
             $Component.literal('§7层数=并行上限（2~4 并行）；层数越高并行越高'),
             $Component.literal('§7蒸汽输入仓恰好 1 个；蒸汽输入/输出总线各至多 1 个'),
             $Component.literal('§712 炉泪粗矿 + 1 钢锭 + 2 焦煤 → 1 神赐金属锭·SC1，240 秒'),
-            $Component.literal('§7物品走蒸汽输入/输出总线；只能朝东西南北，不能朝上/下')
+            $Component.literal('§7只能朝东西南北；控制器放在边中点时，正面必须朝向塔中心')
         )
         .rotationState($RotationState.NON_Y_AXIS)
         .recipeType(graceRefiningType)

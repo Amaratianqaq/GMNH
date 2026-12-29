@@ -84,7 +84,7 @@
 - 注册 `gtceu:hp_gmnh_grace_refining_tower`（炉泪精炼塔）：2026-12-29 晚从单方块改为 `SteamParallelMultiblockMachine` 多方块；id、物品模型、`…8491` 任务与合成配方不变。`.rotationState(NON_Y_AXIS)` → `facing` 是 `HORIZONTAL_FACING`，**只能东西南北**，`setblock … [facing=down]` 直接被游戏拒绝（实测）。
 - **十字砖塔**（3×3 九宫格，从下往上；`aisleRepeatable(0,2)`）：
   - 第 1 层：九宫格中心 **1 格** `gmnh:grace_tower_brick`；
-  - 第 2 层：四条边中点 **4 格 = 1 台主方块 + 3 块塔砖**（中心/四角空）。以 facing=north 为例，控制器位于南边中点；东/西/北边中点放塔砖或限定仓室；
+  - 第 2 层：四条边中点 **4 格 = 1 台主方块 + 3 块塔砖**（中心/四角空）。以 facing=north 为例，控制器位于南边中点；东/西/北边中点放塔砖或限定仓室。**控制器正面必须朝向塔中心**：在南边放就用 `facing=north`，在北边放就用 `facing=south`…（facing 朝外不会成形；2026-12-29 深夜实测：`facing=south` 朝外 → 结构不完整，改 `facing=north` → 立刻 `is_formed=true`）；
   - 第 3 层起：四条边中点 4 格都是塔砖，最多到第 4 层（总层数 2~4）。
   - **蒸汽输入仓恰好 1 个；蒸汽输入总线、输出总线各至多 1 个**（可缺省）。其它位置不接受仓室/总线，因此不能拿仓室全部替掉塔砖来逃避造价。允许把第 2 层 3 个 T 位全部放成这 3 种部件（此时该层没有砖，下面层数扫描必须把机器方块也计入）。
 - **层数 → 并行**：`recipeModifier` 先按当前机器数层 `setMaxParallels(layers)` 再调 `SteamParallelMultiblockMachine.recipeModifier`（它读取 maxParallels 字段）。每层 +1 并行：最低成型 2 层 → 2 并行，最高 4 层 → 4 并行。层数扫描：在 controllerPos 周围 ±2 格、上下 ±4 格内，某个 y 层只要有**塔砖 tag 或带 BlockEntity 的方块**（蒸汽仓/总线/控制器）就 +1 层。
@@ -212,6 +212,7 @@ setblock 30 202 31 gmnh:grace_tower_brick
 setblock 31 202 30 gmnh:grace_tower_brick
 ```
 
+- **控制器正面要朝向塔中心**：上面示例控制器在南边 (31,200,32)，所以是 `[facing=north]`；如果你把控制器放在北边就改用 `facing=south`，东西边同理。水平朝向但朝外的控制器也会显示“结构不完整”。
 - 第1层只有中心 (31,199,31)；第2层只有四个边中点，四角与中心都留空；第3/4层只填四边中点。不要建 y201/202 就是 2 层；逐层加 y201、y202 即 3、4 层。
 - 上面 4 层例子里第2层 3 个 T 位全被仓室占满（没有砖）——层数扫描按“塔砖或带 BlockEntity 方块”仍会算 4 层 → 4 并行。输入/输出总线可缺省（各≤1），但蒸汽输入仓必须恰好 1 个。
 - 旧的空心环塔不再匹配新十字形（会显示结构不完整）；改版后要重搭。
