@@ -90,10 +90,10 @@
 - **十字砖塔**（3×3 九宫格，从下往上；`aisleRepeatable(0,2)`）：
   - 第 1 层：九宫格中心 **1 格** `gmnh:grace_tower_brick`；
   - 第 2 层：四条边中点 **4 格 = 1 台主方块 + 3 块塔砖**（中心/四角是可空位；2026-12-30 起改为 `any`，允许相邻塔共用塔砖）。以 facing=south 为例，控制器位于南边中点、**正面朝南=朝塔外**；北/东/西边中点放塔砖或限定仓室。**控制器正面必须朝塔外**（facing 就是外露的正面，方便玩家看运行状态）：在南边放用 `facing=south`，在北边放用 `facing=north`，东西边同理；2026-12-29 深夜修正：H 翻到 facing 正向边后，南边控制器 `facing=south` → `is_formed=true`；
-  - 第 3 层起：四条边中点 4 格都是塔砖，最多到第 4 层（总层数 2~4）。
+  - 第 3 层起：四条边中点 4 格都是塔砖，最多到第 **5 层**（总层数 2~5）。
   - **蒸汽输入仓恰好 1 个；蒸汽输入总线、输出总线各至多 1 个**（可缺省）。仓室/总线要计入限制只能放 T 位（空位是 `any`：可以放任意方块，包括相邻塔的塔砖/控制器，故可 wallshare；空位上的仓室不计入 T 位数量限制）。不能拿仓室全部替掉塔砖来逃避造价：蒸汽仓恰好1、输入/输出总线各至多1。允许把第 2 层 3 个 T 位全部放成这 3 种部件（此时该层没有砖，下面层数扫描必须把机器方块也计入）。
-- **层数 → 并行**：`recipeModifier` 先按当前机器数层 `setMaxParallels(layers)` 再调 `SteamParallelMultiblockMachine.recipeModifier`（它读取 maxParallels 字段）。每层 +1 并行：最低成型 2 层 → 2 并行，最高 4 层 → 4 并行。层数扫描：在 controllerPos 周围 ±2 格、上下 ±4 格内，某个 y 层只要有**塔砖 tag 或带 BlockEntity 的方块**（蒸汽仓/总线/控制器）就 +1 层。
-  - 不能只数塔砖（第 2 层可能被 3 个部件占满 → 4 层会算成 3 层，实测）；循环体内用 `var` 不要用 `const`（Rhino 会 `redeclaration of var …`）。
+- **层数 → 并行（2026-12-30 主创定稿）**：`recipeModifier` 数层后 `setMaxParallels(max(1, min(4, layers-1)))` → **2层=1并行、3层=2、4层=3、5层=4并行**；最底层不计并行加成。层数扫描：在 controllerPos 周围 ±2 格、上下 ±5 格内，某个 y 层只要有**塔砖 tag 或带 BlockEntity 的方块**就 +1 层。
+  - 不能只数塔砖（第 2 层可能被 3 个部件占满 → 5 层会算成 4 层，实测）；循环体内用 `var` 不要用 `const`（Rhino 会 `redeclaration of var …`）。
 - **配方**：12 炉泪粗矿 + 1 钢锭 + 2 焦煤 → 1 神赐金属锭 SC1；JSON `duration: 3200`，SteamParallel 固定 ×1.5 → 4800 tick（240 秒）。**EU 必须写在 `tickInputs.eu`**：`{ "voltage": 8, "amperage": 1 }`。7.0.2 的 `SteamParallelMultiblockMachine.recipeModifier` 的 `eutMultiplier` 只走 `tickInputs/tickOutputs`；之前把 EU 写在普通 `inputs.eu`，原配方 `matchContents` 能过但 modifier 后报 `insufficient_out: eu`、永远 IDLE（本轮实测定位并修复）。
 - **塔砖**：`gmnh:grace_tower_brick`（炉泪精炼塔砖，05 注册）。贴图 16×16 由 GTCEu `bricked_bronze/bottom` 的 7 级砖面重映射到 BRASS 前 7 阶，生成在 [build_brass_v1.py](../art-candidates/brass-v1/build_brass_v1.py)；配方 [g1_grace_tower_brick.json](kubejs/data/gmnh/recipe/g1_grace_tower_brick.json)：4 黄铜锭 + 1 钢锭 + 1 玻璃 → 4 塔砖；block tag [grace_tower_brick.json](kubejs/data/gmnh/tags/block/grace_tower_brick.json)。4 层塔共需 1+3+4+4=12 块塔砖 + 1 台控制器。
 - **外观**：`workableCasingModel('gmnh:block/grace_tower_brick', 'gmnh:block/machines/grace_refining_tower')`；塔正面四态 overlay 不变（brass-v1，active 首帧静态）。
@@ -110,7 +110,7 @@
 - 修复：黄铜 3 个蒸汽部件改静态模型 + `removeModelProperty(RecipeLogic.STATUS_PROPERTY)`。实测 `hatchRenderStateHasStatus=false`（之前 true）。
 
 ### 2. 共用结构砖（wallshare）与蒸汽输入仓不可共享
-- 04 的 `' '` 从 `air()` 改 `any()` 后，两座错位 2 层塔共享砖可同时 `formed=true`（T5 logs）。**之前“共用结构砖导致不工作”的实际原因（看你的存档）：**你摆的是四向 4 座塔，竖直 y97~y101 **共 5 层**；塔最多 4 层（y97=层1…y100=层4）。`steam_output_bus` 放在 y101 层5，**不在结构内**（parts 只有 hatch + steam_input_bus 两个）→ 没有输出总线，RecipeLogic 不启动 = 成型但“不工作”。把每塔 y101 的输出总线移到 y100 同一列的外侧 T 位即可（那一列只属于该塔）。
+- 04 的 `' '` 从 `air()` 改 `any()` 后，两座错位 2 层塔共享砖可同时 `formed=true`（T5 logs）。**之前“共用结构砖导致不工作”的实际原因（看你的存档）：**你摆的是四向 4 座塔，竖直 y97~y101 **共 5 层**。按旧规则最高4层时，y101 的 `steam_output_bus` 不在结构内 → 成型但不能工作；**2026-12-30 晚主创定稿最高5层、并行=层数-1 后，这5层正好合法（4并行），y101 的输出总线现在计入**（但崩溃丢 BE 后需重建）。
 - 蒸汽输入仓不可共享：Rhino `JavaAdapter` 给 `SteamHatchPartMachine` 生成 `canShared=false` 子类。**已生效**：黄铜 hatch 实测 `canShared=false`（原版 `gtceu:steam_input_hatch` 的 supplier 替换在 postInit 时已错过，仍为 GTCEu 默认 shareable = 未完成遗留）。共用 hatch 时另一台会在 BlockPattern share 检查失败，不会“蹭”同一个仓。
 - 其余总线保持 GTCEu 默认（可共享）。
 
@@ -134,6 +134,12 @@
 - 反复存盘也炸 `LevelChunk`：空 creative tank 的 BE 不会持久化；读档重建成默认空 BE 后每次保存又抛错，**该 chunk 的很多 BlockEntity 在崩溃紧急保存里丢失**（存档里 4 塔控制器等已无 BE，只剩方块状态）。没有旧备份可恢复。
 - 已离线编辑 region 清掉两个幽灵罐：`(31,100,29)`、`(1,71,4)` 的 creative_tank→air（备份 `.backups/2026-12-30_before_tank_repair_r.0.0.mca`），此后日志无 Cannot encode；y100 区那片 4 塔因 BE 丢失需重建。
 - **规避**：7.0.2 里不要拆空的量子储罐/创造储罐；要先装满一种流体再拆，或用 `/setblock ... air`（服务端移除）避免客户端 BlockSnapshot。
+
+### 2026-12-30 晚二轮（主创反馈后实测）
+- **黄铜炉也支持共用结构砖**：03 的 `' '` 由 `air()` 改 `any()`（与塔同理）；两个炉子重叠共享炉壁不再被空位判冲突。
+- **炉泪塔并行规则改定**：最高 **5 层**（含最底层），并行=**层数-1**：2层=1并行、3层=2、4层=3、5层=4并行。`MAX_LAYERS=5`、`aisleRepeatable(0, MAX_LAYERS-2)`、`setMaxParallels(max(1,min(4,layers-1)))`，tooltip 已同步。
+- **结构检测工具已实机通过**（Cua 实测右键未成型控制器，聊天出现坐标/候选）。修了3层坑：① `event.block.level.isClientSide` 在 Rhino 里被当 truthy 对象→整个 handler 提前 return（去掉客户端守卫，server script 只在 Server thread 调用）；② 回调内块级 `const` 在多次调用时 `redeclaration of var ok`→全改 `let`；③ 7.0.2 的 `MultiblockState` 没有 `getError()`，实际是 public 字段 `state.error`。同时保留「用 `player.getItemInHand(event.hand)` 判物」。
+- **残留**：原版 `gtceu:steam_input_hatch` 仍可共享（我们的黄铜 hatch 已 canShared=false）。
 
 **主创待跑的视觉/交互验收**：
 1. 黄铜蒸汽输入仓运行中是否还透明。

@@ -1,13 +1,13 @@
 ﻿// GMNH · G1 炉泪精炼塔（多方块，2026-12-29 第二次改版：十字砖塔）
 //
-// 形状（3×3 九宫格坐标，y 向上；最低 2 层、最高 MAX_LAYERS=4 层）：
+// 形状（3×3 九宫格坐标，y 向上；最低 2 层、最高 MAX_LAYERS=5 层）：
 //   第1层：九宫格中心 1 格炉泪精炼塔砖；
 //   第2层：四条边的中点 4 格 = 1 台控制器 + 3 块塔砖（中心与四角空）；
-//   第3层起：四条边的中点 4 格全是塔砖，可再叠到第 4 层（aisleRepeatable 0..2）。
+//   第3层起：四条边的中点 4 格全是塔砖，可再叠到第 5 层（aisleRepeatable 0..3）。
 //   配合方块：蒸汽输入仓恰好 1 个；蒸汽输入总线、输出总线各最多 1 个（可缺）。
 //   → 仓室只能在 T 位，且输入/输出总线各≤1、蒸汽仓恰1，不能全用仓室代替塔砖逃造价。
-// 并行：层数 = 并行上限（最低成型 2 层→2 并行；最高 4 层→4 并行）。由 recipeModifier
-// 按每层（塔砖或部件所在的 y 层）动态 setMaxParallels(layers)，再调用
+// 并行：最底层不计并行 = 层数-1（成型 2 层→1 并行；3→2，4→3，最高 5 层→4 并行）。由 recipeModifier
+// 按每层（塔砖或部件所在的 y 层）动态 setMaxParallels(layers-1)，再调用
 // SteamParallelMultiblockMachine.recipeModifier（它在被调用时读 maxParallels 字段）。
 // 层数是用当前机器 controllerPos 周围 ±2 格、controller 上下 ±4 格扫
 // gmnh:grace_tower_brick 的 tag **或 GTCEu 机器方块（蒸汽仓/总线/控制器）** 所在 y 层数得到的
@@ -48,7 +48,7 @@ StartupEvents.registry('gtceu:machine', event => {
     // 在 SteamParallel modifier 之后把 EUt 再乘 0.5，抵消旧的蒸汽 handler，恢复正确耗汽。
     const HALVE_STEAM_EUT = $ModifierFunction.builder().eutMultiplier(0.5).build()
 
-    const MAX_LAYERS = 4
+    const MAX_LAYERS = 5
     const brickTag = $TagKey.create($Registries.BLOCK, $RL.parse('gmnh:grace_tower_brick'))
 
     const graceRefiningType = $GTRecipeTypes.register('gmnh_grace_refining', 'gmnh')
@@ -80,7 +80,8 @@ StartupEvents.registry('gtceu:machine', event => {
 
     function refineTowerModifier(machine, recipe) {
         const layers = countTowerLayers(machine)
-        machine.setMaxParallels(layers)
+        // 2026-12-30 主创定稿：最底层不计并行；2层→1并行 … 5层→4并行（层数-1，最低1）
+        machine.setMaxParallels(Math.max(1, Math.min(MAX_LAYERS - 1, layers - 1)))
         return $SteamMulti.recipeModifier(machine, recipe).andThen(HALVE_STEAM_EUT)
     }
 
@@ -92,8 +93,8 @@ StartupEvents.registry('gtceu:machine', event => {
         })
         .langValue('炉泪精炼塔')
         .tooltips(
-            $Component.literal('§7十字砖塔：第1层中心砖；第2层四边=1主方块+3砖；第3~4层四边皆砖'),
-            $Component.literal('§7层数=并行上限（2~4 并行）；层数越高并行越高'),
+            $Component.literal('§7十字砖塔：第1层中心砖；第2层四边=1主方块+3砖；第3~5层四边皆砖（最高5层）'),
+            $Component.literal('§7并行=层数-1（最底层不计；2层=1并行 … 5层=4并行）'),
             $Component.literal('§7蒸汽输入仓恰好 1 个；蒸汽输入/输出总线各至多 1 个'),
             $Component.literal('§712 炉泪粗矿 + 1 钢锭 + 2 焦煤 → 1 神赐金属锭·SC1，240 秒'),
             $Component.literal('§7只能东西南北；控制器放在边中点时，正面朝外（朝塔外，方便看运行状态）')
@@ -116,7 +117,7 @@ StartupEvents.registry('gtceu:machine', event => {
             return $FactoryBlockPattern.start($RelativeDirection.LEFT, $RelativeDirection.FRONT, $RelativeDirection.UP)
                 .aisle('   ', ' T ', '   ')              // 第1层：九宫格中心 1 格
                 .aisle(' T ', 'T T', ' H ')              // 第2层：四边中点；H 在 facing 正向边（正面朝外）
-                .aisleRepeatable(0, MAX_LAYERS - 2,      // 第3层起：四边中点皆 T（0~2 层→总 2~4 层）
+                .aisleRepeatable(0, MAX_LAYERS - 2,      // 第3层起：四边中点皆 T（0~3 层→总 2~5 层）
                     ' T ', 'T T', ' T ')
                 .where('T', wall)
                 // 2026-12-30 第2项：空位用 any 而非 air —— 允许相邻/错位的多座塔重叠共用塔砖

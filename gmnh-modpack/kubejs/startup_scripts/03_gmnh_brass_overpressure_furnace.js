@@ -106,7 +106,9 @@ StartupEvents.registry('gtceu:machine', event => {
                 .aisle('BBB', 'BBB', 'BBB')
                 .where('B', casing)
                 .where('C', plainCasing)
-                .where(' ', $Predicates.air())
+                // 2026-12-30：空位用 any 而非 air —— 与炉泪塔一样允许相邻炉子重叠共用炉壁
+                // （GTCEu wallshare）；强制空气会把另一台的炉壁/控制器判为冲突。
+                .where(' ', $Predicates.any())
                 .where('H', $Predicates.controller($Predicates.states(upState)))
                 .build()
         })

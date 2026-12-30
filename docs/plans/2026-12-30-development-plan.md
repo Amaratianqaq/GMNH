@@ -40,3 +40,9 @@
 ## 2026-12-30 晚崩溃调查
 - 21:58 `Cannot encode empty FluidStack` = GTCEu 7.0.2 拆空 creative tank 的 QuantumTankMachine.save 报错（issue #3710）。空罐 BE 不入档→读档重建空 BE→每次存盘继续抛错，chunk 的许多 BE 已丢（无旧备份）。
 - 已离线清掉 (31,100,29)/(1,71,4) 的 creative_tank→air（备份 .backups/2026-12-30_before_tank_repair_r.0.0.mca）。7.0.2 不要拆空量子/创造储罐。
+
+## 2026-12-30 晚二轮（主创反馈后）
+- 03 黄铜炉 `' '` air→any：可与邻炉共用炉壁（wallshare）。
+- 炉泪塔规则改定：最高 **5 层**，并行 = **层数-1**（2层=1、3=2、4=3、5=4并行）；底层不计并行。04 MAX_LAYERS=5、setMaxParallels(max(1,min(4,layers-1)))、tooltip/README 同步。
+- 结构检测工具实机已验证可用：修了 isClientSide（Rhino Boolean truthy）提前return、块内const重声明、state.error（无getError）。Cua 右键未成型控制器，聊天出现“第一处错误在31,130,31…该位置可接受…”。
+- 残留：原版 gtceu:steam_input_hatch 仍可共享；黄铜 hatch 已 canShared=false。
