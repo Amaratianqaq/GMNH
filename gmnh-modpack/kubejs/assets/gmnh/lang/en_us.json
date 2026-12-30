@@ -5,5 +5,6 @@
   "item.gmnh.grace_tower_brick": "Furnace Tear Refining Brick",
   "item.gmnh.raw_grace_ore": "Furnace Tear Crude Ore",
   "item.gmnh.grace_ingot_sc1": "Grace Metal Ingot · SC1",
-  "recipe_type.gtceu.gmnh_grace_refining": "Furnace Tear Refining"
+  "recipe_type.gtceu.gmnh_grace_refining": "Furnace Tear Refining",
+  "item.gmnh.structure_detector": "Structure Detector"
 }
