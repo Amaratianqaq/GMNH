@@ -101,44 +101,45 @@
 - **验证（2026-12-29 晚）**：KubeJS startup 7/7 0 error；旧（H 朝内）版十字塔 quickplay 自动测试：2 层 `is_formed=true`；4 层 + 蒸汽仓/输入总线/输出总线 `is_formed=true`、`getParts().size()=3`；`maxParallels=4`、status=WORKING、duration=4800、progress 在涨；一次投入 48 粗矿/4 钢/8 焦被整批扣完（4 份并行量）。4 层塔留在 y=199..202（控制器 31,200,32，facing=north，creative）。**没有等满 240 秒看出锭**；旧单方块版曾跑满 240 秒得到 SC1（下面是当时的旧截图）。
 - **2026-12-29 深夜按主创意见翻正 H 到 facing 正向（正面朝外）后的 fresh 实测**：破掉控制器再放 `facing=north`（朝塔内）→ 结构不完整、`is_formed=false`；改 `facing=south`（朝南=朝塔外，控制器仍在南边 31,100,32）→ 结构已成型、`is_formed=true`，且玩家这侧能直接看到主方块正面的炉口窗。层数扫描/并行逻辑未受行镜像影响（4层/4并行验证是翻正前的同一形状）。
 
-## 2026-12-30 五项修复与冒烟验证
+## 2026-12-30 五项修复（含当晚主创反馈后的纠正）
 
-> 当日启动冒烟：`8/8 startup 0 errors`、`2/2 server scripts`、`Found 30801 recipes`、无缺失模型警告。以下为日志/数值/脚本型验证；视觉与交互验收步骤见文末/主创反馈。
+> 文字/日志/数值冒烟；视觉与右键交互仍需主创在游戏里确认。
 
 ### 1. 黄铜蒸汽输入仓运作时变透明
-- **根因**：部件用 `.workableCasingModel` 会注册 `recipe_logic_status` modelProperty；控制器 WORKING 时 `WorkableMultiblockMachine.notifyStatusChanged` 给每个 part `setRenderState(新状态)`；GTCEu 7.0.2 的 `MachineRenderState` 用 identity 查找，非 interned 状态查不到模型 → 整块不渲染（同类上游修复 PR #4303/#4302）。
-- **修复**：三个黄铜蒸汽部件改为**静态 `simpleModel`**（[assets/gmnh/models/block/machines](kubejs/assets/gmnh/models/block/machines)，parent `gtceu:block/machine/template/cube_all/sided`，`all`=casing，`overlay_front`=`overlay_front.png`）。KJS steam builder 在 definition 前默认调过 `workableSteamHullModel`（自带 STATUS 属性），所以 definition 里再 `removeModelProperty(RecipeLogic.STATUS_PROPERTY)`。这些 part 四态图原本相同，无外观损失。
-- **实测**：修复前 `hatchRenderStateHasStatus=true`；修复后 `false`（不再随 WORKING 切模型）。透明是否真的消失为视觉项，交主创确认。
+- 根因：`workableCasingModel` 的 `recipe_logic_status` modelProperty 在 WORKING 时被写进 part 的 renderState，触发 GTCEu 7.0.2 renderState identity 查找失败。
+- 修复：黄铜 3 个蒸汽部件改静态模型 + `removeModelProperty(RecipeLogic.STATUS_PROPERTY)`。实测 `hatchRenderStateHasStatus=false`（之前 true）。
 
-### 2. 炉泪精炼塔不能共用结构砖（wallshare）
-- 04 pattern 的 `' '` 从 `$Predicates.air()` 改为 `$Predicates.any()`：中心/四角不再强制空气。两座相邻错位塔可共享塔砖，也可互占空位。
-- **实测**：两座中心 (31,31)/(32,31)、facing=south 的 2 层塔重叠 → A `formed=true parts=3`，B `formed=true parts=1`（同时成型）。
+### 2. 共用结构砖（wallshare）与蒸汽输入仓不可共享
+- 04 的 `' '` 从 `air()` 改 `any()` 后，两座错位 2 层塔共享砖可同时 `formed=true`（T5 logs）。**之前“共用结构砖导致不工作”的实际原因（看你的存档）：**你摆的是四向 4 座塔，竖直 y97~y101 **共 5 层**；塔最多 4 层（y97=层1…y100=层4）。`steam_output_bus` 放在 y101 层5，**不在结构内**（parts 只有 hatch + steam_input_bus 两个）→ 没有输出总线，RecipeLogic 不启动 = 成型但“不工作”。把每塔 y101 的输出总线移到 y100 同一列的外侧 T 位即可（那一列只属于该塔）。
+- 蒸汽输入仓不可共享：Rhino `JavaAdapter` 给 `SteamHatchPartMachine` 生成 `canShared=false` 子类。**已生效**：黄铜 hatch 实测 `canShared=false`（原版 `gtceu:steam_input_hatch` 的 supplier 替换在 postInit 时已错过，仍为 GTCEu 默认 shareable = 未完成遗留）。共用 hatch 时另一台会在 BlockPattern share 检查失败，不会“蹭”同一个仓。
+- 其余总线保持 GTCEu 默认（可共享）。
 
-### 3. 结构检测工具（GTLCore StructureDetection 简化移植）
-- 新物品 **`gmnh:structure_detector`**（结构检测工具，16×16 放大镜图标）。
-- 右键（主手）多方块控制器：已成型→提示已成型；否则服务器线程调 `checkPatternWithLock()`；不匹配时读 `MultiblockState.error`，在聊天栏给出**错误坐标 + 该处当前方块 + 可接受候选（前 12 个）**。
-- GTCEu 7.0.2 的 PatternError 只记录第一处错误：修一处后再右键看下一处（GTL 1.20.1 原版可枚举全部错误）。
-- 文件：[07_gmnh_structure_detector.js](kubejs/startup_scripts/07_gmnh_structure_detector.js)、[gmnh_structure_detector.js](kubejs/server_scripts/gmnh_structure_detector.js)、[structure_detector.png](kubejs/assets/gmnh/textures/item/structure_detector.png)。**右键交互交主创验收。**
+### 3. 结构检测工具（简化移植 GTLCore StructureDetection）
+- 新物品 `gmnh:structure_detector`（16×16 放大镜）。右键控制器：已成型→提示；未成型→`checkPatternWithLock()` 后读 `MultiblockState.error`，聊天栏给出错误坐标/当前方块/可接受候选（前12）。
+- **之前不提示的原因**：KubeJS 2101.7.1 构造 `BlockRightClickedKubeEvent` 时第一参 ItemStack 传 null（字节码 aconst_null）→ `event.item` 永远 null，我们的守卫直接 return。已改成 `event.player.getItemInHand(event.hand)` 判断。**修复后右键实测尚未做，留主创验收。**（事件没有 cancel()，会同时打开机器 UI。）
 
-### 4. 缺蒸汽“吞料/无产物”（根因：GTCEu 7.0.2 蒸汽耗量 2 倍）
-- 7.0.2 `SteamEnergyRecipeHandler` 用 `EnergyStack.EMPTY`（amperage=1）做 `reduce` 初值，`EnergyStack.sum` 会同时相加 amperage → totalEU 翻倍 → **蒸汽耗量=2×**（上游 PR #3575）。
-- 复现：4 并行理论 56 mB/t，实测 **112 mB/t**；500000 mB 也跑不完 4800 tick → 蒸汽空 → WAITING，progress 回退到 1。补汽后能 WORKING（progress 2s→41、10s→201），但再次耗尽又回 1，永远到不了 4800 → 看着像“用了蒸汽没产物”。不是实际吞物品。
-- **修复**：在 SteamParallel modifier 之后追加 `ModifierFunction.builder().eutMultiplier(0.5).build()`，抵消双倍；04 塔与 03 黄铜炉都加。JSON 仍写 `tickInputs.eu voltage8 amperage1`，不改配方数值。
-- **实测**：2 层塔（maxP=2）tick220→320 蒸汽 500000→496080（100 tick 掉 2800 = **28 mB/t**，正确）。240 秒后输出总线出现 **`count:2 gmnh:grace_ingot_sc1`**，并自动开始用剩余料跑第二批（progress220）→ 出锭成功。修复前 4 并行 112 mB/t、500000 耗尽 progress1 无产物。
+### 4. 缺蒸汽“吞料/无产物”：GTCEu 7.0.2 蒸汽耗量×2
+- `SteamEnergyRecipeHandler` 用 `EnergyStack.EMPTY(0,1)` 做 reduce 初值，`sum` 同时加 amperage → totalEU×2 → 耗汽翻倍（上游 PR #3575）。
+- 04 塔与 03 黄铜炉在 SteamParallel modifier 后追加 `ModifierFunction.builder().eutMultiplier(0.5).build()` 抵消。实测 2 并行 28 mB/t（之前4并行112），240 秒出 `2× gmnh:grace_ingot_sc1`。
 
-### 5. 炉泪精炼塔输入/输出舱室纹理兼容
-- 新增三种炉泪塔专用部件（casing=`gmnh:block/grace_tower_brick`，沿用输入管线/输出管线/泵 overlay，静态 simpleModel）：
-  - `gtceu:hp_gmnh_grace_tower_steam_input_bus`
-  - `gtceu:hp_gmnh_grace_tower_steam_output_bus`
-  - `gtceu:hp_gmnh_grace_tower_steam_input_hatch`
-- 转换配方：对应黄铜部件 + 1 炉泪精炼塔砖 → 对应炉泪塔部件（3 条 `g1_grace_tower_steam_*.json`）。原版/黄铜部件仍按 PartAbility 混用。新增 3 个物品模型。
+### 5. 输入输出舱室纹理兼容（**纠正：不再注册专用部件**）
+- 已删除上一版的 `hp_gmnh_grace_tower_steam_*` 3 个新方块、模型、配方（9 个文件）。
+- 改用 GTCEu 原生机制：**`MachineModel.renderPartOverrides` + `replaceable_textures`**。原版蒸汽总线（colorOverlaySteamHullModel）/蒸汽仓（overlaySteamHullModel）自带 `addReplaceableTextures("bottom","top","side")`。
+  - 04 控制器模型由 `workableCasingModel` 改 `sidedWorkableCasingModel('gmnh:block/grace_tower_brick', overlay)`，它给模型 `textureOverrides` 提供 bottom/top/side；新增 `textures/block/grace_tower_brick/{bottom,top,side}.png`。
+  - 黄铜 3 个静态 part 模型的模型初始化器改为 `builder.model((ctx,prov,mb)=>{ mb.forAllStatesModels(...); mb.addReplaceableTextures("bottom","top","side") })`（不能写在 JSON 里——那是给 vanilla loader 的，GTCEu 的 MachineModelBuilder 才读这个集合）；底模复制 GTCEu cube_all/sided 模板改成 bottom/top/side。放黄铜炉里仍用黄铜默认贴图，放塔里应被塔砖 casing 覆盖。
+- 启动 8/8 0 error、无缺失模型。**纹理实际效果留主创看。**
 
-**主创待跑的视觉/交互验收（冒烟后移交）**：
-1. 黄铜蒸汽输入仓：运行中看输入仓是否还变透明（应保持纹理/泵 overlay 可见）。
-2. 炉泪塔共用：照上面 T5 的双塔摆法/或自己错位重叠两塔，Jade 应都“结构已成型”。
-3. 结构检测工具：`/give @s gmnh:structure_detector`，故意缺一块塔砖后右键未成型控制器，聊天应报错误坐标+当前方块+可接受候选；照提示修一块后再右键。
-4. 缺蒸汽：先给足蒸汽跑到出锭；中途抽走蒸汽→应显示等待（蒸汽不足），补汽后应继续进度并最终产出（不应再永远待机）。
-5. 塔专用部件：把炉泪塔用 `hp_gmnh_grace_tower_steam_*` 三种部件放上塔，看砖壳+overlay 是否协调。
+### 2026-12-30 晚崩溃调查（GTCEu 上游 bug，不是 KubeJS）
+- 21:58 crash：`IllegalStateException: Cannot encode empty FluidStack` ← 拆空 `gtceu:creative_tank`（extends QuantumTankMachine）时 `BlockSnapshot.create` 保存旧 NBT，`QuantumTankMachine.saveCustomPersistedData` 无条件 `stored.save()`（上游 issue #3710，open）。
+- 反复存盘也炸 `LevelChunk`：空 creative tank 的 BE 不会持久化；读档重建成默认空 BE 后每次保存又抛错，**该 chunk 的很多 BlockEntity 在崩溃紧急保存里丢失**（存档里 4 塔控制器等已无 BE，只剩方块状态）。没有旧备份可恢复。
+- 已离线编辑 region 清掉两个幽灵罐：`(31,100,29)`、`(1,71,4)` 的 creative_tank→air（备份 `.backups/2026-12-30_before_tank_repair_r.0.0.mca`），此后日志无 Cannot encode；y100 区那片 4 塔因 BE 丢失需重建。
+- **规避**：7.0.2 里不要拆空的量子储罐/创造储罐；要先装满一种流体再拆，或用 `/setblock ... air`（服务端移除）避免客户端 BlockSnapshot。
+
+**主创待跑的视觉/交互验收**：
+1. 黄铜蒸汽输入仓运行中是否还透明。
+2. 4 层塔用原版 steam_input_bus/output_bus/steam_input_hatch 时，外壳是否自动变塔砖纹理（replaceable）；黄铜部件放塔是否也变塔砖。
+3. `/give @s gmnh:structure_detector` 故意缺块后右键控制器，看聊天坐标/候选是否出现。
+4. 缺汽补汽后应继续并产出。
 
 ## G1 钢阶段
 

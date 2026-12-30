@@ -1,7 +1,0 @@
-{
-  "parent": "gtceu:block/machine/template/cube_all/sided",
-  "textures": {
-    "all": "gmnh:block/grace_tower_brick",
-    "overlay_front": "gmnh:block/machines/brass_steam_input_bus/overlay_front"
-  }
-}

@@ -11,11 +11,17 @@ function sdTell(player, text) {
 }
 
 BlockEvents.rightClicked(event => {
-    if (event.item == null || String(event.item.id) !== 'gmnh:structure_detector') return
     if (event.block == null) return
     if (event.block.level.isClientSide) return
 
+    // KubeJS 2101.7.1 的 BlockRightClickedKubeEvent 构造时把 ItemStack 传成 null（字节码 aconst_null）→
+    // event.item 永远是 null，不能用来判断手持物；要从玩家该手（event.hand）的真实 ItemStack 判断。
+    let handItem = null
+    try { handItem = event.player.getItemInHand(event.hand) } catch (heldErr) { return }
+    if (handItem == null || handItem.isEmpty() || String(handItem.id) !== 'gmnh:structure_detector') return
+
     const player = event.player
+    console.log('[GMNH-SD] right-click at ' + event.block.pos.getX() + ',' + event.block.pos.getY() + ',' + event.block.pos.getZ())
     const be = event.block.entity
     let machine = null
     if (be != null) {

@@ -1,4 +1,4 @@
-// GMNH · G1 炉泪精炼塔（多方块，2026-12-29 第二次改版：十字砖塔）
+﻿// GMNH · G1 炉泪精炼塔（多方块，2026-12-29 第二次改版：十字砖塔）
 //
 // 形状（3×3 九宫格坐标，y 向上；最低 2 层、最高 MAX_LAYERS=4 层）：
 //   第1层：九宫格中心 1 格炉泪精炼塔砖；
@@ -125,5 +125,5 @@ StartupEvents.registry('gtceu:machine', event => {
                 .where('H', $Predicates.controller($Predicates.blocks(definition.getBlock())))
                 .build()
         })
-        .workableCasingModel('gmnh:block/grace_tower_brick', 'gmnh:block/machines/grace_refining_tower')
+        .sidedWorkableCasingModel('gmnh:block/grace_tower_brick', 'gmnh:block/machines/grace_refining_tower')
 })
