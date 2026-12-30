@@ -147,6 +147,18 @@
 3. `/give @s gmnh:structure_detector` 故意缺块后右键控制器，看聊天坐标/候选是否出现。
 4. 缺汽补汽后应继续并产出。
 
+## 2026-12-30 深夜：空创造/量子储罐“拆即崩档”的客户端护栏
+
+- 文件：`kubejs/client_scripts/gmnh_tank_break_guard.js`（本次新增 client_scripts）。
+- 背景：GTCEu 7.0.2 `QuantumTankMachine.saveCustomPersistedData` 对空 `stored` 无条件 `save()` → 客户端拆方块时 `BlockSnapshot` 抛 `Cannot encode empty FluidStack`（上游 #3710）；还会连带把该 chunk 的其它 BE 保存弄坏。
+- 方案：客户端 `BlockEvents.leftClicked` 里判断目标是不是储罐（机器有 `getStored()`）、是否为空；是空罐就**提示 + `event.cancel()`**，跳过会崩的客户端破坏快照路径。先 `displayClientMessage` 再 `cancel`（KubeJS 的 cancel 会抛 EventExit 立即退出 handler，放后面不会执行）。
+- 实测：
+  - 客户端上这个空罐的 `machine.getStored()` 返回 **null**（不是 FluidStack.EMPTY）→ null 必须当空处理；`stored.isEmpty()` 解引用之前先判 null，否则 handler 直接 return 不 cancel。
+  - 加 `cancel()` 之前在 (31,130,31) 左键空 `gtceu:creative_tank`：2~3 秒后 crash（`crash-2026-12-30_23.17.30-client.txt`）。
+  - 加 `cancel()` 且 null 当空后左键同一空罐：日志 `leftClicked → stored null → will cancel break`，**游戏未崩**（进程仍在，无新 crash），该罐方块随后消失。聊天提示已移到 cancel 前（未能再复验显示，因为随后用户操作桌面 USER_ACTIVE，CUA 停止）。
+  - 这保护只覆盖“客户端左键手动拆”；用 `/setblock ... air` 等服务端方式移除、或其它会触发的途径不在本护栏范围。
+- 相关文件：`kubejs/client_scripts/gmnh_tank_break_guard.js`；官方 issue #3710 仍 open。
+
 ## G1 钢阶段
 
 - **GTCEu 焦炉 / 原始高炉**：直接复用内置多方块与合成。G1 任务会要求一台焦炉（`gtceu:coke_oven`）、32 块焦炭（`gtceu:coke_gem`）、一台原始高炉（`gtceu:primitive_blast_furnace`）、8 块钢锭（`gtceu:steel_ingot`）。

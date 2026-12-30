@@ -46,3 +46,7 @@
 - 炉泪塔规则改定：最高 **5 层**，并行 = **层数-1**（2层=1、3=2、4=3、5=4并行）；底层不计并行。04 MAX_LAYERS=5、setMaxParallels(max(1,min(4,layers-1)))、tooltip/README 同步。
 - 结构检测工具实机已验证可用：修了 isClientSide（Rhino Boolean truthy）提前return、块内const重声明、state.error（无getError）。Cua 右键未成型控制器，聊天出现“第一处错误在31,130,31…该位置可接受…”。
 - 残留：原版 gtceu:steam_input_hatch 仍可共享；黄铜 hatch 已 canShared=false。
+
+## 2026-12-30 深夜：空创造储罐拆除崩溃保护
+- 新增 client_scripts/gmnh_tank_break_guard.js：leftClicked 判断空储罐→提示+cancel。客户端空罐 getStored()=null 要当空；cancel 会把提示截断，所以提示放 cancel 前。
+- 实机：同一点击未处理=2~3s后 crash；加 guard 后不崩（进程存活），罐方块消失。彻底修好的方案是上游 #3710；这是 7.0.2 的客户端护栏。
