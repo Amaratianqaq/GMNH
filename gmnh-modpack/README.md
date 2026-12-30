@@ -35,7 +35,7 @@
 ## 多方块机器设计约定（2026-12-29 主创确认）
 
 - **主方块必须露在外侧，正面朝外。** 控制器是玩家检查运行状态的入口：有正面的机器（如炉泪精炼塔）主方块要放在结构外露的一侧、朝向塔外（玩家站外面能看到炉口/窗口/运行状态）；不要把唯一的正面 overlay 面遮进结构或朝内。写 pattern 和验收时都要把“正面外露可见”当硬约束。
-- **需要视觉验证（多模态）的测试尽量交给主创。** AI 只给测试步骤（坐标、命令、站在哪里看、预期看到什么），由主创进游戏看画面反馈；不要自己用 CUA 反复截图/多模态试错（太慢）。日志、数值、JSON、`/data get` 这类纯文本断言 AI 自己检查。
+- **AI 只做代码层面的操作**（改 bug、修启动/加载问题、改 KubeJS/数据/贴图生成），并通过日志/数值/JSON 冒烟测试（startup 7/7、0 errors、配方加载等）。**多方块搭建/朝向/能否成型、贴图透明/overlay/GUI/动画等视觉多模态检查、长时间实机游玩，尽量交主创**做：AI 冒烟后只给测试步骤（坐标、命令、站哪看、预期看到什么）。除非主创要求，不自己反复用 CUA 截图。
 
 ## 第一台机器：GMNH 石窑
 
@@ -89,9 +89,9 @@
 - 注册 `gtceu:hp_gmnh_grace_refining_tower`（炉泪精炼塔）：2026-12-29 晚从单方块改为 `SteamParallelMultiblockMachine` 多方块；id、物品模型、`…8491` 任务与合成配方不变。`.rotationState(NON_Y_AXIS)` → `facing` 是 `HORIZONTAL_FACING`，**只能东西南北**，`setblock … [facing=down]` 直接被游戏拒绝（实测）。
 - **十字砖塔**（3×3 九宫格，从下往上；`aisleRepeatable(0,2)`）：
   - 第 1 层：九宫格中心 **1 格** `gmnh:grace_tower_brick`；
-  - 第 2 层：四条边中点 **4 格 = 1 台主方块 + 3 块塔砖**（中心/四角空）。以 facing=south 为例，控制器位于南边中点、**正面朝南=朝塔外**；北/东/西边中点放塔砖或限定仓室。**控制器正面必须朝塔外**（facing 就是外露的正面，方便玩家看运行状态）：在南边放用 `facing=south`，在北边放用 `facing=north`，东西边同理；2026-12-29 深夜修正：H 翻到 facing 正向边后，南边控制器 `facing=south` → `is_formed=true`；
+  - 第 2 层：四条边中点 **4 格 = 1 台主方块 + 3 块塔砖**（中心/四角是可空位；2026-12-30 起改为 `any`，允许相邻塔共用塔砖）。以 facing=south 为例，控制器位于南边中点、**正面朝南=朝塔外**；北/东/西边中点放塔砖或限定仓室。**控制器正面必须朝塔外**（facing 就是外露的正面，方便玩家看运行状态）：在南边放用 `facing=south`，在北边放用 `facing=north`，东西边同理；2026-12-29 深夜修正：H 翻到 facing 正向边后，南边控制器 `facing=south` → `is_formed=true`；
   - 第 3 层起：四条边中点 4 格都是塔砖，最多到第 4 层（总层数 2~4）。
-  - **蒸汽输入仓恰好 1 个；蒸汽输入总线、输出总线各至多 1 个**（可缺省）。其它位置不接受仓室/总线，因此不能拿仓室全部替掉塔砖来逃避造价。允许把第 2 层 3 个 T 位全部放成这 3 种部件（此时该层没有砖，下面层数扫描必须把机器方块也计入）。
+  - **蒸汽输入仓恰好 1 个；蒸汽输入总线、输出总线各至多 1 个**（可缺省）。仓室/总线要计入限制只能放 T 位（空位是 `any`：可以放任意方块，包括相邻塔的塔砖/控制器，故可 wallshare；空位上的仓室不计入 T 位数量限制）。不能拿仓室全部替掉塔砖来逃避造价：蒸汽仓恰好1、输入/输出总线各至多1。允许把第 2 层 3 个 T 位全部放成这 3 种部件（此时该层没有砖，下面层数扫描必须把机器方块也计入）。
 - **层数 → 并行**：`recipeModifier` 先按当前机器数层 `setMaxParallels(layers)` 再调 `SteamParallelMultiblockMachine.recipeModifier`（它读取 maxParallels 字段）。每层 +1 并行：最低成型 2 层 → 2 并行，最高 4 层 → 4 并行。层数扫描：在 controllerPos 周围 ±2 格、上下 ±4 格内，某个 y 层只要有**塔砖 tag 或带 BlockEntity 的方块**（蒸汽仓/总线/控制器）就 +1 层。
   - 不能只数塔砖（第 2 层可能被 3 个部件占满 → 4 层会算成 3 层，实测）；循环体内用 `var` 不要用 `const`（Rhino 会 `redeclaration of var …`）。
 - **配方**：12 炉泪粗矿 + 1 钢锭 + 2 焦煤 → 1 神赐金属锭 SC1；JSON `duration: 3200`，SteamParallel 固定 ×1.5 → 4800 tick（240 秒）。**EU 必须写在 `tickInputs.eu`**：`{ "voltage": 8, "amperage": 1 }`。7.0.2 的 `SteamParallelMultiblockMachine.recipeModifier` 的 `eutMultiplier` 只走 `tickInputs/tickOutputs`；之前把 EU 写在普通 `inputs.eu`，原配方 `matchContents` 能过但 modifier 后报 `insufficient_out: eu`、永远 IDLE（本轮实测定位并修复）。
@@ -100,6 +100,45 @@
 - **合成/模型**：合成配方 [g1_grace_refining_tower.json](kubejs/data/gmnh/recipe/g1_grace_refining_tower.json) `SGS / GBG / SGS`（S 钢锭、G 玻璃、B 黄铜块）；item model 仍为 [hp_gmnh_grace_refining_tower.json](kubejs/assets/gtceu/models/item/hp_gmnh_grace_refining_tower.json)。
 - **验证（2026-12-29 晚）**：KubeJS startup 7/7 0 error；旧（H 朝内）版十字塔 quickplay 自动测试：2 层 `is_formed=true`；4 层 + 蒸汽仓/输入总线/输出总线 `is_formed=true`、`getParts().size()=3`；`maxParallels=4`、status=WORKING、duration=4800、progress 在涨；一次投入 48 粗矿/4 钢/8 焦被整批扣完（4 份并行量）。4 层塔留在 y=199..202（控制器 31,200,32，facing=north，creative）。**没有等满 240 秒看出锭**；旧单方块版曾跑满 240 秒得到 SC1（下面是当时的旧截图）。
 - **2026-12-29 深夜按主创意见翻正 H 到 facing 正向（正面朝外）后的 fresh 实测**：破掉控制器再放 `facing=north`（朝塔内）→ 结构不完整、`is_formed=false`；改 `facing=south`（朝南=朝塔外，控制器仍在南边 31,100,32）→ 结构已成型、`is_formed=true`，且玩家这侧能直接看到主方块正面的炉口窗。层数扫描/并行逻辑未受行镜像影响（4层/4并行验证是翻正前的同一形状）。
+
+## 2026-12-30 五项修复与冒烟验证
+
+> 当日启动冒烟：`8/8 startup 0 errors`、`2/2 server scripts`、`Found 30801 recipes`、无缺失模型警告。以下为日志/数值/脚本型验证；视觉与交互验收步骤见文末/主创反馈。
+
+### 1. 黄铜蒸汽输入仓运作时变透明
+- **根因**：部件用 `.workableCasingModel` 会注册 `recipe_logic_status` modelProperty；控制器 WORKING 时 `WorkableMultiblockMachine.notifyStatusChanged` 给每个 part `setRenderState(新状态)`；GTCEu 7.0.2 的 `MachineRenderState` 用 identity 查找，非 interned 状态查不到模型 → 整块不渲染（同类上游修复 PR #4303/#4302）。
+- **修复**：三个黄铜蒸汽部件改为**静态 `simpleModel`**（[assets/gmnh/models/block/machines](kubejs/assets/gmnh/models/block/machines)，parent `gtceu:block/machine/template/cube_all/sided`，`all`=casing，`overlay_front`=`overlay_front.png`）。KJS steam builder 在 definition 前默认调过 `workableSteamHullModel`（自带 STATUS 属性），所以 definition 里再 `removeModelProperty(RecipeLogic.STATUS_PROPERTY)`。这些 part 四态图原本相同，无外观损失。
+- **实测**：修复前 `hatchRenderStateHasStatus=true`；修复后 `false`（不再随 WORKING 切模型）。透明是否真的消失为视觉项，交主创确认。
+
+### 2. 炉泪精炼塔不能共用结构砖（wallshare）
+- 04 pattern 的 `' '` 从 `$Predicates.air()` 改为 `$Predicates.any()`：中心/四角不再强制空气。两座相邻错位塔可共享塔砖，也可互占空位。
+- **实测**：两座中心 (31,31)/(32,31)、facing=south 的 2 层塔重叠 → A `formed=true parts=3`，B `formed=true parts=1`（同时成型）。
+
+### 3. 结构检测工具（GTLCore StructureDetection 简化移植）
+- 新物品 **`gmnh:structure_detector`**（结构检测工具，16×16 放大镜图标）。
+- 右键（主手）多方块控制器：已成型→提示已成型；否则服务器线程调 `checkPatternWithLock()`；不匹配时读 `MultiblockState.error`，在聊天栏给出**错误坐标 + 该处当前方块 + 可接受候选（前 12 个）**。
+- GTCEu 7.0.2 的 PatternError 只记录第一处错误：修一处后再右键看下一处（GTL 1.20.1 原版可枚举全部错误）。
+- 文件：[07_gmnh_structure_detector.js](kubejs/startup_scripts/07_gmnh_structure_detector.js)、[gmnh_structure_detector.js](kubejs/server_scripts/gmnh_structure_detector.js)、[structure_detector.png](kubejs/assets/gmnh/textures/item/structure_detector.png)。**右键交互交主创验收。**
+
+### 4. 缺蒸汽“吞料/无产物”（根因：GTCEu 7.0.2 蒸汽耗量 2 倍）
+- 7.0.2 `SteamEnergyRecipeHandler` 用 `EnergyStack.EMPTY`（amperage=1）做 `reduce` 初值，`EnergyStack.sum` 会同时相加 amperage → totalEU 翻倍 → **蒸汽耗量=2×**（上游 PR #3575）。
+- 复现：4 并行理论 56 mB/t，实测 **112 mB/t**；500000 mB 也跑不完 4800 tick → 蒸汽空 → WAITING，progress 回退到 1。补汽后能 WORKING（progress 2s→41、10s→201），但再次耗尽又回 1，永远到不了 4800 → 看着像“用了蒸汽没产物”。不是实际吞物品。
+- **修复**：在 SteamParallel modifier 之后追加 `ModifierFunction.builder().eutMultiplier(0.5).build()`，抵消双倍；04 塔与 03 黄铜炉都加。JSON 仍写 `tickInputs.eu voltage8 amperage1`，不改配方数值。
+- **实测**：2 层塔（maxP=2）tick220→320 蒸汽 500000→496080（100 tick 掉 2800 = **28 mB/t**，正确）。240 秒后输出总线出现 **`count:2 gmnh:grace_ingot_sc1`**，并自动开始用剩余料跑第二批（progress220）→ 出锭成功。修复前 4 并行 112 mB/t、500000 耗尽 progress1 无产物。
+
+### 5. 炉泪精炼塔输入/输出舱室纹理兼容
+- 新增三种炉泪塔专用部件（casing=`gmnh:block/grace_tower_brick`，沿用输入管线/输出管线/泵 overlay，静态 simpleModel）：
+  - `gtceu:hp_gmnh_grace_tower_steam_input_bus`
+  - `gtceu:hp_gmnh_grace_tower_steam_output_bus`
+  - `gtceu:hp_gmnh_grace_tower_steam_input_hatch`
+- 转换配方：对应黄铜部件 + 1 炉泪精炼塔砖 → 对应炉泪塔部件（3 条 `g1_grace_tower_steam_*.json`）。原版/黄铜部件仍按 PartAbility 混用。新增 3 个物品模型。
+
+**主创待跑的视觉/交互验收（冒烟后移交）**：
+1. 黄铜蒸汽输入仓：运行中看输入仓是否还变透明（应保持纹理/泵 overlay 可见）。
+2. 炉泪塔共用：照上面 T5 的双塔摆法/或自己错位重叠两塔，Jade 应都“结构已成型”。
+3. 结构检测工具：`/give @s gmnh:structure_detector`，故意缺一块塔砖后右键未成型控制器，聊天应报错误坐标+当前方块+可接受候选；照提示修一块后再右键。
+4. 缺蒸汽：先给足蒸汽跑到出锭；中途抽走蒸汽→应显示等待（蒸汽不足），补汽后应继续进度并最终产出（不应再永远待机）。
+5. 塔专用部件：把炉泪塔用 `hp_gmnh_grace_tower_steam_*` 三种部件放上塔，看砖壳+overlay 是否协调。
 
 ## G1 钢阶段
 

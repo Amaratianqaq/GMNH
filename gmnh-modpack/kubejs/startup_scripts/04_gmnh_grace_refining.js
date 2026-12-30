@@ -40,6 +40,13 @@ StartupEvents.registry('gtceu:machine', event => {
     const $RelativeDirection = Java.loadClass('com.gregtechceu.gtceu.api.multiblock.util.RelativeDirection')
     const $TagKey = Java.loadClass('net.minecraft.tags.TagKey')
     const $Registries = Java.loadClass('net.minecraft.core.registries.Registries')
+    const $ModifierFunction = Java.loadClass('com.gregtechceu.gtceu.api.recipe.modifier.ModifierFunction')
+
+    // GTCEu 7.0.2 的 SteamEnergyRecipeHandler 用 EnergyStack.EMPTY(0,1) 做 reduce 初值，
+    // EnergyStack.sum 会同时相加 voltage 与 amperage → totalEU = voltage×2，蒸汽耗量翻倍
+    // （上游 PR #3575“drawing twice as much steam as they should”修的就是它）。
+    // 在 SteamParallel modifier 之后把 EUt 再乘 0.5，抵消旧的蒸汽 handler，恢复正确耗汽。
+    const HALVE_STEAM_EUT = $ModifierFunction.builder().eutMultiplier(0.5).build()
 
     const MAX_LAYERS = 4
     const brickTag = $TagKey.create($Registries.BLOCK, $RL.parse('gmnh:grace_tower_brick'))
@@ -74,7 +81,7 @@ StartupEvents.registry('gtceu:machine', event => {
     function refineTowerModifier(machine, recipe) {
         const layers = countTowerLayers(machine)
         machine.setMaxParallels(layers)
-        return $SteamMulti.recipeModifier(machine, recipe)
+        return $SteamMulti.recipeModifier(machine, recipe).andThen(HALVE_STEAM_EUT)
     }
 
     event.create('gtceu:hp_gmnh_grace_refining_tower', 'multiblock')
@@ -112,7 +119,9 @@ StartupEvents.registry('gtceu:machine', event => {
                 .aisleRepeatable(0, MAX_LAYERS - 2,      // 第3层起：四边中点皆 T（0~2 层→总 2~4 层）
                     ' T ', 'T T', ' T ')
                 .where('T', wall)
-                .where(' ', $Predicates.air())
+                // 2026-12-30 第2项：空位用 any 而非 air —— 允许相邻/错位的多座塔重叠共用塔砖
+                // （GTCEu wallshare）。若强制空气，塔中心/四角这些空位会把另一座塔的砖判为冲突。
+                .where(' ', $Predicates.any())
                 .where('H', $Predicates.controller($Predicates.blocks(definition.getBlock())))
                 .build()
         })

@@ -1,0 +1,7 @@
+{
+  "parent": "gtceu:block/machine/template/cube_all/sided",
+  "textures": {
+    "all": "gmnh:block/brass_overpressure_casing",
+    "overlay_front": "gmnh:block/machines/brass_steam_output_bus/overlay_front"
+  }
+}

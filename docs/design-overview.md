@@ -2,7 +2,7 @@
 
 | 项目 | 内容 |
 |---|---|
-| 文档版本 | 2.28（2026-12-29 深夜补：多方块主方块必须露在外侧、正面朝外；需视觉验证的测试尽量交主创，AI 只给测试步骤。2026-12-29 晚二改：黄铜炉 Y_AXIS 默认朝上仅 UP 成型；炉泪精炼塔改十字砖塔 2~4 层=2~4 并行，EU 移到 `tickInputs.eu`。2026-12-28 二改；**方向转为 Minecraft 整合包**；**G0「原初期」10 任务与 G1「青铜蒸汽期」14 任务**共 24 个 FTB 任务。G1 经焦炉/原始高炉炼钢，造出自绘黄铜炉壁的**黄铜超压熔炉**（仅 `electric_furnace`，4 并行，每份烧制独立 25% 概率副产炉泪粗矿），攒 12 粗矿送 **炉泪精炼塔** 提纯 SC1 神赐金属锭。神赐金属锭用 MC 锭形并随纯度变浅。品牌路线已确认“元数据 fork、保留 gtceu ID”，发布目标为**非商业整合包**；血魔法选用 **NeoVitae** 并复用其 **Meteo 坠星仪式**，空间恶魔仅作文本设定。版本/加载器/mod 清单见 [modpack-foundation.md](plans/modpack-foundation.md)，G0–G7 时代与后续 7 阶段预留见 [gregmagic-progression.md](plans/gregmagic-progression.md)。此前 Java 桌面客户端保留为规则与表现验证原型，见 §1.10） |
+| 文档版本 | 2.29（2026-12-30：修复黄铜部件运行透明/塔共用结构砖/缺汽2倍耗汽；新增结构检测工具与炉泪塔专用纹理兼容部件。2.28（2026-12-29 深夜补：多方块主方块必须露在外侧、正面朝外；需视觉验证的测试尽量交主创，AI 只给测试步骤。2026-12-29 晚二改：黄铜炉 Y_AXIS 默认朝上仅 UP 成型；炉泪精炼塔改十字砖塔 2~4 层=2~4 并行，EU 移到 `tickInputs.eu`。2026-12-28 二改；**方向转为 Minecraft 整合包**；**G0「原初期」10 任务与 G1「青铜蒸汽期」14 任务**共 24 个 FTB 任务。G1 经焦炉/原始高炉炼钢，造出自绘黄铜炉壁的**黄铜超压熔炉**（仅 `electric_furnace`，4 并行，每份烧制独立 25% 概率副产炉泪粗矿），攒 12 粗矿送 **炉泪精炼塔** 提纯 SC1 神赐金属锭。神赐金属锭用 MC 锭形并随纯度变浅。品牌路线已确认“元数据 fork、保留 gtceu ID”，发布目标为**非商业整合包**；血魔法选用 **NeoVitae** 并复用其 **Meteo 坠星仪式**，空间恶魔仅作文本设定。版本/加载器/mod 清单见 [modpack-foundation.md](plans/modpack-foundation.md)，G0–G7 时代与后续 7 阶段预留见 [gregmagic-progression.md](plans/gregmagic-progression.md)。此前 Java 桌面客户端保留为规则与表现验证原型，见 §1.10） |
 | 目标名称 | **GMNH（Greg Magic New Horizon）** |
 | 出品方设定 | Gray "Magic" Technology Co., Ltd. |
 | 目标平台 | **Minecraft Java Edition 1.21.1 + NeoForge 21.1.x 整合包 + GMNH Core mod**（2026-12-22 转向；替代此前自研 Java 桌面端方案） |

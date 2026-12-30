@@ -23,12 +23,17 @@ const $Component = Java.loadClass('net.minecraft.network.chat.Component')
 const $TagKey = Java.loadClass('net.minecraft.tags.TagKey')
 const $Registries = Java.loadClass('net.minecraft.core.registries.Registries')
 const $RotationState = Java.loadClass('com.gregtechceu.gtceu.api.machine.RotationState')
+const $ModifierFunction = Java.loadClass('com.gregtechceu.gtceu.api.recipe.modifier.ModifierFunction')
+
+// GTCEu 7.0.2 SteamEnergyRecipeHandler 的 EnergyStack.EMPTY reduce 会多加 1 amperage →
+// totalEU×2 → 蒸汽耗量翻倍。SteamParallel modifier 之后把 EUt 再乘 0.5 抵消（同炉泪塔）。
+const HALVE_STEAM_EUT = $ModifierFunction.builder().eutMultiplier(0.5).build()
 
 const GRACE_BYPRODUCT_CHANCE = 2500 // 10000 为 100%，即每份烧制 25%
 
 function addGraceByproduct(machine, recipe) {
     const base = $SteamMulti.recipeModifier(machine, recipe)
-    return base.andThen(modifiedRecipe => {
+    return base.andThen(HALVE_STEAM_EUT).andThen(modifiedRecipe => {
         if (modifiedRecipe == null) return null
         const itemCap = $ItemRecipeCapability.CAP
         let outputs = modifiedRecipe.outputs.get(itemCap)
