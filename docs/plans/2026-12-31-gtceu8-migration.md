@@ -9,7 +9,7 @@
 - 起始 commit：`16be11e`（7.0.2 最后状态，实例可玩）。
 - 试跑结论（2026-12-31 23:39）：换 8.0.0 必须同时升 **KubeJS 2101.7.2-build.381**；之后能过 mod 加载，
   到 KubeJS startup 脚本层报 API 变更（见下）。实例已先还原 7.0.2；8.0.0 jar / 381 jar 在 `.tmp_ref/`。
-- 迁移进度：**进行中（2026-12-31 23:53 检查点2）**：实例=8.0.0+KJS381；**已能进世界**（临时把 01/06 两个 steam 脚本挪走后）；00/03/04 已改；5 个 gtceu 配方 JSON 的 capability key 已迁移为 gtceu:item/eu；剩余=steam builder 的 lp/hp unbound 问题 + 06 未迁。
+- 迁移进度：**主体完成（2027-01-01）**：实例=8.0.0-SNAPSHOT+KJS381；全部脚本 0 errors 进世界；4 塔+2 炉 formed=true；舱室纹理实时切换已验证；mods.lock/文档已更新；T8 的 黄铜炉 4 并行/25% 副产、塔层数并行、结构检测器实机 仍待复验。详见下面检查点 1-8。
 
 ## 待下载 / 备份位置（.tmp_ref，gitignored）
 
@@ -104,7 +104,8 @@ ew MachineBuilderJS<>(...).… 加入 GT MACHINE registry → **这些附加对�
 - **结果**：8/8 startup scripts 0 errors、3/3 client scripts 0 errors → 进世界（in-world True）；
   recipes 37451、KubeJS removed 18、failed 0。
 - 剩余警告（下一轮查）：
-  1. ailed to add recipe from staging into lookup DB：5 个 gmnh GT 配方（charcoal_from_logs、g1_grace_ingot_sc1、
+  1. 
+ailed to add recipe from staging into lookup DB：5 个 gmnh GT 配方（charcoal_from_logs、g1_grace_ingot_sc1、
      3 条 steel_from_*）＋ 1 个 NeoVitae 自带的（neovitae:electric_furnace/……）→ 不是我们独有，可能是 8.0 snapshot 的
      recipe lookup 对旧格式 content 的冲突/上游问题；需要确认这些配方在 JEI/机器里是否可用。
   2. JEI 注册时的 Predicate 'BlockTag' has no candidates（结构预览填充用，可能只是预览期无 tag 数据）。
