@@ -35,12 +35,12 @@
 StartupEvents.registry('gtceu:machine', event => {
     const $IO = Java.loadClass('com.gregtechceu.gtceu.api.capability.recipe.IO')
     const $PartAbility = Java.loadClass('com.gregtechceu.gtceu.api.machine.multiblock.PartAbility')
-    const $RotationState = Java.loadClass('com.gregtechceu.gtceu.api.machine.RotationState')
+    const $RotationState = Java.loadClass('com.gregtechceu.gtceu.api.data.RotationState')
     const $SteamItemBusPartMachine = Java.loadClass('com.gregtechceu.gtceu.common.machine.multiblock.part.SteamItemBusPartMachine')
     const $SteamHatchPartMachine = Java.loadClass('com.gregtechceu.gtceu.common.machine.multiblock.part.SteamHatchPartMachine')
     const $Component = Java.loadClass('net.minecraft.network.chat.Component')
     const $RL = Java.loadClass('net.minecraft.resources.ResourceLocation')
-    const $RecipeLogic = Java.loadClass('com.gregtechceu.gtceu.api.machine.trait.RecipeLogic')
+    const $RecipeLogic = Java.loadClass('com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeLogic')
 
     const MODEL_PREFIX = 'gmnh:block/machines/'
 
@@ -91,7 +91,7 @@ StartupEvents.registry('gtceu:machine', event => {
     }
 
     function addPart(name, machineFactory, ability, modelName, lang, tip1, tip2) {
-        event.create(name, 'steam')
+        event.create('gtceu:' + name, 'steam')
             .hasLowPressure(false)
             .hasHighPressure(true)
             .machine(machineFactory)

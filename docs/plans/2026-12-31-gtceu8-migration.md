@@ -91,3 +91,23 @@ ew MachineBuilderJS<>(...).… 加入 GT MACHINE registry → **这些附加对�
   gtceu:hp_gmnh_brass_steam_*），因为 01/06 被临时从实例 kubejs/startup_scripts/ 挪到
   .tmp_ref/kjs_disabled_20261231/（**不是删除，恢复时搬回去**）。
 - 下一步：解决 KJSSteamMachineBuilder 附加对象 unbound（01/06），然后逐一恢复并继续修。
+
+
+## 2026-12-31 23:59 检查点3 —— 全部脚本恢复，8.0 上能进世界 🎉
+
+- **unbound 的根因是命名空间**：KJSSteamMachineBuilder 的附加 lp/hp 机器 id 用 kubejs: 命名空间时不绑定；
+  把 event.create('gmnh_stone_kiln','steam') 改成 event.create('gtceu:gmnh_stone_kiln','steam') 就好了
+  （06 也一样：event.create('gtceu:' + name, 'steam') → gtceu:hp_gmnh_brass_steam_*，和旧 id 一致）。
+- 06 恢复后只改了：类路径（RotationState→api.data、RecipeLogic→api.machine.trait.recipe）+ gtceu: 前缀；
+  canShared(controller, substructureName) 签名变了但我们的 JS override（无参返回 false）仍工作；
+  SteamHatchPartMachine(BlockEntityCreationInfo) / SteamItemBusPartMachine(info, IO) 同旧调用方式。
+- **结果**：8/8 startup scripts 0 errors、3/3 client scripts 0 errors → 进世界（in-world True）；
+  recipes 37451、KubeJS removed 18、failed 0。
+- 剩余警告（下一轮查）：
+  1. ailed to add recipe from staging into lookup DB：5 个 gmnh GT 配方（charcoal_from_logs、g1_grace_ingot_sc1、
+     3 条 steel_from_*）＋ 1 个 NeoVitae 自带的（neovitae:electric_furnace/……）→ 不是我们独有，可能是 8.0 snapshot 的
+     recipe lookup 对旧格式 content 的冲突/上游问题；需要确认这些配方在 JEI/机器里是否可用。
+  2. JEI 注册时的 Predicate 'BlockTag' has no candidates（结构预览填充用，可能只是预览期无 tag 数据）。
+- 客户端还留着 7.0.2 的 client_scripts/gmnh_part_texture_refresh.js（自愈 hack）；8.0 已改新同步，需验证是否还要它，
+  不需要就删/停用。
+- 下一步：验证原目标——塔/炉的多方块成型 + 舱室纹理随成形状态实时切换（8.0 是否已修好）。
