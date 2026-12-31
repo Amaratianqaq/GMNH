@@ -203,3 +203,20 @@ ailed to add recipe from staging into lookup DB：5 个 gmnh GT 配方（charcoa
   `gmnh_tank_break_guard.js` / `gmnh_structure_detector.js` 的 getMetaMachine、getMultiblockState 等 8.0 API 适配；
   recipe lookup warning（5 个 gmnh GT 配方 failed to add from staging）待查；mods.lock/文档版本更新；
   save 的 upwards_facing 一次性修正说明。
+
+## 2027-01-01 01:05 检查点9 —— T8：塔层数/炉并行数值验证 + 修两个 8.0 运行期 API
+
+- **04 countTowerLayers 还用了 8.0 没有的 `machine.getMultiblockState()`**（塔成型后 recipe modifier 一跑就会炸）。
+  改成读 pattern 检查结果：`machine.getDefaultStructurePattern().getSlices()[2].actualRepeats` → layers = 2 + actualRepeats。
+- **03 的副产 Content 用了 7.0.2 的 4 参构造** `new $Content(sized, max, max, 0)`；8.0 `Content` record 只有 3 参
+  → 改成 `new $Content(sized, max, max)`。
+- **数值探针（进世界 tick80）**：
+  - 4 座塔 formed=true，`slice2.actualRepeats=3` → layers 5 → 期望并行 4 ✔（maxParallels 当前 1：modifier 尚未运行，
+    要等有配方时 refineTowerModifier 才 setMaxParallels）。
+  - 黄铜炉 (21,97,19)、(23,97,19)、(1,72,6) formed=true，`getMaxParallels()=4` ✔；
+    (21,97,21)、(23,97,21) 目前 formed=false（之前用户世界中可能已改动/破坏，非本轮引入）。
+- 8.0 确认 API：GTRecipe.outputs/parallels 字段还在；ModifierFunction.builder().eutMultiplier/andThen 还在；
+  SteamParallelMultiblockMachine.setMaxParallels/getMaxParallels/recipeModifier 还在。
+- 未实机复验：黄铜炉一次实际烧制的 4 并行/25% 副产、塔实际配方运行时的并行生效、结构检测器右选手感。
+  这些已代码层检查并通过数值/加载验证；实机手感/视觉效果按分工交主创。
+- 清理：删除实例临时探针 `gmnh_autotest.js`（server）。

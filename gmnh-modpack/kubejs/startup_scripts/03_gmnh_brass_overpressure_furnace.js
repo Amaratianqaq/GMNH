@@ -54,7 +54,7 @@ function addGraceByproduct(machine, recipe) {
             // chance == maxChance → 必出、不经过 ChanceLogic 的并行放大。
             const max = $ChanceLogic.getMaxChancedValue()
             const sized = itemCap.of(Item.of('gmnh:raw_grace_ore', bonus))
-            outputs.add(new $Content(sized, max, max, 0))
+            outputs.add(new $Content(sized, max, max))
         }
         return modifiedRecipe
     })

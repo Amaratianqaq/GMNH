@@ -56,23 +56,15 @@ StartupEvents.registry('gtceu:machine', event => {
 
     function countTowerLayers(machine) {
         if (!machine.isFormed()) return 1
-        const state = machine.getMultiblockState()
-        const level = state.getWorld()
-        const pos = state.controllerPos
-        let layers = 0
-        for (let dy = -MAX_LAYERS; dy <= MAX_LAYERS; dy++) {
-            let found = false
-            for (let dx = -2; dx <= 2 && !found; dx++) {
-                for (let dz = -2; dz <= 2 && !found; dz++) {
-                    var bp = pos.offset(dx, dy, dz)
-                    // 该层有塔砖或带 BlockEntity 的机器（仓室/总线/控制器，GTCEu 机器都带 BE）
-                    // 都算一层。用 getBlockEntity 判断最直接，也不依赖 JS 的 instanceof。
-                    if (level.getBlockState(bp).is(brickTag) || level.getBlockEntity(bp) != null) found = true
-                }
+        // 8.0：没有 getMultiblockState() 了。直接读 pattern 检查结果里可重复 slice 的 actualRepeats：
+        // 塔 = slice0(层1) + slice1(层2) + sliceRepeatable(0..3) → layers = 2 + actualRepeats。
+        try {
+            const slices = machine.getDefaultStructurePattern().getSlices()
+            if (slices.length >= 3) {
+                return Math.max(2, Math.min(MAX_LAYERS, 2 + slices[2].actualRepeats))
             }
-            if (found) layers++
-        }
-        return Math.max(1, Math.min(MAX_LAYERS, layers))
+        } catch (e1) { }
+        return 1
     }
 
     function refineTowerModifier(machine, recipe) {
