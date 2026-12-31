@@ -164,3 +164,21 @@ ew MachineBuilderJS<>(...).… 加入 GT MACHINE registry → **这些附加对�
   没走 onError，错误是之前残留的）。也可直接试报告坐标对应的 block 与 character。
 - 备注：`$Predicates.any()` 源码 = predicate(ctx -> true)（匹配空气 OK）；`setExactLimit`=min=max；`combine` 的 OR 根
   settings 是 fresh。
+
+## 2027-01-01 00:47 检查点7 —— 塔成型根因找到：旧存档的 `upwards_facing` 编码（8.0 改了 RelativeDirection 语义）
+
+- **根因**：7.0.2 的 `RelativeDirection.getRelativeFacing` 对 `upwardsFacing` 是"旋转编码"：
+  frontAxis 水平时 NORTH→UP、SOUTH→DOWN、EAST→front.getCounterClockWise()…；
+  8.0 直接把 `upwardsFacing` 当**字面方向**用（UP -> facingFunction(f,u)=u）。
+  旧存档里塔控制器 `upwards_facing=north`（7.0.2 编码，实际=UP）在 8.0 被解释成"北"→ 方向全歪 → 不成型（slice1/2 失配）。
+  8.0 `MetaMachineBlock` 默认 `UPWARDS_FACING=Direction.UP`（新放置是新语义）。
+- **修复（本存档）**：把 4 个塔控制器的 blockstate `upwards_facing` 从 `north` 改成 `up`
+  （`level.setBlock(pos, state.setValue(Property<Direction>, Direction.UP), 3)`）。
+  → **4 座塔全部 formed=true, state=VALID_UNCACHED, errs=0, actuals=1 1 3** ✔（facing west/north/east/south 的 4 台都 OK）。
+  炉子 03 之前 formed=true（facing=up, upwards_facing=south 仍成型，3x3x3 对称），可不动。
+- **重大教训/注意**：之前的 "手动 checkPatternFastAt" 若 cache 非空会**直接返回缓存结果**（checkCachedPattern 短路）
+  → 必须先 `st.getCache().clear(); st.clearErrors();` 再 checkPatternFastAt 才是真重查。
+  用清缓存版复查后：塔实际早已（在 upwards_facing=up 后）成型。之前 round5/6 的 actuals 读数（1 1 0 等）都是缓存/旧的误导。
+- 迁移待办：旧存档里 GMNH 多方块控制器的 `upwards_facing` 若是 7.0.2 编码（north 等）需改成 8.0 字面语义
+  （水平朝向的默认 = `up`）；新放置没问题。可考虑写一次性数据修正脚本/文档说明（尚未做）。
+- 状态：8.0 下 **4 塔 + 2 黄铜炉 formed=true**。下一步=验证原目标：舱室纹理随成形状态实时切换（8.0 原生，client 刷新脚本已移出实例）。
