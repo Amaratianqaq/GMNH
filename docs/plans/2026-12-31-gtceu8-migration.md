@@ -150,3 +150,17 @@ ew MachineBuilderJS<>(...).… 加入 GT MACHINE registry → **这些附加对�
   又或者报错位置来自 commitSliceErrors 的残留而非真正失配点。下轮方向：读 PredicateContext/PredicateResult 的
   count 语义；或先用「纯 blockTag 无 abilities」的简化 wall 做对照实验。
 - 临时探针：实例 `kubejs/server_scripts/gmnh_autotest.js`（每次探针会重新 setBlock 4 个输入仓 + dump）。
+
+## 2027-01-01 00:40 检查点6 —— 手动强制非 flip 重查：slice0/1 过了，卡在 repeat slice 的第一次重复
+
+- 之前读到的 `state` 可能是放帽前的旧结果。探针改成：tick80 放帽 → tick160 手动
+  `bp.checkPatternFastAt(level, st, pos, be.getFrontFacing(), be.getUpwardsFacing(), false)`（先 st.setShouldUpdate(true)）。
+- 结果（repeatable 版，非 flip）: **actuals = 1 1 0** → slice0、slice1（y97、y98）都通过；
+  失败在第三个 group（repeatable PatternSlice，第一次重复 → y99），错误 8 条仍 @27,99,20 wall（brick+3 ability）。
+  按映射那个格子是 slice2 的 row1,char1 = ' ' → any()（源码 predicate(ctx -> true)）→ 不该失配。
+- 试过 8.0 自带 steam grinder 的写法 `.and(abilities(...).setPreviewCount(1))` + `.and(abilities(STEAM).setExactLimit(1))`
+  → 更糟：actuals 1 0 0。已回退实例到 repo 版（7.0.2 的 .or(...setMaxGlobalLimited(1)) 版）。
+- 下一轮要查：`testMaxCount` / `commitSliceErrors` 与计数如何归因（可能错误列表不是真正失配点，而是 max count 返回 false
+  没走 onError，错误是之前残留的）。也可直接试报告坐标对应的 block 与 character。
+- 备注：`$Predicates.any()` 源码 = predicate(ctx -> true)（匹配空气 OK）；`setExactLimit`=min=max；`combine` 的 OR 根
+  settings 是 fresh。
