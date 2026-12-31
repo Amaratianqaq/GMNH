@@ -138,5 +138,32 @@
         "size":  156168,
         "sha512":  "e766c5663a3bf7fc3baf92fb87577b4219cdf4a89da34adf12298c7957ba8fa74fde6f187eb77b210f22c6345019bfe192433d81c4065dd68c1ba3b7335fc9a3",
         "url":  "https://mediafilez.forgecdn.net/files/10118/842/ftb-xmod-compat-neoforge-21.1.15.jar"
+    },
+    {
+        "slug":  "neovitae",
+        "version":  "1.21.1-1.1.64",
+        "versionId":  "IqHISnPI",
+        "filename":  "neovitae-1.21.1-1.1.64.jar",
+        "size":  12722121,
+        "sha512":  "5c8327e0eec1a1ddb5c189cf2f2c882652682c9dc593917b45961d20b63ea1f5acf4c6d84c67def489d266a62f4363df476b18f50f238cec5477105e15d84d05",
+        "url":  "https://cdn.modrinth.com/data/rvaW4C93/versions/IqHISnPI/neovitae-1.21.1-1.1.64.jar"
+    },
+    {
+        "slug":  "geckolib",
+        "version":  "4.9.6",
+        "versionId":  "k7D9pAsm",
+        "filename":  "geckolib-neoforge-1.21.1-4.9.6.jar",
+        "size":  639024,
+        "sha512":  "71c0a40068fcaeae30d22aae098de107a50d3584aac38f38e0479bd299e7bc1529c8bbdcf1176a7b92ed95fb841e636f07afeb41ab205a5e9ee857231409cf33",
+        "url":  "https://cdn.modrinth.com/data/8BmcQJ2H/versions/k7D9pAsm/geckolib-neoforge-1.21.1-4.9.6.jar"
+    },
+    {
+        "slug":  "modonomicon",
+        "version":  "1.21.1-1.124.1",
+        "versionId":  "joDGkXo9",
+        "filename":  "modonomicon-1.21.1-neoforge-1.124.1.jar",
+        "size":  2442277,
+        "sha512":  "f39a9e6d656e3d58ecd83fc10cb261d3161ea137e5bfa8f26fd0ffe460944c5ba5b116905f2239639118961d86896fd26161589c8249e959fea5c5c1330f3d5e",
+        "url":  "https://cdn.modrinth.com/data/692GClaE/versions/joDGkXo9/modonomicon-1.21.1-neoforge-1.124.1.jar"
     }
 ]

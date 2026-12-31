@@ -41,6 +41,8 @@ StartupEvents.registry('gtceu:machine', event => {
     const $Component = Java.loadClass('net.minecraft.network.chat.Component')
     const $RL = Java.loadClass('net.minecraft.resources.ResourceLocation')
     const $RecipeLogic = Java.loadClass('com.gregtechceu.gtceu.api.machine.trait.RecipeLogic')
+    const $IMultiController = Java.loadClass('com.gregtechceu.gtceu.api.machine.feature.multiblock.IMultiController')
+    const $Bool = Java.loadClass('java.lang.Boolean')
 
     const MODEL_PREFIX = 'gmnh:block/machines/'
 
@@ -112,6 +114,13 @@ StartupEvents.registry('gtceu:machine', event => {
                     // 自带 recipe_logic_status modelProperty（还会被 status 同步改 renderState）。
                     // 换成静态模型后必须把该属性移掉，part 才不再随控制器 WORKING 切换模型。
                     .removeModelProperty($RecipeLogic.STATUS_PROPERTY)
+                    // 2026-12-31：加 GTCEu 自己的 IS_FORMED model property（与 1.20.1 的 PR #3745 同款）。
+                    // 7.0.2 的 MultiblockPartMachine.addedToController/removedFromController 只有在
+                    // renderState.hasProperty(IS_FORMED_PROPERTY) 时才 setRenderState → 触发
+                    // scheduleRenderUpdate()。我们的部件没有这个属性时，破坏结构方块导致未成形/重组后，
+                    // part 若不在被改动方块的同一 16³ 渲染段里就不会重新烘焙 → 纹理停在上一次成形状态。
+                    // 加上后：成形 true（换成控制器 casing 纹理）/未成形 false（回到黄铜默认纹理）都会立即刷新。
+                    .modelProperty($IMultiController.IS_FORMED_PROPERTY, $Bool.FALSE)
                     .langValue(lang)
                     .tooltips($Component.literal(tip1), $Component.literal(tip2))
                     .allowCoverOnFront(true)

@@ -14,8 +14,9 @@
 | JEI | 19.76.1.484（需要 NeoForge ≥21.1.238） |
 | 其它基础 mod | AE2 19.2.20、GuideME 21.1.22、JourneyMap 6.0.11、Jade 15.11.0、LDLib2 2.2.52、Configuration 3.1.1、MezzConfig 0.7.6 |
 | 任务/团队 | FTB Quests 2101.1.42、FTB Library 2101.1.41、FTB Teams 2101.1.11、FTB XMod Compat 21.1.15、Architectury API 13.0.12 |
+| 血魔法（G3 备料，2026-12-31 装入） | NeoVitae 1.21.1-1.1.64、GeckoLib 4.9.6（neoforge 1.21.1）、Modonomicon 1.21.1-1.124.1（neoforge）；强制依赖已齐，Curios（可选）未装 |
 
-实际文件、来源和 SHA-512 在 [mods.lock.json](mods.lock.json)。当前锁定的 mod 数为 **16**；没有把第三方 jar 放进仓库。
+实际文件、来源和 SHA-512 在 [mods.lock.json](mods.lock.json)。当前锁定的 mod 数为 **19**；没有把第三方 jar 放进仓库。
 
 ### 兼容性踩坑记录
 
