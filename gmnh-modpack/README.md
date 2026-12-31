@@ -208,6 +208,24 @@
 2. 双炉 (21,97,21)/(23,97,21) 现在应都显示“结构已成型”；各自蒸汽仓供汽 + 往共享输入总线 (22,97,20) 投料，看两台是否都能运转并出产。
 3. 塔区空创造罐已被清；如需要塔供汽请重新放置。
 
+### 2026-12-31 二修：四联失败 → H 谓词只认了 `upwards_facing=north`
+
+- 主创反馈：双联正常；扩到 4 联后，扩展的两台用检测器点，提示“第一处错误在主机自身坐标、只接受黄铜超压熔炉”。
+- 存档实际摆法（2×2 四联，共用 x=22 与 z=20 的炉壁/仓室）：
+  - 原双联 (21,97,21)、(23,97,21)：`facing=up, upwards_facing=north`
+  - 扩展到 z=19 的两台 (21,97,19)、(23,97,19)：**`facing=up, upwards_facing=south`**（从另一侧放置）
+  - 4 台各自蒸汽仓 (21/23,97,18) 与 (21/23,97,22)；共享 `steam_input_bus` (22,97,20)；共享 `steam_output_bus` (21,97,20)（归 (21,97,21)+(21,97,19)）和 (23,97,20)（归 (23,97,21)+(23,97,19)）。
+- **根因**：GTCEu `MetaMachineBlock.getStateForPlacement` 对 Y_AXIS 且 facing=UP 的机器会写 `upwards_facing = player.getDirection()` —— 从哪一侧放就是 north/south/east/west。上一版 `upState = defaultBlockState().setValue(property, UP)` 的 `upwards_facing` 是默认 `north`，而 `Predicates.states(upState)` 做的是 BlockState 精确相等比较 → south 朝向扩展炉在 H 位（控制器自身）、被自己拒绝。pattern 的坐标映射在 south 下水平旋转 180°（X 镜像、Z 反向），与 2×2 四联的摆法本身是对得上的（模拟 & 实机均确认）。
+- **修复**（`03_gmnh_brass_overpressure_furnace.js`）：新增 `$GTBlockStateProperties`、`$Direction` 两个 loadClass；H 的谓词改为 `Predicates.states(...)` 列出 **facing=UP 的全部四种 `upwards_facing`**（用 `upBase.setValue(UPWARDS_FACING, NORTH/SOUTH/EAST/WEST)` 构造）；`facing=DOWN` 仍一个都不包含（保持“只有朝上才成型”）。
+- **改后实测（2026-12-31 15:24–15:29）**：
+  - 启动后 1 秒内 4 台全部 `formed=true`；15:25:02 断言：4 台均 `parts=3, maxP=4`；`flipped=false`。
+  - 共享 `steam_input_bus` (22,97,20) 的 controllers = `[21,97,21][21,97,19][23,97,21][23,97,19]`（4 台都认）；两输出总线各归属上下 2 台；4 个蒸汽仓各只归自己 1 台。
+  - **数值冒烟（4 台同时开工）**：4 个蒸汽仓各 64000 steam；`/data modify` 往共享输入总线塞 16 铜粉 → 用临时脚本对 4 台各调一次 `recipeLogic.updateTickSubscription()` 唤醒（`/data modify` 走 NBT 不触发物品栏变更通知，正常 GUI/管道投料会触发，这不是 bug）→ 4 台同时 `WORKING`，`progress 19→299 / duration 300` 同步走完 → 回到 IDLE。
+  - 产出：输出总线 (21,97,20) 有 `8 copper_ingot + 2 raw_grace_ore`；(23,97,20) 有 `8 copper_ingot + 1 raw_grace_ore`（另有之前就有的 4 iron_ingot）；合计 **16 铜锭 + 3 炉泪粗矿**；共享输入总线已空。测完已把 4 个蒸汽仓补回 64000 mB。
+  - 启动/保存期间 `Cannot encode empty FluidStack` 0 次；chunk(1,1) 无新丢 BE（除下面那条）。
+- **意外**：15:29:16 存档里 **(21,97,19) 的控制器方块变成 air（BE=null）**，随后 15:29:17 是我（AI）按 ESC 打开的“保存并退回到标题屏幕”。我没有对它执行过 setblock air/挖掘；期间 CUA 收到过 USER_ACTIVE 提示。最终 15:29:22 存档里该位置是 air，其余 3 台 `isFormed=1`。**主创需要把 (21,97,19) 的控制器放回去**（`gtceu:gmnh_brass_overpressure_furnace`，`facing=up, upwards_facing=south`；从该侧放置即可），放回后应自动重新成型。
+- **待主创**：四联实机验收（成型/检测器显示已成型/正常投料供汽）；补回 (21,97,19) 控制器。
+
 ## G1 钢阶段
 
 - **GTCEu 焦炉 / 原始高炉**：直接复用内置多方块与合成。G1 任务会要求一台焦炉（`gtceu:coke_oven`）、32 块焦炭（`gtceu:coke_gem`）、一台原始高炉（`gtceu:primitive_blast_furnace`）、8 块钢锭（`gtceu:steel_ingot`）。

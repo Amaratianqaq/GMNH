@@ -60,3 +60,11 @@
 - **存档**：取证启动时 4 个空 creative tank（塔区 (27~29,97,19/21)）再次丢 BE + 旧 (31,130,31) 幽灵罐仍在；备份 `.backups/2026-12-31_after_tank_loss/` 后离线清为 air。之后启动/保存 0 次 FluidStack 报错，chunk(1,1) 22 个 BE 完好，两炉最终 isFormed=1。
 - **待主创**：粒子视觉验收；两炉同时供汽/投料实跑（蒸汽仓与输入总线目前为空）；塔区空 creative tank 需重新放置。
 - 详细记录：`gmnh-modpack/README.md` 的“2026-12-31”段。
+
+### 2026-12-31 二修（四联）
+
+- 主创：双联 OK；扩到 4 联不行，检测器点扩展的两台都在主机自身坐标提示只接受黄铜超压熔炉。
+- 存档：2×2 四联，扩展的 (21,97,19)/(23,97,19) 是 `facing=up, upwards_facing=south`（GTCEu 放置时 `upwards_facing=player.getDirection()`）；原两台 north。上一版 H 谓词 `states(upState)` 只列了默认 north 的 BlockState → south 两台在 H 位被自己拒绝（pattern 的 south 映射本身对得上）。
+- 修复 03：H 的 `Predicates.states(...)` 列出 facing=UP 的 four `upwards_facing`（GTBlockStateProperties.UPWARDS_FACING × Direction.NORTH/SOUTH/EAST/WEST），仍拒 facing=DOWN。
+- 实机（15:24–15:29）：4 台 `formed=true, parts=3, maxP=4`；共享 input_bus(22,97,20) controllers=4 台；输出总线各归属上下 2 台；各蒸汽仓只归自己。供汽 64000×4 + 共享输入总线 16 铜粉，`updateTickSubscription()` 唤醒后 4 台同时 WORKING，progress 0→300，产出 16 铜锭 + 3 炉泪粗矿；测完蒸汽补回 64000。
+- ⚠ 15:29:16 存档中 (21,97,19) 控制器方块变 air（BE null）——AI 未执行过挖/替换，之前有 USER_ACTIVE；最终存档只剩 3 台控制器。主创需在原位重放控制器（facing=up, upwards_facing=south）。
