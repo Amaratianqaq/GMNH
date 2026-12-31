@@ -112,7 +112,7 @@ StartupEvents.registry('gtceu:machine', event => {
             // 每行=沿 FRONT(z)，每字符=沿 LEFT(x)，每个 aisle=一个水平层。
             // 以 facing=north 为例：字符 index→世界 x=1-a；H 在第2层最北（facing 正向）的边中点
             // （正面朝外），整座塔往南（控制器背后）延伸。
-            return $MultiblockPatternBuilder.start($RelativeDirection.LEFT, $RelativeDirection.FRONT, $RelativeDirection.UP)
+            return $MultiblockPatternBuilder.start($RelativeDirection.UP, $RelativeDirection.FRONT, $RelativeDirection.LEFT)
                 .slice('   ', ' T ', '   ')              // 第1层：九宫格中心 1 格
                 .slice(' T ', 'T T', ' H ')              // 第2层：四边中点；H 在 facing 正向边（正面朝外）
                 .sliceRepeatable(0, MAX_LAYERS - 2,      // 第3层起：四边中点皆 T（0~3 层→总 2~5 层）

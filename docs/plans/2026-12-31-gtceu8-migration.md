@@ -111,3 +111,26 @@ ew MachineBuilderJS<>(...).… 加入 GT MACHINE registry → **这些附加对�
 - 客户端还留着 7.0.2 的 client_scripts/gmnh_part_texture_refresh.js（自愈 hack）；8.0 已改新同步，需验证是否还要它，
   不需要就删/停用。
 - 下一步：验证原目标——塔/炉的多方块成型 + 舱室纹理随成形状态实时切换（8.0 是否已修好）。
+
+
+## 2027-01-01 00:40 检查点4 —— 8.0 pattern 方向迁移（炉子又成型了）
+
+- 8.0（MultiblockPatternBuilder）方向参数顺序与 7.0.2（FactoryBlockPattern）不同：
+  旧 start(charDir, stringDir, aisleDir) / 新 start(sliceDir, stringDir, charDir)。
+  → 03 炉：旧默认 (char=LEFT,string=UP,aisle=FRONT) → 新 start(FRONT, UP, LEFT)（并加 $RelativeDirection import）；
+  → 04 塔：旧 start(LEFT,FRONT,UP) → 新 start(UP, FRONT, LEFT)。
+  改后 **两台黄铜超压炉 isFormed=true / state=VALID** ✔。
+- 8.0 把 MetaMachine 与 BlockEntity 合并了：level.getBlockEntity(pos) / event.block.entity 直接就是 MetaMachine，
+  **没有 getMetaMachine()**（会 TypeError）。待改：gmnh_structure_detector.js#103、gmnh_tank_break_guard.js#32、
+  client_scripts/gmnh_part_texture_refresh.js#55。客户端纹理刷新脚本已先从实例挪走（repo 还在）待验证是否删除。
+- 8.0 BuiltInRegistries.BLOCK 没有 getValue(RL) → 用 .get(RL)。
+- Rhino 里 BlockState.is(TagKey) 重载歧义（is(Block)/is(TagKey)/…）→ 别直接调，用 BuiltInRegistries.BLOCK.getTag(tag)。
+- **存档现状（重要）**：塔 4 个黄铜蒸汽输入仓（27,97,20 / 28,97,19 / 28,97,21 / 29,97,20）在存档里是 air；
+  另 (27/29,97,19 与 27/29,97,21) 有 4 个 gtceu:creative_tank（在 pattern 的 any 空位，不碍事）。临时脚本 setBlock 放回仓后再测。
+- **塔仍 not formed（8.0）**：临时脚本把 4 个输入仓 setBlock 回后，probe 显示
+  controller facing=west: dirs=UP,FRONT,LEFT dims=3,3,3 offset=(-1,-1,-2)（dump 自 BlockPattern，正确）
+  slice0 actual=1（y97 中心 T 匹配到输入仓），slice1 actual=0，错误 8 条全在 (27,99,20)：wall 谓词（brick 或 steam* abilities）判 air 失配。
+  即 slice1 的检查似乎落在 y99（比预期 y98 低一层）——待查 8.0 BasicSliceStrategy.checkMultiSlice 的 offset 传递
+  （check() offset += 返回值；checkMultiSlice 里 temp += res 是否重复累加）。furnace(03) 的 slice 全 fixed 1 层没问题。
+- 临时探针脚本在实例 kubejs/server_scripts/gmnh_autotest.js（不要 commit/repo）。
+- 下一步：搞清 8.0 多 slice 偏移/重复策略（或绕过：塔 pattern 改写法），让塔成型；然后验证纹理切换（8.0 原生）。

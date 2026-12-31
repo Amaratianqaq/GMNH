@@ -24,6 +24,7 @@ const $TagKey = Java.loadClass('net.minecraft.tags.TagKey')
 const $Registries = Java.loadClass('net.minecraft.core.registries.Registries')
 const $RotationState = Java.loadClass('com.gregtechceu.gtceu.api.data.RotationState')
 const $ModifierFunction = Java.loadClass('com.gregtechceu.gtceu.api.recipe.modifier.ModifierFunction')
+const $RelativeDirection = Java.loadClass('com.gregtechceu.gtceu.api.multiblock.util.RelativeDirection')
 const $GTBlockStateProperties = Java.loadClass('com.gregtechceu.gtceu.api.block.property.GTBlockStateProperties')
 const $Direction = Java.loadClass('net.minecraft.core.Direction')
 
@@ -130,7 +131,7 @@ StartupEvents.registry('gtceu:machine', event => {
             // 都 pattern 匹配失败。存档里用户摆的双共用结构 (21,97,21)/(23,97,21) 在
             // 23:31:56 被结构检测工具报第一处错误 (24,96,23) 空气，就是这个错位。
             // 这不是共用/壁共享判定失败（isFormed=false，根本没到 parts 共享那步）。
-            return $MultiblockPatternBuilder.start()
+            return $MultiblockPatternBuilder.start($RelativeDirection.FRONT, $RelativeDirection.UP, $RelativeDirection.LEFT)
                 // 底层（控制器 y-2）：整面炉壁；中心 C 只接受纯炉壁（不能放仓室）
                 .slice('BBB', 'BCB', 'BBB')
                 // 中层（控制器 y-1）：炉壁环，中心 ' ' 为炉腔空位（any，允许被相邻炉占用）
