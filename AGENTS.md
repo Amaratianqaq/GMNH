@@ -79,3 +79,21 @@
 
 - 编写程序时应考虑优化，尽量避免时间/空间复杂度达到 O(n²) 及以上的算法（如循环套循环的全量扫描、重复全量查找等）。
 - 能用查表、缓存、集合/索引的直接查找就不要重复扫描；优先 O(n)、O(n log n)。
+
+## 参考教材：KubeJS 教程视频（B 站 UP 主 1029hdjj）
+
+- 来源：<https://space.bilibili.com/322380958> 的投稿，共 7 个；主创剔除 1 个与 KubeJS 无关的，**6 个视频**下载在 `referrance/`（该目录 gitignored，不入库）。
+- **完整解析笔记**：[docs/research/kubejs-tutorial-videos-2026-12-31.md](docs/research/kubejs-tutorial-videos-2026-12-31.md)。做 KubeJS / GTCEu 相关内容（多方块 pattern、配方类型、矿脉、发电机/锅炉/轮机、连续材质方块）前先读它。
+- ⚠ 视频环境是 **MC 1.20.1 / Forge 47.4.20 / GTCEu 7.3.0 / KubeJS GT addon build 16**；本仓库是 **1.21.1 + GTCEu 7.0.2**，API 可能有差异——**抄写法前先在 GTCEu 7.0.2 源码/jar 或本仓库已有脚本里核实**。
+- 视频无字幕轨、本机没配 ASR：笔记是逐帧看幻灯片/屏幕画面整理的，**没有口播内容**；API 拼写按画面辨认，可能有误，以视频原文为准。
+
+| 参考视频 | BV | 主要内容 |
+|---|---|---|
+| 【kubeJS】如何使用kubeJS创建GT矿脉与矿石类型（02:12） | BV1F8SgzTEH3 | `GTCEuStartupEvents.registry('gtceu:ore_vein', …)`：`weight` / `clusterSize` / `density` / `layer` / `dimensions` / `biomes` / `heightRangeUniform|Triangle` / `surfaceBlock`·`surfaceRock` + radius/density；世界生成层 targets；矿石类型 `baseModelLocation` / `unificationEnabled(true)` / `generationCondition(hasOreProperty)` / `state` |
+| 【kubeJS】如何使用kubeJS创建格雷科技单方块机器及配方（01:25） | BV18T8E65ESV | 先注册 `gtceu:recipe_type`（`category` / `setEUIO` / `setMaxIOSize` / SlotOverlay / ProgressBar / Sound）→ 注册 `gtceu:machine` simple 机器绑 `recipeTypes` → `event.recipes.gtceu.<type>(id)` 配 `inputItems/inputFluids/outputItems`、`duration(300)`、`EUt(120,3)` |
+| 【kubeJS】如何使用kubeJS为格雷科技添加发电机，锅炉，轮机（02:26） | BV1WF8668Ea9 | 发电机：`setEUIO('out')` + 多方块 `generator(true)` + `OUTPUT_ENERGY` 仓，EUt 负数为输出；轮机：`LargeTurbineMachine.recipeModifier` + `ROTOR_HOLDER` 转子仓 pattern；锅炉为游戏内 GUI 示例（温度/蒸汽/效率） |
+| 【kubeJS】如何使用kubeJS制作格雷科技的多方块结构（02:15） | BV1ms8V6tEMg | `FactoryBlockPattern.start().aisle(...)`、`Predicates.controller(Predicates.blocks(definition.get()))`、casing `.or(Predicates.abilities(...).setExactLimit(1))`、`Predicates.any()`、`appearanceBlock(...)`、`workableCasingModel(casing, overlay)`；overlay 贴图参考 `assets/gtceu/textures/block/multiblock` |
+| 【kubeJS教程】如何制作出连续材质的方块（02:42） | BV1xHTy6HEPw | `StartupEvents.registry('block', … event.create('kubejs:block'))`；`kubejs/assets/kubejs/` 放 `block.png` / `block.json`；`block.png.mcmeta` 写 `"connection": "kubejs:block"` 让相邻贴图连续；实机演示 |
+| 多方块结构介绍-超算单元（00:47） | BV16ZHB6YEqV | 概念介绍（非代码）：产出算力 CWU/t 的超算单元；被动散热 vs 主动散热（冷却液消耗→散热换算）；计算组件决定算力/散热；每配方约 1 秒 |
+
+- 解析方法（需要再读视频时）：`video_probe` → `video_storyboard`（`detail:'high'`）→ 对关键段落 `video_zoom` 或 `ffmpeg -ss <t> -i <mp4> -frames:v 1` 抽帧放大。需 `ffmpeg`/`ffprobe` 在 PATH（本机已从 QQBrowser/机械动力空岛自带构建复制一份，见 `docs/research/` 笔记；不要再下载）。
