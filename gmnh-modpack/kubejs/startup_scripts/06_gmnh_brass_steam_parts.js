@@ -41,6 +41,8 @@ StartupEvents.registry('gtceu:machine', event => {
     const $Component = Java.loadClass('net.minecraft.network.chat.Component')
     const $RL = Java.loadClass('net.minecraft.resources.ResourceLocation')
     const $RecipeLogic = Java.loadClass('com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeLogic')
+    const $GTMachineModelProperties = Java.loadClass('com.gregtechceu.gtceu.api.machine.property.GTMachineModelProperties')
+    const $Boolean = Java.loadClass('java.lang.Boolean')
 
     const MODEL_PREFIX = 'gmnh:block/machines/'
 
@@ -108,6 +110,9 @@ StartupEvents.registry('gtceu:machine', event => {
                         modelBuilder.forAllStatesModels(state => prov.models().getExistingFile($RL.parse(MODEL_PREFIX + modelName)))
                         modelBuilder.addReplaceableTextures('bottom', 'top', 'side')
                     })
+                    // 8.0：7.0.2 的 MachineRenderState identity lookup 坑已修（8.0 重做了 renderState 同步）。
+                    // 加回 IS_FORMED modelProperty：成形→取控制器 casing 外观；未成形→默认黄铜模型，随同步实时切换。
+                    .modelProperty($GTMachineModelProperties.IS_FORMED, $Boolean.FALSE)
                     // KJSSteamMachineBuilder 在 definition 前默认调过 workableSteamHullModel，
                     // 自带 recipe_logic_status modelProperty（还会被 status 同步改 renderState）。
                     // 换成静态模型后必须把该属性移掉，part 才不再随控制器 WORKING 切换模型。

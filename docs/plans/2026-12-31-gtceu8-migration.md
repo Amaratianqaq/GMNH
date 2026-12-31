@@ -182,3 +182,23 @@ ew MachineBuilderJS<>(...).… 加入 GT MACHINE registry → **这些附加对�
 - 迁移待办：旧存档里 GMNH 多方块控制器的 `upwards_facing` 若是 7.0.2 编码（north 等）需改成 8.0 字面语义
   （水平朝向的默认 = `up`）；新放置没问题。可考虑写一次性数据修正脚本/文档说明（尚未做）。
 - 状态：8.0 下 **4 塔 + 2 黄铜炉 formed=true**。下一步=验证原目标：舱室纹理随成形状态实时切换（8.0 原生，client 刷新脚本已移出实例）。
+
+## 2027-01-01 00:55 检查点8 —— 原目标验证成功：8.0 原生舱室成形状态同步/纹理切换
+
+- 06 黄铜件**加回 `IS_FORMED` modelProperty**（7.0.2 时因 renderState identity lookup 坑不能加）：
+  `const $Boolean = Java.loadClass('java.lang.Boolean')`；`.modelProperty($GTMachineModelProperties.IS_FORMED, $Boolean.FALSE)`
+  （8.0 MachineBuilderJS 签名 `<T extends Comparable<T>> modelProperty(Property<T>, T)`，Rhino 对 JS 原生 boolean 匹配不上，
+   要传 `$Boolean.FALSE`）。
+- **验证**（server 脚本 + client 脚本探针）：
+  - 拆固定 slice 的砖 (27,98,19)（不能拆 y99 重复层的砖——repeat 会降一层吸收掉，仍算成型）；
+  - server tick260: controllerFormed=false；client ct=80: 黄铜输入仓 [27,97,20]
+    `partIsFormed=true→false, rsIsFormed=true→false`（同一 tick 级）；
+  - tick300 放回砖 → tick360 controllerFormed=true；client ct=200: `partIsFormed=true, rsIsFormed=true`；
+  - 共享的 steam_output_bus / steam_input_bus 在只拆 C0 一块砖时仍 partIsFormed=true（它们还属于别的成型塔）——合理。
+- 结论：8.0 的 `setRenderState → markClientSyncFieldDirty("renderState")` + `@ClientFieldChangeListener controllerPositions`
+  让舱室 `isFormed/renderState` 随成形状态实时同步（7.0.2 原始 bug 由上游修复）。**7.0.2 的 client hack 脚本
+  `client_scripts/gmnh_part_texture_refresh.js` 的“自愈”已不需要**（已从实例移走；repo 里该文件待删/停用）。
+- 待办：清掉 7.0.2 client hack（它用了已不存在的 getMetaMachine → 8.0 会报错）；
+  `gmnh_tank_break_guard.js` / `gmnh_structure_detector.js` 的 getMetaMachine、getMultiblockState 等 8.0 API 适配；
+  recipe lookup warning（5 个 gmnh GT 配方 failed to add from staging）待查；mods.lock/文档版本更新；
+  save 的 upwards_facing 一次性修正说明。
