@@ -8,8 +8,8 @@
 |---|---|
 | Minecraft | 1.21.1 |
 | 加载器 | NeoForge **21.1.268**（Java 21 运行时） |
-| 科技主线 | GregTech CEu Modern **7.0.2** |
-| KubeJS | **2101.7.1-build.181**（GTCEu 7.0.2 同代版本） |
+| 科技主线 | GregTech CEu Modern **8.0.0-SNAPSHOT**（`latest-1.21`，8.0.0-SNAPSHOT+20261231-071633-88f6516；2027-01-01 从 7.0.2 迁移） |
+| KubeJS | **2101.7.2-build.381**（GTCEu 8.0.0 要求 ≥ build.381） |
 | Rhino | 2101.2.8-build.91 |
 | JEI | 19.76.1.484（需要 NeoForge ≥21.1.238） |
 | 其它基础 mod | AE2 19.2.20、GuideME 21.1.22、JourneyMap 6.0.11、Jade 15.11.0、LDLib2 2.2.52、Configuration 3.1.1、MezzConfig 0.7.6 |
@@ -17,6 +17,9 @@
 | 血魔法（G3 备料，2026-12-31 装入） | NeoVitae 1.21.1-1.1.64、GeckoLib 4.9.6（neoforge 1.21.1）、Modonomicon 1.21.1-1.124.1（neoforge）；强制依赖已齐，Curios（可选）未装 |
 
 实际文件、来源和 SHA-512 在 [mods.lock.json](mods.lock.json)。当前锁定的 mod 数为 **19**；没有把第三方 jar 放进仓库。
+
+> 2027-01-01：已迁移到 GTCEu 8.0.0-SNAPSHOT + KubeJS 2101.7.2-build.381（过程与坑见 [迁移清单](../docs/plans/2026-12-31-gtceu8-migration.md)）。
+> 下面的“兼容性踩坑记录”里 7.0.2 时代的条目保留作历史参考；8.0 的变化（`MultiblockPatternBuilder`、方向参数顺序变了、`upwards_facing` 旧存档要改字面 `up`、GT 配方 JSON 要放 type-path 子目录、`IS_FORMED` modelProperty 可以加回、`getMetaMachine()` 已合并进 `block.entity` 等）以迁移清单的检查点为准。
 
 ### 兼容性踩坑记录
 

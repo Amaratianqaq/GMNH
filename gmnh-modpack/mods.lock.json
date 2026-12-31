@@ -37,12 +37,12 @@
     },
     {
         "slug":  "kubejs",
-        "version":  "2101.7.1-build.181+KubeJS-1.21.1",
-        "versionId":  "3w2ufpfQ",
-        "filename":  "kubejs-neoforge-2101.7.1-build.181.jar",
-        "size":  1913809,
-        "sha512":  "25531dc40cee02012384c6cf645829db27816c5d107baa9aa118885fbd418237ff43974451a52f1671be6cd075dbf33cbeb20df5eaf33cd31421ef5f66413726",
-        "url":  "https://cdn.modrinth.com/data/umyGl7zF/versions/3w2ufpfQ/kubejs-neoforge-2101.7.1-build.181.jar"
+        "version":  "2101.7.2-build.381+KubeJS-1.21.1",
+        "versionId":  "GDXCpKlp",
+        "filename":  "kubejs-neoforge-2101.7.2-build.381.jar",
+        "size":  2295092,
+        "sha512":  "f8286f9f371d0c1fb2b37e56b1dbb359dcfc5a9064a7384cbf6722450f5b5a77f05f55688d7a338b500a6f49590d51e3d3541664dfc0296e50fe573a34e5a529",
+        "url":  "https://cdn.modrinth.com/data/umyGl7zF/versions/GDXCpKlp/kubejs-neoforge-2101.7.2-build.381.jar"
     },
     {
         "slug":  "journeymap",
@@ -55,12 +55,12 @@
     },
     {
         "slug":  "gregtechceu-modern",
-        "version":  "mc1.21.1-7.0.2",
-        "versionId":  "iFPVZs0V",
-        "filename":  "gtceu-1.21.1-7.0.2.jar",
-        "size":  16555448,
-        "sha512":  "2bfc0a3691e5c259a816967048a0b5b59126864edf689a2a67ae2828fc90e1db287f098cd9e6eb4f6f179d8a25b53ad8f02becb74155aa10f679477d7a3dc5a7",
-        "url":  "https://cdn.modrinth.com/data/7tG215v7/versions/iFPVZs0V/gtceu-1.21.1-7.0.2.jar"
+        "version":  "1.21.1-8.0.0-SNAPSHOT+20261231-071633-88f6516",
+        "versionId":  "latest-1.21",
+        "filename":  "gtceu-1.21.1-8.0.0-SNAPSHOT.jar",
+        "size":  17303124,
+        "sha512":  "42e98d4d7124b95c0557297abffa50319b2c745621dceeac077c24e2924858bad7817af21ae0a86d9e806352f260b789f9d4f8f3b029baaac2c4a8dfa425b1db",
+        "url":  "https://github.com/GregTechCEu/GregTech-Modern/releases/download/latest-1.21/gtceu-1.21.1-8.0.0-SNAPSHOT%2B20261231-071633-88f6516.jar"
     },
     {
         "slug":  "architectury-api",

@@ -23,8 +23,8 @@
 - [x] **T0 试跑**：8.0.0 + KubeJS 381 能过 mod 加载（7.1 build.181 会 `NoSuchMethodError: BuilderTypeRegistry$Callback.add`）。
 - [x] **T1 迁移计划文档**（本文件）。
 - [x] **T2 实例切换** 8.0.0 + KubeJS 381（已切，未落 mods.lock）。
-- [ ] **T2 实例切换 8.0.0 + KubeJS 381**（换 jar；暂时不改 `mods.lock.json`，等跑通再落盘）。
-- [~] **T3 类路径迁移**（03 已改；00/04/06 待改）：
+- [x] **T2 实例切换 8.0.0 + KubeJS 381**（换 jar；2027-01-01 已落 mods.lock.json：gtceu 8.0.0-SNAPSHOT、kubejs 381）。
+- [x] **T3 类路径迁移**（00/03/04/06 全部改完）：
   - `com.gregtechceu.gtceu.api.multiblock.FactoryBlockPattern` → **无**；改用 `api.multiblock.pattern.MultiblockPatternBuilder`
     （`slice(...)` / `sliceRepeatable(min,max,...)` / `where(char, MultiPredicate)` / `build()` → `StructurePattern`）
   - `com.gregtechceu.gtceu.data.recipe.GTRecipeTypes` → `com.gregtechceu.gtceu.common.data.GTRecipeTypes`
@@ -32,11 +32,11 @@
   - `com.gregtechceu.gtceu.integration.kjs.GTKubeJSPlugin` → `...integration.kjs.GregTechKubeJSPlugin`
   - `com.gregtechceu.gtceu.api.gui.GuiTextures` → `com.gregtechceu.gtceu.common.mui.GTGuiTextures`
   - `com.gregtechceu.gtceu.api.machine.trait.RecipeLogic` → `com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeLogic`
-- [~] **T4 迁移 03 黄铜超压熔炉**：已做第一遍（imports / instanceFactory / MultiblockPatternBuilder.slice / recipeModifier 拆 alwaysTryModifyRecipe / 去掉 setPreviewCount）→ 类加载过了；**实机行为未验证**（要等 00/04/06 修完才能进世界）。
-- [ ] **T5 迁移 04 炉泪精炼塔**（同上 + 自定义层数扫描 / parallel / modifier）
-- [ ] **T6 迁移 06 黄铜蒸汽部件、05 外壳、07 结构检测器、00 overlay、02 物品等**（04/06 里 GTRecipeTypes / GTGuiTextures / setSteamProgressBar / RecipeLogic 路径等仍 7.0.2 写法）
-- [ ] **T7 启动到世界**；服务端脚本（gmnh_g1_recipes.js / gmnh_tank_break_guard.js）与配方加载（0 failed）
-- [ ] **T8 验证**：原本 7.0.2 的功能（黄铜炉 4 并行、塔、结构检测器、部件纹理切换）逐项验；更新 `mods.lock.json` / 文档。
+- [x] **T4 迁移 03 黄铜超压熔炉**：已做第一遍（imports / instanceFactory / MultiblockPatternBuilder.slice / recipeModifier 拆 alwaysTryModifyRecipe / 去掉 setPreviewCount）→ 类加载过了；**实机行为未验证**（要等 00/04/06 修完才能进世界）。
+- [x] **T5 迁移 04 炉泪精炼塔**（同上 + 自定义层数扫描 / parallel / modifier）
+- [x] **T6 迁移 06 黄铜蒸汽部件、05 外壳、07 结构检测器、00 overlay、02 物品等**（04/06 里 GTRecipeTypes / GTGuiTextures / setSteamProgressBar / RecipeLogic 路径等仍 7.0.2 写法）
+- [x] **T7 启动到世界**；服务端脚本（gmnh_g1_recipes.js / gmnh_tank_break_guard.js）与配方加载（0 failed）
+- [~] **T8 验证**：塔/炉成型（4 塔+2 炉 formed=true）、舱室纹理实时切换（client isFormed/renderState 翻转）已验证；黄铜炉 4 并行与 25% 副产、塔层数并行、结构检测器实机 待逐项复验。mods.lock / 文档已更新。
 
 ## 8.0.0 已知 API 变更（源码 2026-12-31 快照）
 

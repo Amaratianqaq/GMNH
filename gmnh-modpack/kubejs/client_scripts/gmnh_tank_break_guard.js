@@ -29,7 +29,8 @@ BlockEvents.leftClicked(event => {
     try {
         let be = event.block.entity
         if (be == null) return
-        machine = be.getMetaMachine()
+        // 8.0：BlockEntity 与 MetaMachine 合并，block.entity 直接就是机器（没有 getMetaMachine）
+        machine = be
     } catch (e1) {
         return
     }

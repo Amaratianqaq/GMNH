@@ -98,15 +98,15 @@ ServerEvents.tick(event => {
 function sdRunDetection(event, player) {
     try {
         let be = event.block.entity
-        let machine = null
-        if (be != null) {
-            try { machine = be.getMetaMachine() } catch (err) { machine = null }
+        if (be == null) {
+            sdTell(player, '§c[结构检测] 目标不是多方块控制器。请右键多方块主方块。')
+            return
         }
+        // 8.0：BlockEntity 与 MetaMachine 合并，event.block.entity 直接就是机器对象（没有 getMetaMachine）。
+        let machine = be
         let state = null
-        if (machine != null) {
-            try { state = machine.getMultiblockState() } catch (err2) { state = null }
-        }
-        if (machine == null || state == null) {
+        try { state = machine.getDefaultPatternState() } catch (err2) { state = null }
+        if (state == null) {
             sdTell(player, '§c[结构检测] 目标不是多方块控制器。请右键多方块主方块。')
             return
         }
@@ -116,44 +116,47 @@ function sdRunDetection(event, player) {
             return
         }
 
-        let ok = machine.checkPatternWithLock()
-        if (ok) {
+        let checked = machine.checkDefaultStructurePattern()
+        if (checked.isValid()) {
             sdTell(player, '§a[结构检测] 方块排列符合结构要求；等待控制器下一次自检就会成型。')
             return
         }
 
-        // 实际 7.0.2 jar 的 MultiblockState 没有 getError()，error 是 public 字段。
-        let err = state.error
-        if (err == null) {
+        let errs = checked.getErrors()
+        if (errs.isEmpty()) {
             sdTell(player, '§c[结构检测] 结构不完整（未返回具体错误）。')
             return
         }
 
-        let pos = err.getPos()
-        let level = state.getWorld()
-        let curBlock = level.getBlockState(pos).getBlock().getName().getString()
-        sdTell(player, '§c[结构检测] 结构不完整：第一处错误在 ' + pos.getX() + ', ' + pos.getY() + ', ' + pos.getZ() + '（当前方块：' + curBlock + '）')
+        let $PatternError = Java.loadClass('com.gregtechceu.gtceu.api.multiblock.error.PatternError')
+        let err = errs.get(0)
+        let pos = err.pos()
+        let level = event.block.level
 
-        let cands = err.getCandidates()
-        let names = []
-        if (cands != null) {
-            for (let i = 0; i < cands.size() && names.length < 12; i++) {
-                let list = cands.get(i)
-                for (let j = 0; j < list.size() && names.length < 12; j++) {
-                    let stack = list.get(j)
-                    if (stack == null || stack.isEmpty()) continue
-                    let nm = String(stack.getHoverName().getString())
-                    if (names.indexOf(nm) < 0) names.push(nm)
-                }
-            }
-        }
-        if (names.length > 0) {
-            sdTell(player, '§7该位置可接受：' + names.join('、') + (names.length >= 12 ? ' …（仅列前 12 个）' : ''))
+        // 全局数量约束类错误 -> pos 是 PatternError.CONTROLLER 这个魔数坐标，不是真实方块位置。
+        let isGlobal = pos.equals($PatternError.CONTROLLER)
+        if (!isGlobal) {
+            let curBlock = level.getBlockState(pos).getBlock().getName().getString()
+            sdTell(player, '§c[结构检测] 结构不完整：第一处错误在 ' + pos.getX() + ', ' + pos.getY() + ', ' + pos.getZ() + '（当前方块：' + curBlock + '）')
+        } else {
+            sdTell(player, '§c[结构检测] 结构不完整：问题属于全局数量约束（不对应单个方块位置）。')
         }
 
-        // 高亮第一处错误方块的边框（约 5 秒），让玩家不用看坐标就能找到它。
-        sdAddHighlight(level, pos)
-        sdTell(player, '§7已用亮红色粒子边框标出该位置（约 5 秒）。修正后再用本工具右键一次，可检查下一处；结构匹配后控制器会自检成型。')
+        let extra = ''
+        try {
+            let bs = err.getBlocks()
+            let names = []
+            for (let i = 0; i < bs.size() && names.length < 8; i++) names.push(bs.get(i).getName().getString())
+            if (names.length > 0) extra = '该位置需要：' + names.join('、')
+        } catch (eb) { }
+        try { extra = '该位置需要带 ' + err.getPartAbilityName() + ' 能力的仓室' } catch (ea) { }
+        if (extra !== '') sdTell(player, '§7' + extra)
+        sdTell(player, '§7共 ' + errs.size() + ' 处问题。修正后再用本工具右键一次，可检查下一处；结构匹配后控制器会自检成型。')
+
+        if (!isGlobal) {
+            sdAddHighlight(level, pos)
+            sdTell(player, '§7已用亮红色粒子边框标出该位置（约 5 秒）。')
+        }
     } catch (err3) {
         sdTell(player, '§c[结构检测] 检测失败：' + err3)
     }
