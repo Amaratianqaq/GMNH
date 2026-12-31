@@ -159,6 +159,55 @@
   - 这保护只覆盖“客户端左键手动拆”；用 `/setblock ... air` 等服务端方式移除、或其它会触发的途径不在本护栏范围。
 - 相关文件：`kubejs/client_scripts/gmnh_tank_break_guard.js`；官方 issue #3710 仍 open。
 
+## 2026-12-31：黄铜超压熔炉“仍不能共用”的真正原因 + 结构检测工具不弹 UI / 高亮
+
+> 代码修改 + 启动/日志/数值/实机右键冒烟。粒子颜色/亮度等视觉验收留主创。
+
+### A. 黄铜超压熔炉共用结构失败 = pattern 的竖直轴写错（不是共用判定）
+
+- 存档 `新的世界` 里的“简单双共用结构”：控制器 **(21,97,21)** 与 **(23,97,21)**（都是 `facing=up,upwards_facing=north`），并排共用 x=22 整面炉壁和 (22,97,20) 的 `gtceu:steam_input_bus`；各自有自己的 `steam_input_hatch`（21/23,97,22）与 `steam_output_bus`（21/23,97,20）。(23,98,21) 上方另有一圈多余炉壁（不影响判定）。
+- **修复前实测（2026-12-31 14:51，旧代码启动后的日志断言）**：
+  - (21,97,21)：`isFormed=false`、`checkPatternWithLock()=false`、`parts=0`、`errPos=(22,96,23)`（空气）。
+  - (23,97,21)：`isFormed=false`、`check=false`、`parts=0`、`errPos=(24,96,23)`（空气）。与存档 23:31:56 结构检测器日志的“第一处错误在 24, 96, 23（当前方块：空气）”一致。
+  - 连旧的单台 (1,72,6) 也是 `isFormed=true`（存档里的 stale 值）但 `checkPatternWithLock()=false`、`errPos=(2,71,8)`、`parts=0` → 不是共用导致的，是 pattern 本身对不上“3×3×3、控制器在顶面正中”的摆法。
+- **根因**：`rotationState(Y_AXIS)` 且 `facing=UP` 时，GTCEu 7.0.2 `BlockPattern.setActualRelativeOffset` 会把 pattern 轴**转置**：aisle 索引 → 世界 Y（`aisle[0]` 在最底层），每行的字符串索引 → 世界 Z，每行字符索引 → 世界 X（并且会尝试 X 翻转的 isFlipped 变体）。原来的三条 aisle（`BBB` / `BCB,B B,BHB` / `BBB`）是水平朝向时“每行 = 竖直一层”的写法；换成 UP 后实际要求控制器位于**中间层且在 Z 方向贴边**，任何人按说明摆的“顶面正中放控制器”都匹配不上 → 根本走不到 parts 共用 / `canShared` 判定。
+- **修复**（`kubejs/startup_scripts/03_gmnh_brass_overpressure_furnace.js`）：把 pattern 转置成“竖直层写在 aisle 里、控制器在顶层”：
+  ```js
+  .aisle('BBB', 'BCB', 'BBB')   // 底层 y-2：整面炉壁，中心 C=纯炉壁
+  .aisle('BBB', 'B B', 'BBB')   // 中层 y-1：炉壁环，中心 ' ' 为炉腔（any）
+  .aisle('BBB', 'BHB', 'BBB')   // 顶层 y  ：炉壁/部件，中心 H=控制器（顶面正中）
+  ```
+  谓词（casing 至少 12 / STEAM exact 1 / plainCasing / any / `states(upState)`）、`HALVE_STEAM_EUT`、25% 副产逻辑均未改。
+- **修复后实测（15:01 与 15:04 两次一致）**：
+  - (21,97,21)：`formed=true, parts=3` = 共享 `steam_input_bus`(22,97,20) + 输入仓(21,97,22) + 输出总线(21,97,20)；`maxP=4`。
+  - (23,97,21)：`formed=true, parts=3` = 共享 `steam_input_bus`(22,97,20) + 输入仓(23,97,22) + 输出总线(23,97,20)；`maxP=4`。
+  - 共享输入总线 `getControllers()=[23,97,21][21,97,21]`（同时归属两台，canShared=true）；各自仓/输出总线只归属自己；旧单台 (1,72,6) 现在也 `formed=true, parts=3`（不再 stale）。
+- **未做（留主创）**：两台同时供汽/投料的出产实跑。本轮只验证成型 + 共用部件归属 + maxParallels=4；蒸汽仓和输入总线当前是空的（塔区 4 个空 creative tank 见 §C）。
+
+### B. 结构检测工具：只检测不弹 UI + 第一处错误方块粒子高亮
+
+- 文件：`kubejs/server_scripts/gmnh_structure_detector.js`。
+- 不弹 UI：检测/聊天/高亮登记全部做完后，在 handler 最后调用 `event.cancel()`。KubeJS 的 `KubeJSBlockEventHandler.rightClick` 会把 `EventResult.applyCancel(...)` 应用到 NeoForge `PlayerInteractEvent.RightClickBlock`，所以机器的 `use` 不会跑。⚠ `cancel()` 抛内部 EventExit 立即退出 handler → 只能放最后、且不能放进 try/catch；`ServerEvents.tick` 粒子循环单独注册。手持检测器右键任意方块都会吃掉这次右键（非控制器也会提示“目标不是多方块控制器”）。
+- 高亮：`ServerLevel.sendParticles(new DustParticleOptions(new Vector3f(1.0,0.18,0.08),1.4), …)` 沿错误方块的 12 条边每边 8 段（每帧 108 点）；`ServerEvents.tick` 每 2 tick 重画，持续 100 tick = 5 秒；同一坐标重复右键只刷新时间。聊天会多一行“已用亮红色粒子边框标出该位置（约 5 秒）…”。
+- 实测（CUA 后台键鼠）：
+  - 在 (21,102,21) 空中放一个孤立控制器，TP 到 (21.5,102,24.5)、手持 `gmnh:structure_detector` 右键 → 聊天出现“[结构检测] 结构不完整：第一处错误在 22, 100, 22（当前方块：空气）／该位置可接受：蒸汽输入总线…黄铜超压炉壁／已用亮红色粒子边框标出该位置（约 5 秒）…”；屏幕底部该位置能看到亮红 dust 粒子。
+  - 右键后临时脚本监控 `player.containerMenu` 始终为 `InventoryMenu`（没有弹出机器 UI）；粒子循环跑满 5 秒无 KJS 报错。
+  - 测试用的孤立控制器、垫脚石已 `setblock air` 清掉；为测试临时挖掉的 (20,95,20) 已还原为 `gmnh:brass_overpressure_casing`；最终保存：两炉 `isFormed=1`，chunk(1,1) 22 个 BE 完好。
+  - 粒子颜色/亮度/是否足够醒目由主创视觉验收。
+- 注意：`/setblock` 改方块是 flags=2，不触发 GTCEu `markAndNotifyBlock` 的 blockUpdated 重检（上轮 README 已记过 stale `isFormed`）；所以用 setblock 挖掉一块已成型炉壁不会立刻变未成型，这是 GTCEu 行为、与检测器无关。
+
+### C. 存档事故：4 个空 creative tank 又丢 BE（GTCEu #3710，非本轮代码回归）
+
+- 14:49 用旧代码启动做“修复前”取证时，chunk(1,1) 里 4 个 `gtceu:creative_tank`（(27,97,19)、(29,97,19)、(27,97,21)、(29,97,21)）在保存时**再次**抛 `Cannot encode empty FluidStack`，BE 丢失；另外旧的 (31,130,31) 幽灵罐还在。
+- 已先备份 `.backups/2026-12-31_after_tank_loss/r.0.0.mca`，再用 `.tmp_ref/repair_ghosts_20261231.py` 把这 5 个**没有 BE 的空罐方块**离线清为 air。之后两次启动/保存/退出 `Cannot encode empty FluidStack` 出现 0 次；chunk(1,1) 的 22 个 BE（4 塔、双炉、仓/总线等）完好。
+- 那 4 个 creative tank 的 BE 已丢、方块已清（在塔区 (27~29,97,19/21)）；主创若要给塔供汽需重新放罐/装汽。**不要徒手拆空创造/量子罐**（客户端护栏仍只管手动左键）。
+
+### 主创待测
+
+1. 进游戏看粒子高亮（颜色/亮度/边框是否醒目）；手持 `gmnh:structure_detector` 右键未成型控制器应只聊天 + 高亮，不弹机器 UI。
+2. 双炉 (21,97,21)/(23,97,21) 现在应都显示“结构已成型”；各自蒸汽仓供汽 + 往共享输入总线 (22,97,20) 投料，看两台是否都能运转并出产。
+3. 塔区空创造罐已被清；如需要塔供汽请重新放置。
+
 ## G1 钢阶段
 
 - **GTCEu 焦炉 / 原始高炉**：直接复用内置多方块与合成。G1 任务会要求一台焦炉（`gtceu:coke_oven`）、32 块焦炭（`gtceu:coke_gem`）、一台原始高炉（`gtceu:primitive_blast_furnace`）、8 块钢锭（`gtceu:steel_ingot`）。

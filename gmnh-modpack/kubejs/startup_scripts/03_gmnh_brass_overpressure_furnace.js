@@ -100,10 +100,27 @@ StartupEvents.registry('gtceu:machine', event => {
             const plainCasing = $Predicates.blockTag(casingTag)
             const upState = definition.getBlock().defaultBlockState()
                 .setValue(definition.getRotationState().property, definition.getRotationState().defaultDirection)
+            // ⚠ 朝向 UP 的坐标轴（2026-12-31 读存档 + 结构检测日志实测确认）：
+            // rotationState(Y_AXIS)+facing=UP 时，GTCEu 的 RelativeDirection 把 pattern 转置了：
+            //   aisle 索引 → 世界 Y（竖直层，aisle[0] 在最下面）；每行字符串索引 → 世界 Z；
+            //   每行里的字符索引 → 世界 X（翻转 X 的 isFlipped 变体也会被尝试）。
+            // 所以朝上的熔炉必须把“竖直的三层”写成三条 aisle：
+            //   第 1 条 aisle = 控制器下方 2 格的底层（整面炉壁，中心为纯炉壁 C）
+            //   第 2 条 aisle = 控制器下方 1 格的中层（炉壁环，中心是炉腔空位 ' '）
+            //   第 3 条 aisle = 控制器所在的顶层（整面炉壁/仓室，中心 H=控制器）
+            // 2026-12-30 之前的写法（aisle=BBB / BCB,B B,BHB / BBB）是“每行=竖直层”的
+            // 水平朝向写法：换成 UP 后实际要求控制器位于中间层、且在 Z 方向贴边，
+            // 与“3×3×3 炉体、控制器在顶面正中”的实机摆法不符 → 任何炉子（包括单独一台）
+            // 都 pattern 匹配失败。存档里用户摆的双共用结构 (21,97,21)/(23,97,21) 在
+            // 23:31:56 被结构检测工具报第一处错误 (24,96,23) 空气，就是这个错位。
+            // 这不是共用/壁共享判定失败（isFormed=false，根本没到 parts 共享那步）。
             return $FactoryBlockPattern.start()
-                .aisle('BBB', 'BBB', 'BBB')
-                .aisle('BCB', 'B B', 'BHB')
-                .aisle('BBB', 'BBB', 'BBB')
+                // 底层（控制器 y-2）：整面炉壁；中心 C 只接受纯炉壁（不能放仓室）
+                .aisle('BBB', 'BCB', 'BBB')
+                // 中层（控制器 y-1）：炉壁环，中心 ' ' 为炉腔空位（any，允许被相邻炉占用）
+                .aisle('BBB', 'B B', 'BBB')
+                // 顶层（控制器 y，即控制器所在的顶面正中）：炉壁/仓室，中心 H 是控制器
+                .aisle('BBB', 'BHB', 'BBB')
                 .where('B', casing)
                 .where('C', plainCasing)
                 // 2026-12-30：空位用 any 而非 air —— 与炉泪塔一样允许相邻炉子重叠共用炉壁

@@ -50,3 +50,13 @@
 ## 2026-12-30 深夜：空创造储罐拆除崩溃保护
 - 新增 client_scripts/gmnh_tank_break_guard.js：leftClicked 判断空储罐→提示+cancel。客户端空罐 getStored()=null 要当空；cancel 会把提示截断，所以提示放 cancel 前。
 - 实机：同一点击未处理=2~3s后 crash；加 guard 后不崩（进程存活），罐方块消失。彻底修好的方案是上游 #3710；这是 7.0.2 的客户端护栏。
+
+## 2026-12-31：黄铜炉共用真正原因 + 检测工具不弹 UI / 高亮
+
+- **黄铜炉“无法共用”是 pattern 竖直轴错位，不是共用判定**：`rotationState(Y_AXIS)` + `facing=UP` 时 GTCEu 把 pattern 转置（aisle→Y，行→Z，字符→X，并尝试 X 翻转）。旧三条 aisle 是水平朝向“每行=竖直一层”的写法，换 UP 后实际要求控制器在中间层且贴边 → 存档双炉 (21,97,21)/(23,97,21) 两台都 `isFormed=false, check=false, parts=0`（旧单台 (1,72,6) 的 isFormed=true 是 stale，check 也 false）。
+  - 已改 03：`.aisle('BBB','BCB','BBB') / .aisle('BBB','B B','BBB') / .aisle('BBB','BHB','BBB')`（底/中/顶，C 在底心，H 在顶层正中）；谓词和蒸汽补偿/副产逻辑未动。
+  - 实机：两炉 `formed=true, parts=3, maxP=4`；共享 input_bus(22,97,20) controllers 同时有 [21,97,21] 与 [23,97,21]；各自蒸汽仓/输出总线只属自己；旧单台也 true/3。
+- **结构检测工具**：`event.cancel()` 放在检测/聊天/高亮登记之后、try/catch 之外（KubeJS 会 applyCancel NeoForge RightClickBlock）→ 右键只检测，不弹机器 UI。高亮用 `DustParticleOptions` 沿错误方块 12 条边撒点，`ServerEvents.tick` 每 2 tick 重画、100 tick（5 秒）。CUA 实测：孤立控制器右键 → 聊天坐标/候选/高亮提示，菜单始终 InventoryMenu，粒子在错误方块周围可见，无 KJS 报错。视觉留主创。
+- **存档**：取证启动时 4 个空 creative tank（塔区 (27~29,97,19/21)）再次丢 BE + 旧 (31,130,31) 幽灵罐仍在；备份 `.backups/2026-12-31_after_tank_loss/` 后离线清为 air。之后启动/保存 0 次 FluidStack 报错，chunk(1,1) 22 个 BE 完好，两炉最终 isFormed=1。
+- **待主创**：粒子视觉验收；两炉同时供汽/投料实跑（蒸汽仓与输入总线目前为空）；塔区空 creative tank 需重新放置。
+- 详细记录：`gmnh-modpack/README.md` 的“2026-12-31”段。
