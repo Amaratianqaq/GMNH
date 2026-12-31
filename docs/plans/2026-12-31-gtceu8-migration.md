@@ -9,7 +9,7 @@
 - 起始 commit：`16be11e`（7.0.2 最后状态，实例可玩）。
 - 试跑结论（2026-12-31 23:39）：换 8.0.0 必须同时升 **KubeJS 2101.7.2-build.381**；之后能过 mod 加载，
   到 KubeJS startup 脚本层报 API 变更（见下）。实例已先还原 7.0.2；8.0.0 jar / 381 jar 在 `.tmp_ref/`。
-- 迁移进度：**进行中**。
+- 迁移进度：**进行中（2026-12-31 23:50 检查点）**：实例=8.0.0+KJS381；03 已第一遍改完并加载通过（8/8 scripts 0 errors 里没有 03 报错）；00/04/06 尚未改。
 
 ## 待下载 / 备份位置（.tmp_ref，gitignored）
 
@@ -22,8 +22,9 @@
 
 - [x] **T0 试跑**：8.0.0 + KubeJS 381 能过 mod 加载（7.1 build.181 会 `NoSuchMethodError: BuilderTypeRegistry$Callback.add`）。
 - [x] **T1 迁移计划文档**（本文件）。
+- [x] **T2 实例切换** 8.0.0 + KubeJS 381（已切，未落 mods.lock）。
 - [ ] **T2 实例切换 8.0.0 + KubeJS 381**（换 jar；暂时不改 `mods.lock.json`，等跑通再落盘）。
-- [ ] **T3 类路径迁移**（8.0.0 源码确认）：
+- [~] **T3 类路径迁移**（03 已改；00/04/06 待改）：
   - `com.gregtechceu.gtceu.api.multiblock.FactoryBlockPattern` → **无**；改用 `api.multiblock.pattern.MultiblockPatternBuilder`
     （`slice(...)` / `sliceRepeatable(min,max,...)` / `where(char, MultiPredicate)` / `build()` → `StructurePattern`）
   - `com.gregtechceu.gtceu.data.recipe.GTRecipeTypes` → `com.gregtechceu.gtceu.common.data.GTRecipeTypes`
@@ -31,9 +32,9 @@
   - `com.gregtechceu.gtceu.integration.kjs.GTKubeJSPlugin` → `...integration.kjs.GregTechKubeJSPlugin`
   - `com.gregtechceu.gtceu.api.gui.GuiTextures` → `com.gregtechceu.gtceu.common.mui.GTGuiTextures`
   - `com.gregtechceu.gtceu.api.machine.trait.RecipeLogic` → `com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeLogic`
-- [ ] **T4 迁移 03 黄铜超压熔炉**（multiblock builder / pattern / recipe_type / recipeModifier / 概率副产）
+- [~] **T4 迁移 03 黄铜超压熔炉**：已做第一遍（imports / instanceFactory / MultiblockPatternBuilder.slice / recipeModifier 拆 alwaysTryModifyRecipe / 去掉 setPreviewCount）→ 类加载过了；**实机行为未验证**（要等 00/04/06 修完才能进世界）。
 - [ ] **T5 迁移 04 炉泪精炼塔**（同上 + 自定义层数扫描 / parallel / modifier）
-- [ ] **T6 迁移 06 黄铜蒸汽部件、05 外壳、07 结构检测器、00 overlay、02 物品等**
+- [ ] **T6 迁移 06 黄铜蒸汽部件、05 外壳、07 结构检测器、00 overlay、02 物品等**（04/06 里 GTRecipeTypes / GTGuiTextures / setSteamProgressBar / RecipeLogic 路径等仍 7.0.2 写法）
 - [ ] **T7 启动到世界**；服务端脚本（gmnh_g1_recipes.js / gmnh_tank_break_guard.js）与配方加载（0 failed）
 - [ ] **T8 验证**：原本 7.0.2 的功能（黄铜炉 4 并行、塔、结构检测器、部件纹理切换）逐项验；更新 `mods.lock.json` / 文档。
 
@@ -52,3 +53,25 @@
 
 - 实例换回 `gtceu-1.21.1-7.0.2.jar` + `kubejs-neoforge-2101.7.1-build.181.jar`（.tmp_ref 里有备份）。
 - 仓库：`git checkout 16be11e -- gmnh-modpack/kubejs ...`；或回退本次迁移提交。
+
+
+## 2026-12-31 23:50 检查点发现（继续时先看）
+
+1. **GTPackSource 的 NPE 是连带**：generateMachineBlockModels 遍历到未绑定的
+   kubejs:lp_gmnh_stone_kiln（MachineBuilderJS.generateMachineModels 里 entry.value() 抛
+   “Trying to access unbound value: ResourceKey[gtceu:machine / kubejs:lp_gmnh_stone_kiln]”）
+   → Pack.readMetaAndCreate 返回 null → onLoad.accept(null) → NPE。
+   → 修完所有 machine 注册（让机器都绑定）后 NPE 应消失。
+2. **KJSSteamMachineBuilder（01 石窑 / 06 黄铜部件）**：8.0 里 hasLowPressure/hasHighPressure/machine/definition
+   仍是 fluent 方法（可以照旧调）；但 createObject() 返回 null、lp/hp 由 createAdditionalObjects 里
+   
+ew MachineBuilderJS<>(...).… 加入 GT MACHINE registry → **这些附加对象在 generateMachineBlockModels 时是 unbound**。
+   01 加载无报错，但 lp/hp 没绑上 → 需要找 workaround（例：不用 steam builder 的附加对象；或让 01/06 改用可绑定的方式）。
+3. **recipe_type**：8.0 GTRecipeTypes 用 REGISTRATE.recipeType(...).register()；KJS 走
+   StartupEvents.registry('recipe_type', e => e.create(id, 'machine') …)（builder 类型 gtceu:machine，类 GTRecipeTypeBuilderJS）。
+   7.0.2 的 $GTRecipeTypes.register(name, group) 可能没了。
+   GTRecipeTypeBuilder 有 setMaxIOSize / setEUIO；**setProgressBar / setSteamProgressBar 没了**（MUI 重写，
+   GTGuiTextures 变接口，在 common.mui.GTGuiTextures）。
+4. MachineDefinition.getRotationState() 仍在（MachineDefinition.java:668），RotationState 在 pi.data.RotationState。
+5. 08 (?) 其他脚本未看：07 结构检测器、server_scripts（recipes 等）可能也用到旧 API。
+6. 开发便利：改完 repo 里的脚本要 **copy 到实例 kubejs/** 再启动（曾漏同步导致“错误没变”）。

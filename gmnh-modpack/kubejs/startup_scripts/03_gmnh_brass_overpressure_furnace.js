@@ -11,7 +11,7 @@
 // 所以这个必出 Content 不会再被并行放大。
 
 const $SteamMulti = Java.loadClass('com.gregtechceu.gtceu.common.machine.multiblock.steam.SteamParallelMultiblockMachine')
-const $FactoryBlockPattern = Java.loadClass('com.gregtechceu.gtceu.api.multiblock.FactoryBlockPattern')
+const $MultiblockPatternBuilder = Java.loadClass('com.gregtechceu.gtceu.api.multiblock.pattern.MultiblockPatternBuilder')
 const $Predicates = Java.loadClass('com.gregtechceu.gtceu.api.multiblock.Predicates')
 const $PartAbility = Java.loadClass('com.gregtechceu.gtceu.api.machine.multiblock.PartAbility')
 const $ResourceLocation = Java.loadClass('net.minecraft.resources.ResourceLocation')
@@ -22,7 +22,7 @@ const $GTValues = Java.loadClass('com.gregtechceu.gtceu.api.GTValues')
 const $Component = Java.loadClass('net.minecraft.network.chat.Component')
 const $TagKey = Java.loadClass('net.minecraft.tags.TagKey')
 const $Registries = Java.loadClass('net.minecraft.core.registries.Registries')
-const $RotationState = Java.loadClass('com.gregtechceu.gtceu.api.machine.RotationState')
+const $RotationState = Java.loadClass('com.gregtechceu.gtceu.api.data.RotationState')
 const $ModifierFunction = Java.loadClass('com.gregtechceu.gtceu.api.recipe.modifier.ModifierFunction')
 const $GTBlockStateProperties = Java.loadClass('com.gregtechceu.gtceu.api.block.property.GTBlockStateProperties')
 const $Direction = Java.loadClass('net.minecraft.core.Direction')
@@ -63,7 +63,7 @@ StartupEvents.registry('gtceu:machine', event => {
     event.create('gtceu:gmnh_brass_overpressure_furnace', 'multiblock')
         // Rhino 的整数字面量会被装箱为 Double，构造函数 varargs 只认 Integer；
         // 直接传 4 会退回配置默认值 8。构造后调用 setMaxParallels(4) 才是可靠的。
-        .machine(info => {
+        .instanceFactory(info => {
             const machine = new $SteamMulti(info)
             machine.setMaxParallels(4)
             return machine
@@ -83,7 +83,8 @@ StartupEvents.registry('gtceu:machine', event => {
         // 另外把底心 C 设为不可替换成仓室的纯炉壁（多一层防止拿仓室塞满；不影响成型）。
         .rotationState($RotationState.Y_AXIS)
         .recipeType('electric_furnace')
-        .recipeModifier((machine, recipe) => addGraceByproduct(machine, recipe), true)
+        .recipeModifier((machine, recipe) => addGraceByproduct(machine, recipe))
+        .alwaysTryModifyRecipe(true)
         .addOutputLimit($ItemRecipeCapability.CAP, 2)
         .pattern(definition => {
             // 用 block tag 取黄铜炉壁：不依赖方块注册时序；tag 文件在
@@ -93,8 +94,8 @@ StartupEvents.registry('gtceu:machine', event => {
             // 与 GTCEu 自带 steam_grinder 的 predicates 写法保持一致。
             const casing = $Predicates.blockTag(casingTag)
                 .setMinGlobalLimited(12)
-                .or($Predicates.abilities($PartAbility.STEAM_IMPORT_ITEMS).setPreviewCount(1))
-                .or($Predicates.abilities($PartAbility.STEAM_EXPORT_ITEMS).setPreviewCount(1))
+                .or($Predicates.abilities($PartAbility.STEAM_IMPORT_ITEMS))
+                .or($Predicates.abilities($PartAbility.STEAM_EXPORT_ITEMS))
                 .or($Predicates.abilities($PartAbility.STEAM).setExactLimit(1))
             // C = 只能是纯炉壁（不能放任何仓室/总线），位置是底心。
             const plainCasing = $Predicates.blockTag(casingTag)
@@ -129,13 +130,13 @@ StartupEvents.registry('gtceu:machine', event => {
             // 都 pattern 匹配失败。存档里用户摆的双共用结构 (21,97,21)/(23,97,21) 在
             // 23:31:56 被结构检测工具报第一处错误 (24,96,23) 空气，就是这个错位。
             // 这不是共用/壁共享判定失败（isFormed=false，根本没到 parts 共享那步）。
-            return $FactoryBlockPattern.start()
+            return $MultiblockPatternBuilder.start()
                 // 底层（控制器 y-2）：整面炉壁；中心 C 只接受纯炉壁（不能放仓室）
-                .aisle('BBB', 'BCB', 'BBB')
+                .slice('BBB', 'BCB', 'BBB')
                 // 中层（控制器 y-1）：炉壁环，中心 ' ' 为炉腔空位（any，允许被相邻炉占用）
-                .aisle('BBB', 'B B', 'BBB')
+                .slice('BBB', 'B B', 'BBB')
                 // 顶层（控制器 y，即控制器所在的顶面正中）：炉壁/仓室，中心 H 是控制器
-                .aisle('BBB', 'BHB', 'BBB')
+                .slice('BBB', 'BHB', 'BBB')
                 .where('B', casing)
                 .where('C', plainCasing)
                 // 2026-12-30：空位用 any 而非 air —— 与炉泪塔一样允许相邻炉子重叠共用炉壁
