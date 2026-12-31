@@ -41,8 +41,6 @@ StartupEvents.registry('gtceu:machine', event => {
     const $Component = Java.loadClass('net.minecraft.network.chat.Component')
     const $RL = Java.loadClass('net.minecraft.resources.ResourceLocation')
     const $RecipeLogic = Java.loadClass('com.gregtechceu.gtceu.api.machine.trait.RecipeLogic')
-    const $IMultiController = Java.loadClass('com.gregtechceu.gtceu.api.machine.feature.multiblock.IMultiController')
-    const $Bool = Java.loadClass('java.lang.Boolean')
 
     const MODEL_PREFIX = 'gmnh:block/machines/'
 
@@ -114,13 +112,13 @@ StartupEvents.registry('gtceu:machine', event => {
                     // 自带 recipe_logic_status modelProperty（还会被 status 同步改 renderState）。
                     // 换成静态模型后必须把该属性移掉，part 才不再随控制器 WORKING 切换模型。
                     .removeModelProperty($RecipeLogic.STATUS_PROPERTY)
-                    // 2026-12-31：加 GTCEu 自己的 IS_FORMED model property（与 1.20.1 的 PR #3745 同款）。
-                    // 7.0.2 的 MultiblockPartMachine.addedToController/removedFromController 只有在
-                    // renderState.hasProperty(IS_FORMED_PROPERTY) 时才 setRenderState → 触发
-                    // scheduleRenderUpdate()。我们的部件没有这个属性时，破坏结构方块导致未成形/重组后，
-                    // part 若不在被改动方块的同一 16³ 渲染段里就不会重新烘焙 → 纹理停在上一次成形状态。
-                    // 加上后：成形 true（换成控制器 casing 纹理）/未成形 false（回到黄铜默认纹理）都会立即刷新。
-                    .modelProperty($IMultiController.IS_FORMED_PROPERTY, $Bool.FALSE)
+                    // ⚠ 2026-12-31 二次：曾试过加 GTCEu 的 IS_FORMED modelProperty（7.0.2 的
+                    // addedToController/removedFromController 只有 renderState 有这个属性时才会
+                    // setRenderState → scheduleRenderUpdate）。但 7.0.2 的 MachineRenderState 是
+                    // identity lookup（上游 PR #4303 之前的坑）：setValue 后的 state 同步到客户端后
+                    // 查不到 modelsByState → 整个部件变透明（和 12-30 recipe_logic_status 同款）。
+                    // 所以不能加这个属性。未成形纹理回退改由 client_scripts/gmnh_part_texture_refresh.js
+                    // 监听成形状态变化 → part.scheduleRenderUpdate()（blockEvent → 客户端重烘焙）。
                     .langValue(lang)
                     .tooltips($Component.literal(tip1), $Component.literal(tip2))
                     .allowCoverOnFront(true)
