@@ -134,3 +134,19 @@ ew MachineBuilderJS<>(...).… 加入 GT MACHINE registry → **这些附加对�
   （check() offset += 返回值；checkMultiSlice 里 temp += res 是否重复累加）。furnace(03) 的 slice 全 fixed 1 层没问题。
 - 临时探针脚本在实例 kubejs/server_scripts/gmnh_autotest.js（不要 commit/repo）。
 - 下一步：搞清 8.0 多 slice 偏移/重复策略（或绕过：塔 pattern 改写法），让塔成型；然后验证纹理切换（8.0 原生）。
+
+## 2027-01-01 00:45 检查点5 —— 塔 slice1 失败不是 repeatable 的问题 + 恢复了存档控制器
+
+- **事故**：把实例 04 改成固定 slice 时插入了字面 `\n` → 04 脚本语法错误（7/8 加载）→ gtceu:hp_gmnh_grace_refining_tower
+  变成未知方块 → 自动保存把 4 个塔控制器抹成了 air（炉子 03 正常）。**已用 `.tmp_ref/rregion_now.mca`
+  （00:16 的 region 拷贝，里面有 4 个控制器及 facing=west/north/south/east、upwards_facing=north）覆盖恢复**。
+  教训：改脚本先验证语法，坏脚本的世界不要久留（会触发自动保存）。
+- 另：之前 region 读到的 "truncated stream" 是我自己读 ln-1 的 off-by-one；读满 ln 字节后 zlib 正常。region 文件没坏。
+- **实验**：把塔 `.sliceRepeatable(0, MAX_LAYERS-2, ' T ','T T',' T ')` 暂时换成 3 个 `.slice(' T ','T T',' T ')`
+  （固定 5 层）后：dims=5,3,3；slice0 actual=1；**slice1 actual=0**，同样 errs=8 @27,99,20（facing west）；
+  → 与 repeatable 无关。已把实例 04 恢复为 repo 版本（repeatable）。
+- 推断：不是命名/方向（slice0 位置/offset 正确、炉子同方向写法能成型）。疑似 slice1 的 postSliceTest 或
+  计数类限制（wall 里的 `.or(abilities(...).setMaxGlobalLimited(1))` / `setExactLimit(1)`）在 8.0 语义变化；
+  又或者报错位置来自 commitSliceErrors 的残留而非真正失配点。下轮方向：读 PredicateContext/PredicateResult 的
+  count 语义；或先用「纯 blockTag 无 abilities」的简化 wall 做对照实验。
+- 临时探针：实例 `kubejs/server_scripts/gmnh_autotest.js`（每次探针会重新 setBlock 4 个输入仓 + dump）。
