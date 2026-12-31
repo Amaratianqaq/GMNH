@@ -1,4 +1,4 @@
-﻿// GMNH · G1 炉泪精炼塔（多方块，2026-12-29 第二次改版：十字砖塔）
+// GMNH · G1 炉泪精炼塔（多方块，2026-12-29 第二次改版：十字砖塔）
 //
 // 形状（3×3 九宫格坐标，y 向上；最低 2 层、最高 MAX_LAYERS=5 层）：
 //   第1层：九宫格中心 1 格炉泪精炼塔砖；
@@ -27,16 +27,14 @@
 
 StartupEvents.registry('gtceu:machine', event => {
     const $IO = Java.loadClass('com.gregtechceu.gtceu.api.capability.recipe.IO')
-    const $GTRecipeTypes = Java.loadClass('com.gregtechceu.gtceu.data.recipe.GTRecipeTypes')
+    const $GTRegistration = Java.loadClass('com.gregtechceu.gtceu.common.registry.GTRegistration')
     const $RL = Java.loadClass('net.minecraft.resources.ResourceLocation')
     const $Component = Java.loadClass('net.minecraft.network.chat.Component')
-    const $GuiTextures = Java.loadClass('com.gregtechceu.gtceu.api.gui.GuiTextures')
-    const $FillDirection = Java.loadClass('com.lowdragmc.lowdraglib.gui.texture.ProgressTexture$FillDirection')
     const $SteamMulti = Java.loadClass('com.gregtechceu.gtceu.common.machine.multiblock.steam.SteamParallelMultiblockMachine')
-    const $FactoryBlockPattern = Java.loadClass('com.gregtechceu.gtceu.api.multiblock.FactoryBlockPattern')
+    const $MultiblockPatternBuilder = Java.loadClass('com.gregtechceu.gtceu.api.multiblock.pattern.MultiblockPatternBuilder')
     const $Predicates = Java.loadClass('com.gregtechceu.gtceu.api.multiblock.Predicates')
     const $PartAbility = Java.loadClass('com.gregtechceu.gtceu.api.machine.multiblock.PartAbility')
-    const $RotationState = Java.loadClass('com.gregtechceu.gtceu.api.machine.RotationState')
+    const $RotationState = Java.loadClass('com.gregtechceu.gtceu.api.data.RotationState')
     const $RelativeDirection = Java.loadClass('com.gregtechceu.gtceu.api.multiblock.util.RelativeDirection')
     const $TagKey = Java.loadClass('net.minecraft.tags.TagKey')
     const $Registries = Java.loadClass('net.minecraft.core.registries.Registries')
@@ -51,11 +49,10 @@ StartupEvents.registry('gtceu:machine', event => {
     const MAX_LAYERS = 5
     const brickTag = $TagKey.create($Registries.BLOCK, $RL.parse('gmnh:grace_tower_brick'))
 
-    const graceRefiningType = $GTRecipeTypes.register('gmnh_grace_refining', 'gmnh')
+    const graceRefiningType = $GTRegistration.REGISTRATE.recipeType('gmnh_grace_refining', 'gmnh')
         .setMaxIOSize(3, 1, 0, 0)
         .setEUIO($IO.IN)
-        .setProgressBar($GuiTextures.PROGRESS_BAR_ARROW, $FillDirection.LEFT_TO_RIGHT)
-        .setSteamProgressBar($GuiTextures.PROGRESS_BAR_ARROW_STEAM, $FillDirection.LEFT_TO_RIGHT)
+        .register()
 
     function countTowerLayers(machine) {
         if (!machine.isFormed()) return 1
@@ -86,7 +83,7 @@ StartupEvents.registry('gtceu:machine', event => {
     }
 
     event.create('gtceu:hp_gmnh_grace_refining_tower', 'multiblock')
-        .machine(info => {
+        .instanceFactory(info => {
             const machine = new $SteamMulti(info)
             machine.setMaxParallels(1)
             return machine
@@ -100,24 +97,25 @@ StartupEvents.registry('gtceu:machine', event => {
             $Component.literal('§7只能东西南北；控制器放在边中点时，正面朝外（朝塔外，方便看运行状态）')
         )
         .rotationState($RotationState.NON_Y_AXIS)
-        .recipeType(graceRefiningType)
-        .recipeModifier((machine, recipe) => refineTowerModifier(machine, recipe), true)
+        .recipeType('gmnh_grace_refining')
+        .recipeModifier((machine, recipe) => refineTowerModifier(machine, recipe))
+        .alwaysTryModifyRecipe(true)
         .pattern(definition => {
             // 防止用仓室替代结构砖逃避造价：输入、输出总线各至多 1 个；
             // 蒸汽输入仓仍 setExactLimit(1)（恰好 1 个）。
             const wall = $Predicates.blockTag(brickTag)
-                .or($Predicates.abilities($PartAbility.STEAM_IMPORT_ITEMS).setMaxGlobalLimited(1).setPreviewCount(1))
-                .or($Predicates.abilities($PartAbility.STEAM_EXPORT_ITEMS).setMaxGlobalLimited(1).setPreviewCount(1))
-                .or($Predicates.abilities($PartAbility.STEAM).setExactLimit(1))
+                .or($Predicates.abilities([$PartAbility.STEAM_IMPORT_ITEMS]).setMaxGlobalLimited(1))
+                .or($Predicates.abilities([$PartAbility.STEAM_EXPORT_ITEMS]).setMaxGlobalLimited(1))
+                .or($Predicates.abilities([$PartAbility.STEAM]).setExactLimit(1))
             // start(charDir, stringDir, aisleDir)：把 aisle 方向设为 UP，
             // 这样 aisleRepeatable 才是竖直叠层（默认 start() 的 aisle 是水平轴）。
             // 每行=沿 FRONT(z)，每字符=沿 LEFT(x)，每个 aisle=一个水平层。
             // 以 facing=north 为例：字符 index→世界 x=1-a；H 在第2层最北（facing 正向）的边中点
             // （正面朝外），整座塔往南（控制器背后）延伸。
-            return $FactoryBlockPattern.start($RelativeDirection.LEFT, $RelativeDirection.FRONT, $RelativeDirection.UP)
-                .aisle('   ', ' T ', '   ')              // 第1层：九宫格中心 1 格
-                .aisle(' T ', 'T T', ' H ')              // 第2层：四边中点；H 在 facing 正向边（正面朝外）
-                .aisleRepeatable(0, MAX_LAYERS - 2,      // 第3层起：四边中点皆 T（0~3 层→总 2~5 层）
+            return $MultiblockPatternBuilder.start($RelativeDirection.LEFT, $RelativeDirection.FRONT, $RelativeDirection.UP)
+                .slice('   ', ' T ', '   ')              // 第1层：九宫格中心 1 格
+                .slice(' T ', 'T T', ' H ')              // 第2层：四边中点；H 在 facing 正向边（正面朝外）
+                .sliceRepeatable(0, MAX_LAYERS - 2,      // 第3层起：四边中点皆 T（0~3 层→总 2~5 层）
                     ' T ', 'T T', ' T ')
                 .where('T', wall)
                 // 2026-12-30 第2项：空位用 any 而非 air —— 允许相邻/错位的多座塔重叠共用塔砖

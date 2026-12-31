@@ -94,9 +94,9 @@ StartupEvents.registry('gtceu:machine', event => {
             // 与 GTCEu 自带 steam_grinder 的 predicates 写法保持一致。
             const casing = $Predicates.blockTag(casingTag)
                 .setMinGlobalLimited(12)
-                .or($Predicates.abilities($PartAbility.STEAM_IMPORT_ITEMS))
-                .or($Predicates.abilities($PartAbility.STEAM_EXPORT_ITEMS))
-                .or($Predicates.abilities($PartAbility.STEAM).setExactLimit(1))
+                .or($Predicates.abilities([$PartAbility.STEAM_IMPORT_ITEMS]))
+                .or($Predicates.abilities([$PartAbility.STEAM_EXPORT_ITEMS]))
+                .or($Predicates.abilities([$PartAbility.STEAM]).setExactLimit(1))
             // C = 只能是纯炉壁（不能放任何仓室/总线），位置是底心。
             const plainCasing = $Predicates.blockTag(casingTag)
             // 2026-12-31 二修（四联失败）：之前只用 defaultBlockState() 得到的 upState，

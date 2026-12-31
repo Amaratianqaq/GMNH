@@ -2,7 +2,7 @@
   "type": "gtceu:alloy_smelter",
   "duration": 40,
   "inputs": {
-    "item": [
+    "gtceu:item": [
       {
         "content": {
           "ingredient": {
@@ -12,7 +12,7 @@
         }
       }
     ],
-    "eu": [
+    "gtceu:eu": [
       {
         "content": {
           "voltage": 8,
@@ -22,7 +22,7 @@
     ]
   },
   "outputs": {
-    "item": [
+    "gtceu:item": [
       {
         "content": {
           "ingredient": {

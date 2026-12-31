@@ -2,7 +2,7 @@
   "type": "gtceu:gmnh_grace_refining",
   "duration": 3200,
   "inputs": {
-    "item": [
+    "gtceu:item": [
       {
         "content": {
           "ingredient": {
@@ -30,7 +30,7 @@
     ]
   },
   "tickInputs": {
-    "eu": [
+    "gtceu:eu": [
       {
         "content": {
           "voltage": 8,
@@ -40,7 +40,7 @@
     ]
   },
   "outputs": {
-    "item": [
+    "gtceu:item": [
       {
         "content": {
           "ingredient": {

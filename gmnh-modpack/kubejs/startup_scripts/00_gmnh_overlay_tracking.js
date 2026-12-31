@@ -14,11 +14,13 @@
 // 只登记 gmnh 自己的 overlay，不触碰任何 gtceu: 原版资源。
 
 StartupEvents.registry('gtceu:machine', event => {
-    const $GTKubeJSPlugin = Java.loadClass('com.gregtechceu.gtceu.integration.kjs.GTKubeJSPlugin')
+    // 8.0：GTKubeJSPlugin.RUNTIME_BLOCKSTATE_PROVIDER 没了；9.0 的 RuntimeBlockstateProvider 用 RuntimeExistingFileHelper.INSTANCE。
+    // WorkableOverlays.get(fileHelper) 若是 RuntimeExistingFileHelper → activeHelper().exists()（查 generated+资源管理器）。
+    const $RuntimeFileHelper = Java.loadClass('com.gregtechceu.gtceu.utils.data.RuntimeExistingFileHelper')
     const $RL = Java.loadClass('net.minecraft.resources.ResourceLocation')
     const $PackType = Java.loadClass('net.minecraft.server.packs.PackType')
 
-    const helper = $GTKubeJSPlugin.RUNTIME_BLOCKSTATE_PROVIDER.getExistingFileHelper()
+    const helper = $RuntimeFileHelper.INSTANCE
     // 不用 (RL, IResourceType) 重载：Rhino 会在 (RL, PackType) / (RL, IResourceType)
     // 之间报 ambiguous；改为 4 参数重载（与 GTBlockstateProvider.TEXTURE 等价的参数）。
     const SUFFIX = '.png'
@@ -32,8 +34,6 @@ StartupEvents.registry('gtceu:machine', event => {
     ]
     const suffixes = ['', '_active', '_emissive', '_active_emissive']
 
-    const probe = $RL.parse(bases[0] + '/overlay_front')
-    const before = helper.exists(probe, $PackType.CLIENT_RESOURCES, SUFFIX, PREFIX)
     let n = 0
     for (const base of bases) {
         for (const suffix of suffixes) {
@@ -41,6 +41,5 @@ StartupEvents.registry('gtceu:machine', event => {
             n++
         }
     }
-    const after = helper.exists(probe, $PackType.CLIENT_RESOURCES, SUFFIX, PREFIX)
-    console.log('[GMNH] tracked ' + n + ' gmnh overlay textures; exists before=' + before + ' after=' + after)
+    console.log('[GMNH] tracked ' + n + ' gmnh overlay textures via RuntimeExistingFileHelper.INSTANCE')
 })

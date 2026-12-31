@@ -9,7 +9,7 @@
 - 起始 commit：`16be11e`（7.0.2 最后状态，实例可玩）。
 - 试跑结论（2026-12-31 23:39）：换 8.0.0 必须同时升 **KubeJS 2101.7.2-build.381**；之后能过 mod 加载，
   到 KubeJS startup 脚本层报 API 变更（见下）。实例已先还原 7.0.2；8.0.0 jar / 381 jar 在 `.tmp_ref/`。
-- 迁移进度：**进行中（2026-12-31 23:50 检查点）**：实例=8.0.0+KJS381；03 已第一遍改完并加载通过（8/8 scripts 0 errors 里没有 03 报错）；00/04/06 尚未改。
+- 迁移进度：**进行中（2026-12-31 23:53 检查点2）**：实例=8.0.0+KJS381；**已能进世界**（临时把 01/06 两个 steam 脚本挪走后）；00/03/04 已改；5 个 gtceu 配方 JSON 的 capability key 已迁移为 gtceu:item/eu；剩余=steam builder 的 lp/hp unbound 问题 + 06 未迁。
 
 ## 待下载 / 备份位置（.tmp_ref，gitignored）
 
@@ -75,3 +75,19 @@ ew MachineBuilderJS<>(...).… 加入 GT MACHINE registry → **这些附加对�
 4. MachineDefinition.getRotationState() 仍在（MachineDefinition.java:668），RotationState 在 pi.data.RotationState。
 5. 08 (?) 其他脚本未看：07 结构检测器、server_scripts（recipes 等）可能也用到旧 API。
 6. 开发便利：改完 repo 里的脚本要 **copy 到实例 kubejs/** 再启动（曾漏同步导致“错误没变”）。
+
+
+## 2026-12-31 23:53 检查点2（已能进世界，01/06 临时挪走）
+
+- **成功进世界**（日志 logged in / 加入了游戏）；00/03/04 迁移后的类加载/注册通过。
+- Predicates.abilities(PartAbility) 在 Rhino 重载歧义（bilities(PartAbility) 与 bilities(PartAbility...) 都有）→
+  **改成 JS 数组参数** $Predicates.abilities([.STEAM]) 走 varargs 重载成功（03/04 均已改）。
+- GTRegistration.REGISTRATE.recipeType('gmnh_grace_refining','gmnh')…setMaxIOSize(3,1,0,0).setEUIO(IO.IN).register()
+  可在 8.0 用（04 已改）；机器里 .recipeType('gmnh_grace_refining') 用字符串（GTResourceLocation.wrap）。
+- 8.0 recipe capability id 是 gtceu:item / gtceu:eu（7.0.2 JSON 用的 item/eu → minecraft:item 未知）。
+  **已把 5 个 gtceu 配方 JSON**（charcoal_from_logs、g1_grace_ingot_sc1、3 条 steel_from_*）的
+  inputs/outputs/tickInputs 的 key 改成 gtceu:item / gtceu:eu → 该类报错消失。
+- 目前日志里剩的 Parsing error loading recipe gmnh:* 全是**缺少 01/06 注册的物品**（gtceu:lp/hp_gmnh_stone_kiln、
+  gtceu:hp_gmnh_brass_steam_*），因为 01/06 被临时从实例 kubejs/startup_scripts/ 挪到
+  .tmp_ref/kjs_disabled_20261231/（**不是删除，恢复时搬回去**）。
+- 下一步：解决 KJSSteamMachineBuilder 附加对象 unbound（01/06），然后逐一恢复并继续修。

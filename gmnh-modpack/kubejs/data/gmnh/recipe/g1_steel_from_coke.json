@@ -2,7 +2,7 @@
   "type": "gtceu:primitive_blast_furnace",
   "duration": 4800,
   "inputs": {
-    "item": [
+    "gtceu:item": [
       {
         "content": {
           "ingredient": {
@@ -22,7 +22,7 @@
     ]
   },
   "outputs": {
-    "item": [
+    "gtceu:item": [
       {
         "content": {
           "ingredient": {
