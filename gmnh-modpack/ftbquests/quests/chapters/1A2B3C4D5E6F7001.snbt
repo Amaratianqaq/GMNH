@@ -139,7 +139,7 @@
 			id: "1A2B3C4D5E6F7171"
 			size: 1.5d
 			tasks: [{
-				count: 4L
+				count: 6L
 				id: "1A2B3C4D5E6F7271"
 				item: { count: 1, id: "gtceu:bronze_ingot" }
 				type: "item"
@@ -164,7 +164,7 @@
 			id: "1A2B3C4D5E6F7341"
 			size: 1.5d
 			tasks: [{
-				count: 5L
+				count: 8L
 				id: "1A2B3C4D5E6F7441"
 				item: { count: 1, id: "gtceu:bronze_plate" }
 				type: "item"
