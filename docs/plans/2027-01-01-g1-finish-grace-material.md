@@ -52,3 +52,23 @@
   实测 `machine.gtceu.lv_bender`→基础卷板机，`lv_assembler`→基础组装机。
 - 补 `material.gtceu.fluid_type.{molten,gas_generic,gas_vapor,generic,liquid_generic,plasma}` 的中文。
 - 覆盖文件现在 ~1342+ 条（最初 4 条 jade 占位符修复也在）。
+
+
+## 追加（15:30）JEI 配方类型中文 + 预览 UI 尺寸
+
+### JEI 配方类型文字仍英文
+- 8.0 的 
+ecipe_type.gtceu.* 在 zh_cn 里**全缺**（62 个）。从 GTCEu 7.0.2 的 zh_cn 里同名键复用 58 个；8.0 新增 spooling→绕线、welder→焊接机；我们自定义的 
+ecipe_type.gtceu.gmnh_grace_refining→炉泪精炼。
+- 另补 6 个 
+ecipeviewer.gtceu.category.*：multiblock_info→多方块信息、ore_processing→矿石处理流程图、ore_veins→矿脉、bedrock_fluids→基岩流体、bedrock_ores→基岩矿石、programmed_circuit→可编程电路。
+- 从 7.0.2 zh 总共复用 80 条（不只 recipe type）。实测 client 里配方页标题显示「炉泪精炼」「多方块信息」。
+- 现在 recipe_type 60/60 都有中文；gtceu zh 仍缺 1273 条（多为 machine tooltip/gui）。
+
+### 多方块预览 UI 太大看不全
+- 原因不是塔的 pattern：GTCEu 8.0 的 MUI 预览 UI 尺寸固定（MultiblockPreviewWidget.MAX_WIDTH=300 / MAX_HEIGHT=210，schema 150 宽），
+  而主创窗口 858×527 + guiScale:0(auto→2) → 逻辑 429×263，垂直放不下 → 被屏幕底截断（实机截图确认）。上游 #5746 也是类似；快照 88f6516 已含 #5803 sizing 修复。
+- 处理：把实例 options.txt guiScale:0 → **guiScale:1**（视频设置→界面尺寸可随时改回），或把窗口最大化。
+  - ⚠ 用 PowerShell -replace 重写 options.txt 曾触发 Welcome 引导并把 lang/guiScale 重存为默认（en_us/0）——已重新用 Python 按行设置 lang:zh_cn, guiScale:1 并验证保存成功。
+  - 实测 scale1 下 JEI 多方块信息页完整可见（含标题「多方块信息」）。
+- 预览控件默认支持：滚轮缩放、拖动旋转/平移（MUI SchemaWidget enableRotation/Translation/Scaling 默认 true）；预览页顶部还有层数筛选、翻转、谓词图标等。
