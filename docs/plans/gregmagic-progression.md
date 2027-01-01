@@ -3,7 +3,7 @@
 > 版本：v0.4（2026-12-22）。按主创修订：**转折在 G7**，新增 G5「织印工业」和 G6「星髓导印」；G7 才是“伪契成功→无名者=高阶空间恶魔→诅咒→神赐信用→屏蔽→封神自动化”。G7 之后至少预留 7 个阶段（G8–G14…）才到最终目标；**终局先搁置，本稿只细化到 G7**。
 > 上一版把转折放在 G5 并给出的六种终局路线已退回“未定稿”。名称、机器名和数值都是**可改的提案**，先统一语言，再进配方。
 > 2026-12-22 主创再确认：**使用现有 Blood Magic 类 mod 提供血魔法系统，魔改配方即可；空间恶魔不做实体/模型，只作文本与物品/机器命名层的补充。** 品牌路线采用“元数据 fork、保留 `gtceu` ID”，发布目标为**非商业整合包**。
-> 当前已经落地的第一个纵切：GMNH 石窑（蒸汽机器，复用 GTCEu 的合金炉配方类型）+ 第一章 FTB 任务。
+> 当前已经落地的第一个纵切：GTCEu 蒸汽线与第一、二章 FTB 任务。
 
 ## 1. 先统一命名：GregMagic、GregTech 与 GMNH
 
@@ -94,30 +94,33 @@ Jade 提示最下方的 `GregTech` 来自 **GTCEu 的 mod 元数据 displayName*
 
 ### G0 原初期：从废墟到第一堆火
 
-**目标**：把“原始资源”做成 20–40 分钟的完整循环，不靠 GT 的矿石处理，也绝不靠刷子式的无脑合成。**当前实现是 10 个 FTB 任务 + 4 个 datapack JSON 配方，已可从头走到 G1 门口。**
+**目标**：把“原始资源”做成 20–40 分钟的完整循环。**当前实现是 16 个 FTB 任务（2027-01-01 改版：移除 GMNH 石窑与相关配方，改用 GTCEu 自带配方链），可从头走到 G1 门口。**
 
-- **起点**：失联的 Gray “Magic” 第七工坊遗址。主角是接班工程师，先靠原版熔炉与工作台起步，最后才拼出公司遗留的 GMNH 石窑与低压锅炉。
-- **资源**：橡木原木、木炭、石块/石砖、铜、锡。木炭先用原版熔炉烧出；铜来自原版铜矿，锡来自 GTCEu 锡矿。
-- **关键机器**：
-  - **原版工作台/熔炉**：G0 的起步炉，不引入新的土炉系统；
-  - **GMNH 石窑**：G0 结业机器，蒸汽驱动的 `alloy_smelter`；G0 先只验证制作与木炭配方，第一次正式蒸汽运行归入 G1；
-  - **低压蒸汽固体锅炉**：G0 的结束门；G1 用它给石窑供水加煤，开始蒸汽生产。
-- **实际任务链**：翻开第一页 → 橡木原木 8 → 工作台 → 熔炉 → 木炭 8 → 石砖 4 → 铜锭 4 + 锡锭 2 → 粗法青铜 4（3铜+1锡无序合成）→ GMNH 石窑 → 低压蒸汽固体锅炉。
-- **第一个异常伏笔**：木炭在特定炉温下，灰烬边缘出现一圈“不结焦的银色孔隙”——不是新矿，是后续 SC1 的“前兆样本”（不直接给神赐金属）。
-- **G0 → G1 门**：做出第一座低压固体锅炉并持有 GMNH 石窑；G1 开启，第一次把锅炉的蒸汽送进石窑。
+- **起点**：失联的 Gray “Magic” 第七工坊遗址。主角是接班工程师，先靠原版熔炉与工作台起步。
+- **资源**：橡木原木、木炭、铜、锡、燧石、石头、黏土。
+- **关键路线（全部 GTCEu 自带配方）**：
+  1. 原版：工作台/熔炉 → 木炭 → 铜锭 4 + 锡锭 2。
+  2. `gtceu:flint_mortar`（燧石研钵）：锭 → 粉（铜粉×3、锡粉×1）。
+  3. 工作台 3 铜粉 + 1 锡粉 → 青铜粉 → 熔炉 → 青铜锭。
+  4. `gtceu:bronze_hammer`（青铜锤）：2 青铜锭 → 1 青铜板（`plate_bronze`）；`gtceu:bronze_wrench`（扳手）= 3 青铜板。
+  5. 黏土 → 红砖 → `minecraft:bricks` 砖块。
+  6. `gtceu:lp_steam_solid_boiler`（低压蒸汽固体锅炉）与 `gtceu:lp_steam_alloy_smelter`（低压蒸汽合金炉）。
+- **已删除**：GMNH 石窑（`01_gmnh_stone_kiln_machine.js`、`gtceu:lp/hp_gmnh_stone_kiln` 的合成/升级配方）及旧自定义配方 `g0_crude_bronze`（工作台粗青铜）、`g0_low_pressure_solid_boiler`、`g1_high_pressure_solid_boiler`、`g1_high_pressure_stone_kiln`、`charcoal_from_logs`（合金炉烧木炭）。全部改用 GTCEu 原生配方。
+- **第一个异常伏笔**：木炭在特定炉温下，灰烬边缘出现一圈“不结焦的银色孔隙”——不是新矿，是后续一级神赐金属的“前兆样本”（不直接给神赐金属）。
+- **G0 → G1 门**：做出低压蒸汽固体锅炉与低压蒸汽合金炉。
 
 ### G1 青铜蒸汽期：压力表上的神迹
 
 **气质**：黄铜按钮、压力表、铆钉、蒸汽呼啸；旧技术尚能解释一切，直到“炉泪”出现。
 
-- **当前实现（2027-01-01 三次改版，19 个 FTB 任务；新增 蒸汽轮机→基础卷板机→黄铜板→基础组装机→炉泪塔砖 5 个任务；塔主方块/塔砖改组装机配方，详见 2027-01-01-g1-finish-grace-material.md）**：低压锅炉点火 checkmark → 青铜×16 → GTCEu 焦炉 → 焦炭×32 → GTCEu 原始高炉 → 钢锭×8 → 黄铜锭×16 → 高压 GMNH 石窑 → 高压固体锅炉 → 黄铜超压熔炉 → 炉泪粗矿×12 → 炉泪精炼塔 → 神赐金属锭 SC1 → G1 结业 checkmark。**钢阶段**：复用焦炉/原始高炉，用 `gmnh:g1_steel_from_*` 覆盖 GTCEu 18 条内置快钢配方为 1 铁 + 2 焦炭 → 1 钢锭 240 秒（煤/木炭 360 秒）；高压石窑/高压锅炉升级改为 4 钢锭 + 4 玻璃 + 低压机器。
+- **当前实现（2027-01-01 三次改版，19 个 FTB 任务；新增 蒸汽轮机→基础卷板机→黄铜板→基础组装机→炉泪塔砖 5 个任务；塔主方块/塔砖改组装机配方，详见 2027-01-01-g1-finish-grace-material.md）**：低压锅炉点火 checkmark → 青铜×16 → GTCEu 焦炉 → 焦炭×32 → GTCEu 原始高炉 → 钢锭×8 → 黄铜锭×16 → 高压蒸汽合金炉 → 高压固体锅炉 → 黄铜超压熔炉 → 炉泪粗矿×12 → 炉泪精炼塔 → 一级神赐金属锭 → G1 结业 checkmark。**钢阶段**：复用焦炉/原始高炉，用 `gmnh:g1_steel_from_*` 覆盖 GTCEu 18 条内置快钢配方为 1 铁 + 2 焦炭 → 1 钢锭 240 秒（煤/木炭 360 秒）；高压锅炉/高压蒸汽合金炉用钢（GTCEu 原生配方）。
 - **黄铜超压熔炉**（`gtceu:gmnh_brass_overpressure_furnace`）：3×3×3 **黄铜超压炉壁**（brass-v1 已采纳；`gmnh:brass_overpressure_casing`，block tag `gmnh:brass_furnace_casing`；中心空气，控制器在顶面中心），只执行 `electric_furnace` 普通烧制、4 并行；**每份烧制各自独立 25% 掷骰**额外产出 1 炉泪粗矿（recipe modifier 内按 parallels 用 `GTValues.RNG` 逐份判定，成功 n 次就追加 n 份必出 Content；4 并行每批 0~4 份、期望 1 份，不使用会被 ChanceLogic 汇总的 `Content.chance`），不写逐配方掉落表；需要两条蒸汽输出总线分装主产物与粗矿。炉壁/炉口/塔正面用主创确认的 **brass-v1** 黄铜贴图；**不覆盖 gtceu: 原版**（之前的覆盖已撤回）。2026-12-29 晚：控制器改 `.rotationState(Y_AXIS)`（放置恒默认 UP），H 用 `Predicates.states(upState)` 只接受 facing=UP，底心 C 是只能放炉壁的格子；解决 `ALL` 时 facing=up 不成形、炉口被遮挡的问题（塔也仅水平四向）。
 - **炉泪精炼塔**（`gtceu:hp_gmnh_grace_refining_tower`）：2026-12-29 晚改为 `SteamParallelMultiblockMachine` **十字砖塔**；`.rotationState(NON_Y_AXIS)` 只能东西南北。形状：第1层九宫格中心 1 砖；第2层四边中点 = 1 主方块+3 砖；第3~4层四边中点全砖（`aisleRepeatable(0,2)`，总 2~4 层）。控制器要放在边的中点且**正面朝塔外**（在南边用 facing=south；正面向外是给玩家看运行状态的那面，2026-12-29 深夜按主创意见翻正 H 行）。蒸汽输入仓恰好 1 个、输入/输出总线各至多 1 个；不能全用仓室替砖。层数=并行上限（2~4 并行），`recipeModifier` 按每层“塔砖或带 BlockEntity 方块”扫描层数 → `setMaxParallels(layers)` → 原版 SteamParallel modifier。塔砖 `gmnh:grace_tower_brick`（GTCEu bricked_bronze/bottom 重映射到 brass 前7阶；4黄铜锭+1钢锭+1玻璃→4）；**12 炉泪粗矿 + 1 钢锭 + 2 焦煤 → 1 `gmnh:grace_ingot_sc1`，JSON duration 3200 → SteamParallel ×1.5 = 4800 tick / 240 秒，8V/1A；EU 必须写 `tickInputs.eu`（写 `inputs.eu` 会 `insufficient_out: eu` 永远 IDLE）**。
 - **纹理拼接/黄铜蒸汽部件（2026-12-29）**：新增 GMNH 专属 `gtceu:hp_gmnh_brass_steam_input_bus`/`output_bus`/`input_hatch`（复用原版 `SteamItemBusPartMachine`/`SteamHatchPartMachine`，同 PartAbility 可与原版混用，转换配方=原版部件+1黄铜炉壁）。它们与炉壁共用 `gmnh:block/brass_overpressure_casing`，相邻即无缝（无需 CTM）。`WorkableOverlays` 的 ExistingFileHelper 看不到 kubejs 资源，需在 `gtceu:machine` 事件里对 20 个 gmnh overlay 路径 `trackGenerated(...)`（00_gmnh_overlay_tracking.js）；实测 7/7 startup、30797 配方 0 失败、is_formed=true、输入仓 pump/输出总线红框可见。2026-12-29 晚已改 RotationState.Y_AXIS 默认 UP，H 的 states(upState) 只接受 facing=UP → 炉口 overlay 在顶面正中可见，旧“被同层炉壁遮住”问题解决。
-- 旧的集渣滤芯 / 超压炭化（8 橡木木板+1 滤芯→8 木炭）流程、`gmnh:soot_filter` 物品及 `gmnh:sc1_grace_tear`/玻璃+锡配方已删除；木炭仍由 GMNH 石窑或普通熔炉产出。“GMNH 青铜锅炉 / 炉泪捕集器”仍留作未来风味机器。
+- 旧的集渣滤芯 / 超压炭化（8 橡木木板+1 滤芯→8 木炭）流程、`gmnh:soot_filter` 物品及 `gmnh:sc1_grace_tear`/玻璃+锡配方已删除；木炭由普通熔炉产出。“GMNH 青铜锅炉 / 炉泪捕集器”仍留作未来风味机器。
 - **核心技术**：低压/高压蒸汽、青铜机壳、密封、热效率、压力容器。GTCEu 的蒸汽锅炉/管道/蒸汽机器照常接入。
 - **新增机器（从重要到装饰）**：
-  1. **GMNH 石窑（LP/HP）**：已落地，蒸汽驱动，第一台玩家可命名的机器；高压版由低压版升级（G1 起升级配方要钢锭）；
+  1. **GTCEu 蒸汽机器（低压/高压蒸汽合金炉、锅炉、蒸汽轮机等）**：复用 GTCEu 自带配方与机器；G1 的青铜/黄铜由蒸汽合金炉熔炼；
   2. **GTCEu 焦炉 / 低压与高压固体锅炉 / 原始高炉**：已落地复用；把普通燃料转为蒸汽、煤炭炼焦、铁+焦炭炼钢，本轮不重写其逻辑；
   3. **黄铜超压熔炉**：已落地，自绘黄铜炉壁多方块普通烧制炉（`electric_furnace`，4 并行），每份烧制独立 25% 概率副产炉泪粗矿；
   4. **炉泪精炼塔**：已落地，十字砖塔多方块（2~4 层、2~4 并行），240 秒提纯 SC1；
@@ -302,7 +305,7 @@ Jade 提示最下方的 `GregTech` 来自 **GTCEu 的 mod 元数据 displayName*
 
 FTB Quests 建议一章一主链，再加分支“失败记录”：
 
-1. **G0 原初**（8–12 个任务）：木炭→石砖→青铜→蒸汽锅炉→第一台 GMNH 石窑；
+1. **G0 原初**（16 个任务）：木炭→研钵磨粉→青铜→青铜板→蒸汽锅炉→低压蒸汽合金炉；
 2. **G1 青铜蒸汽**（8–12 个）：低压→高压→超压试验→SC1“炉泪”；
 3. **G2 电磁恶魔**（8–12 个）：电与磁→异常侦测→封存阱→初封芯片组装台→D1；
 4. **G3 黄铜熵契**（12–15 个）：NeoVitae 血之祭坛/LP/血珠→**Meteo 坠星仪式 + 神赐陨星催化剂**→神赐陨星/SC1 原料→**电阻热祭台唯一失败实验**→熵洗 SC2→D2（标准血契，不是替代成功）；

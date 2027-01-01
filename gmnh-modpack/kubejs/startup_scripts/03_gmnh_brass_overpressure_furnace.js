@@ -71,9 +71,7 @@ StartupEvents.registry('gtceu:machine', event => {
         })
         .langValue('黄铜超压熔炉')
         .tooltips(
-            $Component.literal('§7只处理普通烧制配方（electric_furnace）'),
-            $Component.literal('§7每份烧制独立 25% 概率额外产出 1 份炉泪粗矿'),
-            $Component.literal('§7默认朝上放置；只有朝向 UP 时才成型，炉口就在顶面正中')
+            $Component.literal('§7烧制普通配方，每份有 25% 概率额外产出炉泪粗矿')
         )
         // 改成 Y_AXIS：GTCEu 的 getStateForPlacement 对 Y_AXIS 永远写 facing=UP
         // （不像 ALL 会按玩家朝向给 horizontal）。Y_AXIS 的可选值为 UP/DOWN，默认 UP。

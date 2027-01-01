@@ -7,9 +7,15 @@
     "BGB"
   ],
   "key": {
-    "B": { "item": "gtceu:brass_ingot" },
-    "G": { "item": "minecraft:glass" },
-    "K": { "item": "gtceu:hp_gmnh_stone_kiln" }
+    "B": {
+      "item": "gtceu:brass_ingot"
+    },
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "K": {
+      "item": "gtceu:hp_steam_alloy_smelter"
+    }
   },
   "result": {
     "id": "gtceu:gmnh_brass_overpressure_furnace",

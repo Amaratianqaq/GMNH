@@ -9,5 +9,4 @@ StartupEvents.registry('item', event => {
         .rarity('uncommon')
         .tooltip('§6结构检测工具')
         .tooltip('§7右键多方块控制器：结构未成型时指出错误位置与可接受方块')
-        .tooltip('§7只做检测，不会直接强制成型')
 })

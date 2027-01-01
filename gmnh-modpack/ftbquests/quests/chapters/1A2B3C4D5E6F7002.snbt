@@ -9,7 +9,7 @@
 	quest_links: [ ]
 	quests: [
 		{
-			dependencies: ["1A2B3C4D5E6F7191"]
+			dependencies: ["1A2B3C4D5E6F7371"]
 			id: "1A2B3C4D5E6F8101"
 			size: 1.5d
 			tasks: [{
@@ -101,7 +101,7 @@
 			size: 1.5d
 			tasks: [{
 				id: "1A2B3C4D5E6F8551"
-				item: { count: 1, id: "gtceu:hp_gmnh_stone_kiln" }
+				item: { count: 1, id: "gtceu:hp_steam_alloy_smelter" }
 				type: "item"
 			}]
 			x: 14.0d

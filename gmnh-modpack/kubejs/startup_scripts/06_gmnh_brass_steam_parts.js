@@ -92,7 +92,7 @@ StartupEvents.registry('gtceu:machine', event => {
         return new $SteamHatchPartMachine(info)
     }
 
-    function addPart(name, machineFactory, ability, modelName, lang, tip1, tip2) {
+    function addPart(name, machineFactory, ability, modelName, lang, tip1) {
         event.create('gtceu:' + name, 'steam')
             .hasLowPressure(false)
             .hasHighPressure(true)
@@ -125,7 +125,7 @@ StartupEvents.registry('gtceu:machine', event => {
                     // 所以不能加这个属性。未成形纹理回退改由 client_scripts/gmnh_part_texture_refresh.js
                     // 监听成形状态变化 → part.scheduleRenderUpdate()（blockEvent → 客户端重烘焙）。
                     .langValue(lang)
-                    .tooltips($Component.literal(tip1), $Component.literal(tip2))
+                    .tooltips($Component.literal(tip1))
                     .allowCoverOnFront(true)
             })
     }
@@ -137,14 +137,11 @@ StartupEvents.registry('gtceu:machine', event => {
     // 黄铜炉外壳（固定静态模型，不再随 controller status 换 model）
     addPart('gmnh_brass_steam_input_bus', inBus, $PartAbility.STEAM_IMPORT_ITEMS,
         'brass_steam_input_bus', '黄铜蒸汽输入总线',
-        '§7与黄铜超压炉壁同纹的蒸汽输入总线，4 格物品输入',
-        '§7与原版蒸汽总线相同的 PartAbility，可混用')
+        '§7蒸汽输入总线，4 格物品输入')
     addPart('gmnh_brass_steam_output_bus', outBus, $PartAbility.STEAM_EXPORT_ITEMS,
         'brass_steam_output_bus', '黄铜蒸汽输出总线',
-        '§7与黄铜超压炉壁同纹的蒸汽输出总线，4 格物品输出',
-        '§7与原版蒸汽总线相同的 PartAbility，可混用')
+        '§7蒸汽输出总线，4 格物品输出')
     addPart('gmnh_brass_steam_input_hatch', exclusiveSteamHatch, $PartAbility.STEAM,
         'brass_steam_input_hatch', '黄铜蒸汽输入仓',
-        '§7与黄铜超压炉壁同纹的蒸汽输入仓，容量 64000 mB；不可与他人共用',
-        '§7与原版蒸汽输入仓相同的 PartAbility，可混用')
+        '§7蒸汽输入仓，容量 64000 mB')
 })

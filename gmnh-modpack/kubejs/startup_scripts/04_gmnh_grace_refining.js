@@ -82,11 +82,8 @@ StartupEvents.registry('gtceu:machine', event => {
         })
         .langValue('炉泪精炼塔')
         .tooltips(
-            $Component.literal('§7十字砖塔：第1层中心砖；第2层四边=1主方块+3砖；第3~5层四边皆砖（最高5层）'),
-            $Component.literal('§7并行=层数-1（最底层不计；2层=1并行 … 5层=4并行）'),
-            $Component.literal('§7蒸汽输入仓恰好 1 个；蒸汽输入/输出总线各至多 1 个'),
-            $Component.literal('§712 炉泪粗矿 + 1 钢锭 + 2 焦煤 → 1 神赐金属锭·SC1，240 秒'),
-            $Component.literal('§7只能东西南北；控制器放在边中点时，正面朝外（朝塔外，方便看运行状态）')
+            $Component.literal('§7以炉泪粗矿、钢锭和焦炭提纯一级神赐金属'),
+            $Component.literal('§7层数越多，并行越高')
         )
         .rotationState($RotationState.NON_Y_AXIS)
         .recipeType('gmnh_grace_refining')

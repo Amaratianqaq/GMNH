@@ -7,6 +7,5 @@
 StartupEvents.registry('item', event => {
     event.create('gmnh:raw_grace_ore')
         .rarity('uncommon')
-        .tooltip('§6黄铜超压熔炉烧制时的概率副产物：炉泪粗矿。')
-        .tooltip('§7粗矿 · 送到炉泪精炼塔提纯为一级神赐金属')
+        .tooltip('§7黄铜超压熔炉的副产物，可在炉泪精炼塔提纯')
 })
