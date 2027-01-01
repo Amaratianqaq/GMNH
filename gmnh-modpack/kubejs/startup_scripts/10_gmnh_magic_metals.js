@@ -44,7 +44,9 @@ GTCEuStartupEvents.registry('gtceu:ore_vein', event => {
             })
     }
 
-    vein('orichalcum', 'orichalcum', 24, 30, 0.30, -24, 48)
-    vein('adamant', 'adamant', 12, 24, 0.24, -48, -8)
-    vein('mithril', 'mithril', 6, 18, 0.18, -16, 64)
+    // 2027-01-01 主创：保持 GT 风格「高密度生成」，低产通过「粗矿/产物比例低」间接实现。
+    // clusterSize 对照 GT 铜/铁（uniform 40..52）、density 1.0；weight 逐级下降控制稀有度。
+    vein('orichalcum', 'orichalcum', 30, 44, 1.0, -24, 48)
+    vein('adamant', 'adamant', 18, 42, 1.0, -48, -8)
+    vein('mithril', 'mithril', 10, 40, 1.0, -16, 64)
 })

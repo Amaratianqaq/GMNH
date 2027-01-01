@@ -33,6 +33,7 @@
 ## 3. 命名 / ID（2027-01-01 主创确认）
 
 - 材料 ID：`gmnh:orichalcum`、`gmnh:adamant`、`gmnh:mithril`、`gmnh:lunargent`、`gmnh:selenaurum`、`gmnh:astrite`（**是**，就用这六个英文名）。
+  - ⚠ 实现偏差（2027-01-01 实测）：T0 材质必须挂在 **`gtceu:` 命名空间**（`gtceu:orichalcum` / `gtceu:adamant` / `gtceu:mithril`），否则 GTCEu 的自动粗矿块 `gmnh:raw_*_block` 注册时 NPE 崩启动（unbound value）。显示名仍是 Orichalcum 等；矿脉 id 仍为 `gmnh:<metal>_vein`。
 - 矿脉 ID：`gmnh:<metal>_vein` → `gmnh:orichalcum_vein`、`gmnh:adamant_vein`、`gmnh:mithril_vein`、`gmnh:lunargent_vein`、`gmnh:selenaurum_vein`、`gmnh:astrite_vein`（**是**）。
 - 中文名用上表写法（**不用**其它备选名）。
 - **要加地表指示矿苗**（**是**）；具体 id 实施时定（建议 `gmnh:<metal>_ore_indicator` 一类）。
@@ -47,6 +48,8 @@
 据此：
 
 - **分布覆盖整个 3×3 区块**：矿脉本体要占据完整的 3×3 chunk（不能只集中在中心一小块）。
+- **保持 GT 风格的高密度生成**（2027-01-01 主创补充）：**不**用稀疏矿脉；矿脉照样密、照样大（对照 GT 铜/铁：clusterSize 40–52、density 1.0），**低产完全靠「粗矿和产物的比例低」间接达成**（矿多但每个矿出得极少）。
+- 对应实现：`10_gmnh_magic_metals.js` 三条脉改高密度：山铜 weight30/cluster44/density1.0、精金 18/42/1.0、秘银 10/40/1.0；weight 逐级下降保持稀有度梯度。
 - **产量天生很低**：大多数魔法金属以**游离态**存在于矿石中 → 粗矿 / 产物的比例很低，直接挖矿的产量不会高。
 - **选矿处理可提升一点，但仍捉襟见肘**：经过一定的矿物处理流程（粉碎/洗矿/离心等）能提升回收，但总量仍偏紧。
 - **后期靠「坠星」大量获取**（坠星是后期主要/大量来源；具体形态与阶段待定）。
