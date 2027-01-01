@@ -84,3 +84,34 @@
 - 观感差异：GTCEu 的 OreVeinIcon 是 **小图标、无文字标签**；主创截图里 GTNH 那种「大图标+名字」是 VisualProspecting
   自己的渲染层（不是 FTB Chunks MapIcon 的默认样子）。目前用的是 GTCEu 原生 OreVeinIcon 样式。
 - 插曲：一次启动崩溃 `FMLConfig$ConfigValue.getConfigValue(...) is null` = config/fml.toml 损坏（非本改动），删掉 fml.toml 让 FML 重建即恢复。
+
+
+## 7. 2027-01-01 18:20 最后根因：oreElements 的 row key 类型 + 矿脉名翻译
+
+### 真正让矿脉图标不显示的 bug（前一轮的 sync 其实都写对了，但 key 类型错）
+- 客户端 `level.dimension`（KubeJS 属性）返回的是 **ResourceLocation**（toString `minecraft:overworld`，没有 `.location()`），
+  不是 `ResourceKey<Level>`；而 `FTBChunksRenderer.oreElements` 是 `Table<ResourceKey<Level>, String, OreVeinIcon>`。
+- 我们用 `let dimKey = level.dimension` 去 `put` → 泛型擦除照样放进去（table.size()=692），但 GTCEu 的 handler 用
+  `event.getDimension()`（真正的 ResourceKey）去 `row(dim)` 查不到（`oreRow=0`）→ 图标从未被 event.add。
+- 修：`let dimKey = ResourceKey.create(Registries.DIMENSION, ResourceLocation.parse("minecraft:overworld"))`（client ore_sync handler）。
+- 验证日志：`ore sync received: 692/692`、开地图 `mapicon oreRow=692 table=692`；
+  去掉临时 self-add 之后（只靠 GTCEu FTBChunksPlugin 的 handler）地图仍显示矿脉图标（raw-ore 材质染色的大图标，32px）。
+- （中途的 656→692：主创右键矿块确实让 GTCEu 的 `OreBlock.useWithoutItem → prospectByOreMaterial` 发现了 36 条新矿脉，
+  server cache 现有 692 条。）
+
+### GTNH 式“发现矿脉”左下角（聊天栏）提示
+- GTNH 的 VisualProspecting：发现新矿脉时发聊天消息
+  `visualprospecting.vein.prospected = You found a %s vein %s!` / `vein.contents = You may find: %s`
+  （zh_CN：`你找到了一条 %s 矿脉 %s!` / `你会找到: %s`）。
+- GTCEu 自己已有等价物：右键矿脉矿石 → `OreBlock.useWithoutItem → ServerCache.prospectByOreMaterial` →
+  `SPacketProspectOre` → `GTClientCache.addVein` → `notifyNewVeins` → 聊天栏
+  `map.gtceu.new_veins.name`（jar 内 zh_cn = “勘探到%s！”）/ `map.gtceu.new_veins.amount`（“勘探到%d条新矿脉！”）。
+- 缺的是矿脉名：`OreRenderLayer.getName` 用 `ore_vein.<namespace>.<path>`，GTCEu 的 lang 里 **没有这些 key** →
+  消息里显示成 raw key。本轮给 zh_cn 追加 40 个 `ore_vein.gtceu.<id>` 中文名（煤矿脉/铁矿脉/铜矿脉/…），
+  en_us 也补了 `… Vein`。zh_cn.json 1433→1473 keys。
+- 尚未做：GTNH 第二行“你会找到: <矿石列表>”（GTCEu 的 notify 不发送矿脉成分）。
+
+### 目前实例本地必需配置（不在仓库里）
+- `config/gtceu.yaml` → `compat.minimap.toggle.ftbChunksIntegration: true`
+- `local/gtceu/client-config.snbt` → `journeymap.options.layers: { ore_veins: true … }`（扁平 group 键）
+- 验证：开 FTB Chunks 地图 → 地图上出现矿脉图标（已截图确认 e9a1… / 1e8f…）；新发现矿脉时聊天栏中文提示（待主创实机确认）。

@@ -57,6 +57,7 @@ const $OreResourceKey = Java.loadClass('net.minecraft.resources.ResourceKey')
 const $OreChunkPos = Java.loadClass('net.minecraft.world.level.ChunkPos')
 const $OreBlockPos = Java.loadClass('net.minecraft.core.BlockPos')
 const $OreMinecraft = Java.loadClass('net.minecraft.client.Minecraft')
+const $OreRegistries = Java.loadClass('net.minecraft.core.registries.Registries')
 
 NetworkEvents.dataReceived('gmnh:ore_sync', event => {
     try {
@@ -65,7 +66,9 @@ NetworkEvents.dataReceived('gmnh:ore_sync', event => {
         let mc = $OreMinecraft.getInstance()
         let level = mc.level
         if (level === null) return
-        let dimKey = level.dimension
+        // 注意: KubeJS 的 level.dimension 是 ResourceLocation（不是 ResourceKey），
+        // oreElements 的 row key 是 ResourceKey<Level>；必须 create 出正确的 key，否则 row(dim) 查不到。
+        let dimKey = $OreResourceKey.create($OreRegistries.DIMENSION, $RuneRL.parse('minecraft:overworld'))
         let reg = level.registryAccess().registryOrThrow($OreGTRegistries.Keys.ORE_VEIN)
         let ok = 0
         for (let i = 0; i < n; i++) {
