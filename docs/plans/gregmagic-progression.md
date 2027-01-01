@@ -178,6 +178,7 @@ Jade 提示最下方的 `GregTech` 来自 **GTCEu 的 mod 元数据 displayName*
   3. 从魔法金属中提取的 **魔能（Arcane Potential，AP）** 能代替电流，高纯度恶魔芯片只有在魔能下才全功率工作。
 - **新增资源/材料**：
   - **魔法金属（魔导金属）**：地壳深层矿脉，需先造探测仪定位；不直接等于神赐金属。  
+    - 2027-01-01 主创确认：魔法金属是**一族六种金属**（T0 主世界：山铜 Orichalcum / 精金 Adamant / 秘银 Mithril；T1 月球 Ad Astra：月银 Lunargent / 月金 Selenaurum / 陨星金 Astrite），不是单一材料。详见 `docs/design/magic-metals.md`。
   - **魔导线**：把魔导金属拉成丝，用来在 `铭文基板` 上绘制导印。
   - **魔能**：由 `魔能提取塔/魔能井` 从矿脉/环境场提取；用 `魔能仓` 缓存。
 - **核心机器**：
