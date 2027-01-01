@@ -101,48 +101,8 @@ ServerEvents.loaded(event => {
     }
 })
 
-// 登录时把 GTCEu server 已发现（已探矿）的矿脉发给客户端，让 FTB Chunks 地图显示矿脉图标
-// （GTNH 的 VisualProspecting 也是在登录时同步已发现矿脉）。用自建通道避免 GTCEu 一次一条的“发现矿脉”聊天刷屏。
-function gmnhSyncKnownOreVeins(player) {
-    try {
-        let $ServerCache = Java.loadClass('com.gregtechceu.gtceu.integration.map.cache.server.ServerCache')
-        let $BlockPos = Java.loadClass('net.minecraft.core.BlockPos')
-        let server = player.server
-        let dimKey = server.overworld().dimension
-        let veins = $ServerCache.instance.getNearbyVeins(dimKey, new $BlockPos(0, 0, 0), 2000)
-        if (veins.size() === 0) return
-        let count = 0
-        let tag = new $RuneCompoundTag()
-        for (let i = 0; i < veins.size(); i++) {
-            let v = veins.get(i)
-            let defKey = v.definition().unwrapKey()
-            if (!defKey.isPresent()) continue
-            let c = v.center()
-            tag.putString('d' + count, defKey.get().location().toString())
-            tag.putInt('px' + count, c.getX())
-            tag.putInt('py' + count, c.getY())
-            tag.putInt('pz' + count, c.getZ())
-            count++
-        }
-        tag.putInt('n', count)
-        player.sendData('gmnh:ore_sync', tag)
-        console.log('[GMNH] synced ' + count + ' known ore veins to ' + player.getName().getString())
-    } catch (e) {
-        console.log('[GMNH] ore vein sync ERR ' + e)
-    }
-}
-
 PlayerEvents.loggedIn(event => {
     gmnhRuneSync(event.player)
-    // 延后 6s：GTCEu 的 ClientCacheManager.init（登录后收到 world id 包时）会 clear 掉整张 oreElements，
-    // 必须等它完成后我们再补发已发现矿脉，否则刚写入的图标会被清掉。
-    let player = event.player
-    try {
-        event.server.scheduleInTicks(120, () => gmnhSyncKnownOreVeins(player))
-    } catch (e) {
-        console.log('[GMNH] ore sync schedule ERR ' + e)
-        gmnhSyncKnownOreVeins(player)
-    }
 })
 
 ItemEvents.rightClicked('gmnh:arcane_prospector', event => {

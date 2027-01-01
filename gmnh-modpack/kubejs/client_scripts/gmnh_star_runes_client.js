@@ -1,5 +1,7 @@
 // GMNH · 星髓符文 —— FTB Chunks 地图图标（客户端）
 // server 解锁后通过 'gmnh:rune_sync' 把已解锁符文坐标发来；MapIconEvent 里把符文图标加到大地图/小地图。
+// 矿脉图标完全交给 GTCEu 自带的 FTB Chunks 集成（勘探后 GTCEu 自己 addMarker / notifyNewVeins）；
+// 这里不再做登录时的全量矿脉同步（那会让没勘探过的矿脉也显示出来）。
 const $RuneMapIconEvent = Java.loadClass('dev.ftb.mods.ftbchunks.api.client.event.MapIconEvent')
 const $RuneSimpleMapIcon = Java.loadClass('dev.ftb.mods.ftbchunks.api.client.icon.MapIcon$SimpleMapIcon')
 const $RuneImageIcon = Java.loadClass('dev.ftb.mods.ftblibrary.icon.ImageIcon')
@@ -44,45 +46,26 @@ function gmnhRuneMapIconHandler(event) {
 $RuneMapIconEvent.LARGE_MAP.register(gmnhRuneMapIconHandler)
 $RuneMapIconEvent.MINIMAP.register(gmnhRuneMapIconHandler)
 
-// === 已发现矿脉（GTCEu server cache）登录同步 → FTB Chunks 矿脉图标 ===
-// server 用 'gmnh:ore_sync' 发来已探明矿脉的 (definition id, center)。客户端直接换回
-// GeneratedVeinMetadata，并用 GTCEu 自己的 OreVeinIcon 放进 FTBChunksRenderer.oreElements
-// （GTCEu 的 MapIconEvent handler 会把这些图标画到大地图/小地图）。
-const $OreVeinMeta = Java.loadClass('com.gregtechceu.gtceu.api.data.worldgen.ores.GeneratedVeinMetadata')
-const $OreGTRegistries = Java.loadClass('com.gregtechceu.gtceu.api.registry.GTRegistries')
-const $OreVeinIcon = Java.loadClass('com.gregtechceu.gtceu.integration.map.ftbchunks.veins.ore.OreVeinIcon')
-const $OreFTBChunksRenderer = Java.loadClass('com.gregtechceu.gtceu.integration.map.ftbchunks.FTBChunksRenderer')
-const $OreRenderLayer = Java.loadClass('com.gregtechceu.gtceu.integration.map.layer.builtin.OreRenderLayer')
-const $OreResourceKey = Java.loadClass('net.minecraft.resources.ResourceKey')
-const $OreChunkPos = Java.loadClass('net.minecraft.world.level.ChunkPos')
-const $OreBlockPos = Java.loadClass('net.minecraft.core.BlockPos')
-const $OreMinecraft = Java.loadClass('net.minecraft.client.Minecraft')
-const $OreRegistries = Java.loadClass('net.minecraft.core.registries.Registries')
-
-NetworkEvents.dataReceived('gmnh:ore_sync', event => {
+// GTCEu 的图层按钮（地图左侧：粗铁=矿脉，水桶=基岩流体，望远镜=隐藏枯竭）初始 enabled 恒为 false，不读 config；
+// 若 config 里 ore_veins 已是 true，第一次点击反而变成 true（无视觉变化）。这里把按钮状态和 config 对齐。
+// 注意：必须等 Layers 注册完（allKeys 非空）后再调 ButtonState.getAllButtons()，否则会把空的 sortedButtons 缓存住。
+let gmnhLayerBtnSyncDone = false
+ClientEvents.tick(event => {
+    if (gmnhLayerBtnSyncDone) return
     try {
-        let d = event.data
-        let n = d.getInt('n')
-        let mc = $OreMinecraft.getInstance()
-        let level = mc.level
-        if (level === null) return
-        // 注意: KubeJS 的 level.dimension 是 ResourceLocation（不是 ResourceKey），
-        // oreElements 的 row key 是 ResourceKey<Level>；必须 create 出正确的 key，否则 row(dim) 查不到。
-        let dimKey = $OreResourceKey.create($OreRegistries.DIMENSION, $RuneRL.parse('minecraft:overworld'))
-        let reg = level.registryAccess().registryOrThrow($OreGTRegistries.Keys.ORE_VEIN)
-        let ok = 0
-        for (let i = 0; i < n; i++) {
-            let defId = d.getString('d' + i)
-            if (defId === null || defId.length === 0) continue
-            let holderOpt = reg.getHolder($RuneRL.parse(defId))
-            if (!holderOpt.isPresent()) continue
-            let px = d.getInt('px' + i)
-            let py = d.getInt('py' + i)
-            let pz = d.getInt('pz' + i)
-            let meta = new $OreVeinMeta(new $OreChunkPos(px >> 4, pz >> 4), new $OreBlockPos(px, py, pz), holderOpt.get())
-            $OreFTBChunksRenderer.oreElements.put(dimKey, $OreRenderLayer.getId(meta), new $OreVeinIcon($OreRenderLayer.getName(meta), meta))
-            ok++
+        let $Layers = Java.loadClass('com.gregtechceu.gtceu.integration.map.layer.Layers')
+        if ($Layers.allKeys().size() === 0) return
+        gmnhLayerBtnSyncDone = true
+        let $BtnState = Java.loadClass('com.gregtechceu.gtceu.integration.map.ButtonState')
+        let $FtbOpts = Java.loadClass('com.gregtechceu.gtceu.integration.map.ftbchunks.FTBChunksOptions')
+        let btns = $BtnState.getAllButtons()
+        for (let i = 0; i < btns.size(); i++) {
+            let b = btns.get(i)
+            try { b.enabled = $FtbOpts.showLayer(b.name) } catch (e2) {}
         }
-        console.log('[GMNH] ore sync received: ' + ok + '/' + n)
-    } catch (e) { console.log('[GMNH] ore sync recv ERR ' + e) }
+        console.log('[GMNH] layer buttons synced: ' + btns.size())
+    } catch (e) {
+        gmnhLayerBtnSyncDone = true
+        console.log('[GMNH] layer button sync ERR ' + e)
+    }
 })

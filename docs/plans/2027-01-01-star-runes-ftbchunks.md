@@ -115,3 +115,32 @@
 - `config/gtceu.yaml` → `compat.minimap.toggle.ftbChunksIntegration: true`
 - `local/gtceu/client-config.snbt` → `journeymap.options.layers: { ore_veins: true … }`（扁平 group 键）
 - 验证：开 FTB Chunks 地图 → 地图上出现矿脉图标（已截图确认 e9a1… / 1e8f…）；新发现矿脉时聊天栏中文提示（待主创实机确认）。
+
+
+## 8. 2027-01-01 19:47：只显示自己勘探过的矿脉 + 矿脉层开关
+
+### 删掉登录全量同步（之前会导致「刚进世界周围矿脉全显示」）
+- 删除 server 的 `gmnhSyncKnownOreVeins` / `scheduleInTicks(120, …)`，删除 client 的 `gmnh:ore_sync` handler。
+- 现在矿脉图标完全走 GTCEu 自己的 per‑player 探矿缓存：
+  `gtceu/prospection_cache/<uuid>/<world>/gtceu/DIMminecraft=overworld.componentPatch`
+  → 登录时 `ClientCacheManager.init → readDimFile → GroupingMapRenderer.addMarker → FTBChunksRenderer.oreElements`（key 是真正的 ResourceKey）；
+  → 勘探时 `SPacketProspectOre → GTClientCache.addVein → addMarker + notifyNewVeins(聊天栏提示)`。
+- 验证：登录后开地图日志 `[GMNH] mapicon ore=16 row=16`（玩家自己已发现的 16 条），不再是 692。
+  656→692 的 36 条是主创右键矿块发现的。
+
+### 矿脉层可见性开关（GTCEu 自带按钮，修好后有效）
+- 大地图左侧 GTCEu 注入的按钮：**粗铁图标 = ore_veins**，水桶 = bedrock_fluids，望远镜 = hide_depleted。
+  `ButtonState.toggleButton(button) → GroupingMapRenderer.setLayerActive → FTBChunksRenderer.setLayerActive
+  → FTBChunksOptions.toggleLayer`（写 local/gtceu/client-config.snbt）；MapIconEvent 时 doShowLayer=false 就不 add 图标。
+  之前图标根本不在 row 里，所以按钮按了看不出效果；dimKey 修好后有效。
+- GTCEu 的 `ButtonState.Button.enabled` 初始恒为 false、不读 config：若 config 已是 `ore_veins: true`，第一次点击反而置 true（无视觉变化）。
+  在 KubeJS client `ClientEvents.tick` 里**等 `Layers.allKeys()` 非空后**做一次
+  `b.enabled = FTBChunksOptions.showLayer(b.name)` 对齐（日志 `layer buttons synced: 2`）。
+  ⚠ 不能提前调用 `ButtonState.getAllButtons()`：它会把当时为空的 `sortedButtons` 永久缓存（会导致地图按钮消失）。
+- 验证：调 `ButtonState.toggleButton('ore_veins')` → `showLayer` 变 false 且 local/gtceu/client-config.snbt 的 `ore_veins` 被写成 false（之后恢复 true）。
+
+### 环境插曲（不是本仓库的问题）
+- 19:21–19:32 启动崩溃：主创 19:06 新装的 `InventoryProfilesNext-neoforge-1.21.1-2.2.5`（**不在 mods.lock**）的
+  `ConfigScreenSettings.<clinit>` → `Features.ENABLE_PROFILES$delegate is null` NPE。已把该 jar 改名 `.jar.disabled` 临时禁用，
+  其 config 已从备份恢复。要恢复：把 `.disabled` 去掉（但会再崩，需换版本/问作者）。
+- 偶发 `FMLConfig ... getBoolConfigValue(...) is null` 启动崩溃（fml.toml 时序问题）：重试启动即可（删 fml.toml 也会重建）。
