@@ -1,0 +1,54 @@
+{
+  "type": "gtceu:assembler",
+  "duration": 300,
+  "inputs": {
+    "gtceu:item": [
+      {
+        "content": {
+          "ingredient": {
+            "item": "gtceu:brass_plate"
+          },
+          "count": 6
+        }
+      },
+      {
+        "content": {
+          "ingredient": {
+            "item": "gtceu:steel_ingot"
+          },
+          "count": 2
+        }
+      },
+      {
+        "content": {
+          "ingredient": {
+            "item": "minecraft:glass"
+          },
+          "count": 2
+        }
+      }
+    ]
+  },
+  "tickInputs": {
+    "gtceu:eu": [
+      {
+        "content": {
+          "voltage": 30,
+          "amperage": 1
+        }
+      }
+    ]
+  },
+  "outputs": {
+    "gtceu:item": [
+      {
+        "content": {
+          "ingredient": {
+            "item": "gtceu:hp_gmnh_grace_refining_tower"
+          },
+          "count": 1
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "type": "gtceu:assembler",
+  "duration": 200,
+  "inputs": {
+    "gtceu:item": [
+      {
+        "content": {
+          "ingredient": {
+            "item": "gtceu:brass_plate"
+          },
+          "count": 4
+        }
+      },
+      {
+        "content": {
+          "ingredient": {
+            "item": "gtceu:steel_ingot"
+          },
+          "count": 1
+        }
+      }
+    ]
+  },
+  "tickInputs": {
+    "gtceu:eu": [
+      {
+        "content": {
+          "voltage": 30,
+          "amperage": 1
+        }
+      }
+    ]
+  },
+  "outputs": {
+    "gtceu:item": [
+      {
+        "content": {
+          "ingredient": {
+            "item": "gmnh:grace_tower_brick"
+          },
+          "count": 4
+        }
+      }
+    ]
+  }
+}
