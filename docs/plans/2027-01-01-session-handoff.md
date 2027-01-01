@@ -129,3 +129,16 @@
 - `/reload` 会给 `KubeJS Server` 产生大量 `duplicate loot table` ERROR（已有现象，不是本轮引入）；最终启动日志没有这些。
 - `gtceu.yaml` 的 `oreVeinRandomOffset: 12` 是方块偏移，`vein.center()` 可在原点 chunk 内偏移 ±12；普通矿脉新图标已改用 `originChunk` 中心，别再用 `vein.center()` 当 3×3 正中。
 - 临时 KubeJS probe 不要留在实例 `kubejs/server_scripts`：`/reload` 会重复执行旧脚本并长时间卡服务器线程（本次冒烟踩过）。
+
+## 8. 2027-01-02 主创按外部复盘调整协定与优先级（最新，覆盖上面的下一步顺序）
+
+> 详细版：[2027-01-02-baseline-tech-stack-and-code-style.md](2027-01-02-baseline-tech-stack-and-code-style.md)；硬约束同步进 [AGENTS.md](../../AGENTS.md)。
+
+- **先推送之前的提交**：已完成（`c18d89f` / `ed7e914` 已在 `origin/main`，`git status -sb` 与 `origin/main` 同步；本轮协定文档提交随后推送）。
+- **固定基线**：MC 1.21.1 / NeoForge 21.1.268 / Java 21；GTCEu `1.21.1-8.0.0-SNAPSHOT+20261231-071633-88f6516`（固定快照，SHA-512 锁在 `mods.lock.json`，不追 latest）；KubeJS 2101.7.2-build.381 + Rhino 2101.2.8-build.91；第三方 21 个；第一方 `gmnh-addon 0.1.0`（GMNH Core 当前最小形态）。
+- **技术栈分层**：数据/JSON（静态配方/标签/任务）→ KubeJS（内容快速迭代，不写热路径/网络/持久化/渲染钩子）→ Java `gmnh-addon`（稳定机器/规则、mixin/AT、`SavedData`/payload、MapIcon/GUI、性能敏感逻辑；后续 `gmnh-core` 目标名，暂不重命名 modId）。同一规则不得两层重复。
+- **代码风格**：Java 21、`gmnh.addon` 包、中文 Javadoc/注释讲理由、4 空格、显式类型、mixin 单一职责并登记；KJS 文件 `gmnh_<feature>.js`、回调内 `const $Foo = Java.loadClass`、中英语言成对；提交前缀 `feat|fix|tweak|docs|refactor|test` 并写证据；临时 `zz_gmnh_*` probe 用完删。
+- **验证门槛**：启动 `0 errors and 0 warnings`、无 InvalidInjection、JSON/FTB Quests 可解析、配方 0 failed、关键 NBT/数值断言、三处 jar SHA-256 一致；视觉与长流程待主创验收。
+- **优先级覆盖第 7 节**：P0 基线/协定（本轮只改 md）→ **P1 先完成 G0/G1 完整生存流程、任务奖励/美术实机验收** → P2 稳定机器/规则 KJS→Java 小步迁移 → P3 最小自动冒烟脚本 + packwiz manifest → P4 才做 G2/G3 和更多原创内容（顺序 4 的低产加工链/指示矿苗/T1 月球/坠星也后移，不再作为立即下一步）。
+- **本次未实装，别写成已有**：自动冒烟脚本/CI、packwiz 分发、G0/G1 完整实机验收、黄铜超压熔炉/炉泪精炼塔迁 Java。文档已清理/标注：root README 顶部当前方向/基线速览、modpack README 顶部文档状态 + 石窑章节标「历史已删除」、modpack-foundation 顶部「历史/选型快照（superseded）」、AGENTS 参考教材的 7.0.2 字样已改为 8.0 固定快照。
+- **下一步交接建议**：不要先开 G2/G3 或新内容；先按 P1 给主创 G0/G1 完整实机验收清单，收反馈；同时（P2/P3）把最小自动冒烟脚本与稳定机器迁 Java 逐项落地并各自提交/更新文档。

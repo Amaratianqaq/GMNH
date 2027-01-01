@@ -80,11 +80,43 @@
 - 编写程序时应考虑优化，尽量避免时间/空间复杂度达到 O(n²) 及以上的算法（如循环套循环的全量扫描、重复全量查找等）。
 - 能用查表、缓存、集合/索引的直接查找就不要重复扫描；优先 O(n)、O(n log n)。
 
+## 2027-01-02 主创确认：基线、分层、代码风格与验证协定（最新，必须严格遵守）
+
+> 依据主创转述的 2027-01-02 外部复盘建议（固定基线/升级复验、G0/G1 完整验收、稳定逻辑迁 Java、自动冒烟与 packwiz、少追新内容）。详细版为 [docs/plans/2027-01-02-baseline-tech-stack-and-code-style.md](docs/plans/2027-01-02-baseline-tech-stack-and-code-style.md)。与旧日期文档冲突时，以本节 + 该文件为准。**只更新协定与文档，不等于自动冒烟/packwiz/G0-G1 完整验收已完成。**
+
+### 1. 固定基线，不追 latest
+
+- 当前精确基线：MC 1.21.1 / NeoForge 21.1.268 / Java 21；GTCEu Modern `1.21.1-8.0.0-SNAPSHOT+20261231-071633-88f6516`（固定快照，jar 名与 SHA-512 锁在 `gmnh-modpack/mods.lock.json`）；KubeJS 2101.7.2-build.381 + Rhino 2101.2.8-build.91；第三方 21 个；第一方 GMNH Addon 0.1.0（`gmnh_addon`，`gmnh-addon/`，jar 在 `gmnh-modpack/addon/`，不进第三方 lock）。
+- 升级前记录旧版本/旧哈希/可回退点并读上游迁移说明；**一次只升一个库的一个精确版本**，同步更新 `mods.lock.json` 与 README 锁定表。
+- 升级后必做小规模机器/物品回归：addon 重编 + 启动 `0 errors`、`InvalidInjection` 无、`gmnh:*_vein` 定义数（当前 3）、配方 `0 failed`、FTB Quests 加载、黄铜超压熔炉/炉泪精炼塔/魔法探矿仪/符文/FTB 地图至少各冒烟一次、关键存档 NBT 读回；视觉/长流程交主创。
+
+### 2. 技术栈分层（数据/JSON → KubeJS → Java）
+
+- **数据/JSON**：静态配方（能纯 datapack JSON 优先）、标签/辞典、模型/贴图/语言、FTB Quests；不塞运行时逻辑，不按单一 mod 物品 id 硬编码。
+- **KubeJS**：只做内容快速迭代（物品/方块/材质注册、配方增删改、简单事件/兼容胶水、原型）；**不要**把高频 tick/扫描循环/网络与持久数据/渲染与地图钩子/mixin 写成长驻 KJS，也不要与 Java 重复实现同一规则。
+- **Java `gmnh-addon`**：README 里原计划的 GMNH Core 的当前最小形态（modId 暂为 `gmnh_addon`，不另起空壳工程）。稳定机器/规则、自定义 `ProspectorMode`、mixin/AT、持久 `SavedData`、payload、MapIcon/GUI 钩子、性能敏感逻辑放这里。当前已有：`MagicOreMode`、过滤/符文/地图 icons、`GmnhOreVeinFactory`；后续 P2 小步把稳定的黄铜超压熔炉/炉泪精炼塔等迁入，一次一条规则 + 回归断言，先冻结行为再替换 KJS，不一次重写。
+- 达到「稳定 / 热路径 / 要持久化 / 要测试 / KJS 做不到」之一就迁 Java；纯内容数值/配方继续留在数据或 KJS。每次迁移后删除重复 KJS 逻辑。
+- 当前还没有 packwiz manifest（`mods.lock.json` 是唯一 lock）；计划补 `pack.toml`/index，不提交第三方 jar，**未实装前不得写成已有**。
+
+### 3. 代码 / 语言 / 注释风格
+
+- **Java**（`gmnh-addon`）：Java 21；包根 `gmnh.addon`、mixin `gmnh.addon.mixin`；类 `CeilingCase`，方法/字段 `camelCase`，常量 `UPPER_SNAKE_CASE`；4 空格、K&R；新代码优先显式类型；公共 API 中文 Javadoc（保留英文技术术语）。注释用中文讲「为什么/边界/踩坑」，不写复述代码的废话。
+- **Mixin**：只钩必要目标；GTCEu/FTB 等 mod 目标 `remap=false`；一个 mixin 单一职责并注明目标/注入点/理由；新增 mixin 写进 `gmnh-addon/README.md` 的结构表和冒烟；临时 probe 用 `zz_gmnh_*`、放实例、用完删，**不入库也不留在实例**（`/reload` 会重跑旧脚本卡服务器）。
+- **KubeJS**：文件 `gmnh_<feature>.js`；回调内 `const $Foo = Java.loadClass(...)`；避免顶层易冲突 `const/let`（`/reload` 复用作用域）；中文注释讲设定/坑；`zh_cn.json`/`en_us.json` key 成对。
+- **日志/提交**：Java 日志前缀 `[GMNH Addon]`，KJS `[GMNH]`；提交信息用 `feat|fix|tweak|docs|refactor|test(...):`，一条提交一件事并写验证证据（启动行、定义数、泄漏=0、解锁日志等）；生成物/README/实例 jar 版本 & SHA-256 对齐；改功能同步改对应 md。
+
+### 4. 验证门槛与优先级
+
+- 每次提交前 AI 最低门槛：KubeJS startup/client/server 加载 `0 errors and 0 warnings`；addon `initialized` / `client map hooks registered`；无 mixin invalid injection/依赖崩溃；改到的 JSON + FTB Quests 可解析；`Found N recipes`、0 failed；按改动范围做日志/NBT/数值断言（如 `ORE-mode magic leak=0`、`gmnh_star_runes_v2.dat`、玩家 `gmnh_magic_v2`）；build/pack/实例 jar SHA-256 一致；未验收的视觉/长流程明确写「待主创实机」。
+- **自动冒烟脚本（校验语言/JSON、启动日志断言、固定测试档 NBT/数值断言）为下一步优先，但 2027-01-02 本次尚未实装；不得宣称已有 CI/自动测试。** 先做最小「锁版本 + 启动即验」，不先做大型 CI；packwiz 同理后续补。
+- **优先级按复盘建议调整**：P0 基线/协定（本次）→ P1 **先把 G0/G1 完整生存流程、任务奖励/美术实机验收做完** → P2 稳定机器/规则 KJS→Java 小步迁移 → P3 最小自动冒烟 + packwiz → P4 才扩 G2/G3 和更多原创内容（顺序 4 的低产链/矿苗/T1 月球/坠星也在 P4）。没有外部反馈/主创验收前不追求 core/add 体量。
+- 旧文档（`docs/plans/modpack-foundation.md`、`docs/plans/2026-12-30-*`、modpack README 中 7.0.2/石窑/已删功能章节等）自动视为**历史/阶段快照**；发现矛盾时同一次提交里修正或加历史标注，禁止把过期内容当当前规划。交接必须写清当前基线、启动结果、实例同步文件、未完成项与踩坑。
+
 ## 参考教材：KubeJS 教程视频（B 站 UP 主 1029hdjj）
 
 - 来源：<https://space.bilibili.com/322380958> 的投稿，共 7 个；主创剔除 1 个与 KubeJS 无关的，**6 个视频**下载在 `referrance/`（该目录 gitignored，不入库）。
 - **完整解析笔记**：[docs/research/kubejs-tutorial-videos-2026-12-31.md](docs/research/kubejs-tutorial-videos-2026-12-31.md)。做 KubeJS / GTCEu 相关内容（多方块 pattern、配方类型、矿脉、发电机/锅炉/轮机、连续材质方块）前先读它。
-- ⚠ 视频环境是 **MC 1.20.1 / Forge 47.4.20 / GTCEu 7.3.0 / KubeJS GT addon build 16**；本仓库是 **1.21.1 + GTCEu 7.0.2**，API 可能有差异——**抄写法前先在 GTCEu 7.0.2 源码/jar 或本仓库已有脚本里核实**。
+- ⚠ 视频环境是 **MC 1.20.1 / Forge 47.4.20 / GTCEu 7.3.0 / KubeJS GT addon build 16**；本仓库是 **1.21.1 + GTCEu 8.0.0-SNAPSHOT（固定 20261231 快照，见上/基线文档）+ KubeJS 2101.7.2-build.381**，API 差异很大——**抄写法前先在当前 GTCEu 8.0.0-SNAPSHOT 源码/jar 或本仓库既有脚本里核实**（例：`ore_vein` 在 8.0 是 data pack registry，不能用视频里的 `GTCEuStartupEvents.registry` 写法；7.0.2 历史记录只作参考）。
 - 视频无字幕轨、本机没配 ASR：笔记是逐帧看幻灯片/屏幕画面整理的，**没有口播内容**；API 拼写按画面辨认，可能有误，以视频原文为准。
 
 | 参考视频 | BV | 主要内容 |

@@ -2,6 +2,8 @@
 
 > 记录日期：2026-12-22。状态：**方向已转为 Minecraft 整合包**；本文件是首轮选型清单，不代表已经下载或安装。
 > 版本信息来自当日 Modrinth API / CurseForge 页面，最终开工时必须把每个 mod 固定到具体文件与 hash，不追“最新”。
+>
+> **2027-01-02：本文件是历史/选型快照（superseded），不是当前基线。** 文中 GTCEu 7.0.2、KubeJS 2101.7.1、16 个 mod、GMNH 石窑等均为当时状态；当前锁定为 MC 1.21.1 / NeoForge 21.1.268 / Java 21、GTCEu `1.21.1-8.0.0-SNAPSHOT+20261231-071633-88f6516`（固定快照）、KubeJS 2101.7.2-build.381 + Rhino 2101.2.8-build.91、第三方 21 个、第一方 `gmnh-addon 0.1.0`（GMNH Core 当前最小形态）。**当前技术栈/分层/代码风格/升级复验/优先级**见 [2027-01-02 基线文档](2027-01-02-baseline-tech-stack-and-code-style.md) 与 [AGENTS.md](../../AGENTS.md)。石窑已删除，不再是第一台机器/当前内容。
 
 ## 1. 建议结论
 

@@ -1,3 +1,9 @@
+> **状态：历史提示（superseded，2027-01-02 标注）。** 本文件是 2027-01-01 开工前的旧交接提示，其中「矿脉未验证 / 星髓符文还是旧版 / 要做 1–4」等描述已被实际进展取代，**不要按此执行**。当前状态、基线、优先级与下一步请看：
+> - [docs/plans/2027-01-01-session-handoff.md](2027-01-01-session-handoff.md) §7–§8（最新交接）
+> - [docs/plans/2027-01-02-baseline-tech-stack-and-code-style.md](2027-01-02-baseline-tech-stack-and-code-style.md)（精确基线/技术栈/代码风格/验证协定/优先级）
+> - [docs/plans/2027-01-01-star-runes-ftbchunks.md](2027-01-01-star-runes-ftbchunks.md) §9（GMNH Addon 0.1.0 实现与冒烟）
+> - [AGENTS.md](../../AGENTS.md)（硬约束）
+
 接手 GMNH（仓库 `F:\GMNH`，`main`，最新提交 `1e4f6b1`，已 push）。
 
 **先读这三份文档**（里面有全部细节、踩过的坑和确认过的设定）：

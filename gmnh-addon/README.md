@@ -2,6 +2,8 @@
 
 GMNH 的**自研 NeoForge Java addon**（modId `gmnh_addon`），补上 KubeJS/Rhino 做不了的三件事：
 
+> 2027-01-02 起本模块被定为 README 原计划的 **GMNH Core** 的当前最小形态（暂不重命名 modId）：稳定机器/规则、mixin/AT、持久化/网络、渲染与地图钩子、性能敏感逻辑归这一层；KubeJS 只做内容快速迭代。精确基线、升级复验清单、Java/KJS 代码风格与验证门槛见 [../docs/plans/2027-01-02-baseline-tech-stack-and-code-style.md](../docs/plans/2027-01-02-baseline-tech-stack-and-code-style.md) 与 [../AGENTS.md](../AGENTS.md)。自动冒烟脚本 / packwiz / 稳定机器从 KJS 迁入仍是后续 P2/P3，不在 0.1.0 内宣称完成。
+
 1. **魔法金属专属探矿模式 `MagicOreMode`**
    - 继承 GTCEu `ProspectorMode`，只匹配 `gtceu:orichalcum / adamant / mithril` 的矿石方块。
    - `OreModeScanMixin` 替换普通 `ProspectorMode.ORE` 的 `scan` 实现（同一实例，仍保留 `mode == ProspectorMode.ORE` 的判定），过滤三种魔法金属。

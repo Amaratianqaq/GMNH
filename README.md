@@ -1,6 +1,6 @@
 # 齿轮长阶 · Gearbound Idle
 
-> **项目状态（2026-12-29）**：**独立软件版本（包括旧 Java 桌面客户端 `gmnh-desktop` 与网页版/Spring 原型）已停止开发**，不再维护、不接收新功能，仅保留作规则与表现验证原型 / 历史与迁移输入。当前唯一在开发的方向是 **Minecraft Java Edition 1.21.1 + NeoForge 整合包 + GMNH Core mod**；见 [整合包基础梳理](docs/plans/modpack-foundation.md) 与 [gmnh-modpack/README.md](gmnh-modpack/README.md)。本 README 以下仍描述旧的 Gearbound Idle 网页/Spring 原型，仅作历史与迁移输入。
+> **项目状态（2027-01-02）**：**独立软件版本（包括旧 Java 桌面客户端 `gmnh-desktop` 与网页版/Spring 原型）已停止开发**，不再维护、不接收新功能，仅保留作规则与表现验证原型 / 历史与迁移输入。当前唯一在开发的方向是 **Minecraft Java Edition 1.21.1 + NeoForge 整合包 + 自研 Java 层（`gmnh-addon`，GMNH Core 的当前最小形态）**。最新基线/技术栈/代码风格/验证协定见 [2027-01-02 基线文档](docs/plans/2027-01-02-baseline-tech-stack-and-code-style.md)、[AGENTS.md](AGENTS.md) 与 [gmnh-modpack/README.md](gmnh-modpack/README.md)（旧 [modpack-foundation.md](docs/plans/modpack-foundation.md) 是 2026-12-22 选型历史快照）。本 README 以下仍描述旧的 Gearbound Idle 网页/Spring 原型，仅作历史与迁移输入。
 
 ## 独立软件版本（包括网页版）已停止开发
 
@@ -8,7 +8,9 @@
 
 - **旧 Java 桌面客户端**：`gmnh-desktop` — 停止开发，仅保留为规则/表现验证原型；
 - **旧网页版**：Spring Boot / 浏览器前端（`game-core`、`game-server`，即本文档下方的 Gearbound Idle 原型）— 停止开发，仅保留为历史与迁移输入；
-- **当前唯一在开发的方向**：Minecraft 1.21.1 + NeoForge 整合包 + GMNH Core mod（[gmnh-modpack/README.md](gmnh-modpack/README.md)）。
+- **当前唯一在开发的方向**：Minecraft 1.21.1 + NeoForge 整合包 + 自研 Java 层 `gmnh-addon` / GMNH Core（[gmnh-modpack/README.md](gmnh-modpack/README.md)、[gmnh-addon/README.md](gmnh-addon/README.md)）。
+
+> **2027-01-02 当前技术栈速览**：MC 1.21.1 · NeoForge 21.1.268 · Java 21 · GTCEu Modern `1.21.1-8.0.0-SNAPSHOT+20261231-071633-88f6516`（固定快照，见 `gmnh-modpack/mods.lock.json`）· KubeJS 2101.7.2-build.381 + Rhino 2101.2.8-build.91 · 第三方 mod 21 个（锁哈希）· 第一方 `gmnh-addon 0.1.0`。分层：数据/JSON（静态配方/标签/任务）→ KubeJS（内容快速迭代）→ Java `gmnh-addon`（稳定机器规则、mixin/AT、持久化/网络、渲染与地图钩子、性能敏感逻辑）。当前优先级按复盘建议为：G0/G1 完整实机验收 → 稳定机器/规则 KJS→Java 小步迁移 → 最小自动冒烟 + packwiz → 再扩 G2/G3；自动冒烟与 packwiz 尚未实装。完整版见 [基线文档](docs/plans/2027-01-02-baseline-tech-stack-and-code-style.md)。
 
 下面保留旧原型的历史实现说明与截图，不再代表当前开发方向。
 

@@ -8,6 +8,13 @@
 - 调整：魔法探矿仪扫描范围 `ProspectorScannerBehavior(2→3, …)`，屏幕从 5×5 chunk 扩到 7×7 chunk（49 chunk）；符文 overlay 动态按 chunkRadius 适配。
 - 未做：低产加工链、地表指示矿苗、T1 月球（`ad_astra:moon`）、坠星。
 
+## 2027-01-02 · 基线、技术栈、代码风格与验证协定（复盘建议落地为文档）
+
+- 新增 [docs/plans/2027-01-02-baseline-tech-stack-and-code-style.md](docs/plans/2027-01-02-baseline-tech-stack-and-code-style.md)：固定精确基线（GTCEu `1.21.1-8.0.0-SNAPSHOT+20261231-071633-88f6516` 快照 + SHA-512、KubeJS 2101.7.2-build.381、第三方 21 个、第一方 `gmnh-addon 0.1.0`）、升级复验清单、数据/JSON→KubeJS→Java 分层与迁移门槛、Java/KJS 代码/注释/日志/提交风格、验证门槛、文档生命周期。
+- `AGENTS.md` 追加 2027-01-02 最高优先级协定，并修正参考教材段落里过期的 GTCEu 7.0.2 基线；root README / `gmnh-modpack/README.md` / `docs/plans/modpack-foundation.md` 增加 2027-01-02 基线入口与「历史/已删除（石窑）」标注，清理 7.0.2/8.0 混用与石窑悬挂。
+- 路线按复盘建议调整为：P0 基线/协定 → P1 **G0/G1 完整生存流程实机验收** → P2 稳定机器/规则 KJS→Java（`gmnh-addon`/GMNH Core）小步迁移 → P3 最小自动冒烟脚本 + packwiz → P4 再扩 G2/G3 与新内容（顺序 4 的低产链/矿苗/T1 月球/坠星后置）。
+- **本次只更新协定与文档**：自动冒烟脚本、packwiz manifest、G0/G1 完整实机验收、机器迁 Java 尚未实装；不再宣称已有 CI/自动测试或 packwiz。
+
 ## 未发布 · W 轨（W1.1–W1.3，2026-12-17 收工检查点）
 
 - W1.1：[ADR 0002 世界架构](docs/adr/0002-world-map-architecture.md)（俯视32px瓦片、32×32区块、5×5有限世界、REST权威、离线冻结）。
