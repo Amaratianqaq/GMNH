@@ -347,5 +347,7 @@ FTB Quests 建议一章一主链，再加分支“失败记录”：
   - 8 个符文模板：每个 = 3×3 区块布局 + 若干节点（矿脉中心）相对坐标；8 个模板互不相同。
   - 每个世界固定一组符文实例（按世界种子/独立随机），每个实例记录 `runeId`、中心 chunk、9 个 chunk 的扫描位图（0–9）与 `unlocked`。
   - 扫描进度 →「9 个 chunk 都扫过」→ 自动置 `unlocked=true`（持久化到 `SavedData` 或 KubeJS persistent data）。
-  - 地图层：⚠ 当前实例装的是 **JourneyMap 6.0.11**，**没有 FTB Chunks**；要在「FTB 地图」上并列图标，需先决定是否加 FTB Chunks，或改用 JourneyMap 的 overlay/waypoint 机制。
+  - 地图层：**2027-01-01 主创选定 FTB Chunks**（已装 ftb-chunks-neoforge 2101.1.25）。
+  - 矿脉图标：GTCEu 8.0 自带 FTB Chunks 集成（OreVeinIcon / MapIconEvent），用 GTCEu 探矿器扫描后即出现（layer `ore_veins`）。
+  - 星髓符文：已实现 `gmnh_star_runes.js`（server：8 模板/按种子布点/魔法探矿仪扫 9 格解锁/存档持久化/同步）+ `gmnh_star_runes_client.js`（MapIconEvent → SimpleMapIcon），物品 `gmnh:arcane_prospector` 魔法探矿仪 + `textures/map/rune_0..7.png`。详见 `2027-01-01-star-runes-ftbchunks.md`。
   - 世界生成：不强制真实矿脉形状，只在若干已有矿脉位置上做「节点」标记并连线成符文。

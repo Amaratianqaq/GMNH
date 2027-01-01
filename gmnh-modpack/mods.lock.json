@@ -1,178 +1,186 @@
 [
     {
-        "slug":  "rhino",
-        "version":  "2101.2.8-build.91+Rhino-1.21",
-        "versionId":  "SqkDvOLG",
-        "filename":  "rhino-2101.2.8-build.91.jar",
-        "size":  980936,
-        "sha512":  "e3d92f663bc07872a83b0a6474b30a75230e9f92a2844fd98da1842ec9a79712bcb7d8e76574cc11ae3aeceb47f2933c60ddd6cf41f3ad7027bd573623730945",
-        "url":  "https://cdn.modrinth.com/data/sk9knFPE/versions/SqkDvOLG/rhino-2101.2.8-build.91.jar"
+        "slug": "rhino",
+        "version": "2101.2.8-build.91+Rhino-1.21",
+        "versionId": "SqkDvOLG",
+        "filename": "rhino-2101.2.8-build.91.jar",
+        "size": 980936,
+        "sha512": "e3d92f663bc07872a83b0a6474b30a75230e9f92a2844fd98da1842ec9a79712bcb7d8e76574cc11ae3aeceb47f2933c60ddd6cf41f3ad7027bd573623730945",
+        "url": "https://cdn.modrinth.com/data/sk9knFPE/versions/SqkDvOLG/rhino-2101.2.8-build.91.jar"
     },
     {
-        "slug":  "guideme",
-        "version":  "21.1.22",
-        "versionId":  "QeYKsstN",
-        "filename":  "guideme-21.1.22.jar",
-        "size":  9332340,
-        "sha512":  "2a7b29143c1bef18375f221c337c6e744d04b79bc3cc10cadac46b7d6bb217ad78c51a3c33cd802b221cc7b38ff04a3f7064bd63d292e53bf9f3e09047eeda24",
-        "url":  "https://cdn.modrinth.com/data/Ck4E7v7R/versions/QeYKsstN/guideme-21.1.22.jar"
+        "slug": "guideme",
+        "version": "21.1.22",
+        "versionId": "QeYKsstN",
+        "filename": "guideme-21.1.22.jar",
+        "size": 9332340,
+        "sha512": "2a7b29143c1bef18375f221c337c6e744d04b79bc3cc10cadac46b7d6bb217ad78c51a3c33cd802b221cc7b38ff04a3f7064bd63d292e53bf9f3e09047eeda24",
+        "url": "https://cdn.modrinth.com/data/Ck4E7v7R/versions/QeYKsstN/guideme-21.1.22.jar"
     },
     {
-        "slug":  "jade",
-        "version":  "15.11.0+neoforge",
-        "versionId":  "j3kLnyzH",
-        "filename":  "Jade-1.21.1-NeoForge-15.11.0.jar",
-        "size":  738061,
-        "sha512":  "c26cc015e2282eaad9e8810e78bbb418cdfeb4393734ef7bcfeafa8217769fdf297b03e11613457a34f06350f8ef6984c118dfb7324f8dd22a95cbc65db4ddf4",
-        "url":  "https://cdn.modrinth.com/data/nvQzSEkH/versions/j3kLnyzH/Jade-1.21.1-NeoForge-15.11.0.jar"
+        "slug": "jade",
+        "version": "15.11.0+neoforge",
+        "versionId": "j3kLnyzH",
+        "filename": "Jade-1.21.1-NeoForge-15.11.0.jar",
+        "size": 738061,
+        "sha512": "c26cc015e2282eaad9e8810e78bbb418cdfeb4393734ef7bcfeafa8217769fdf297b03e11613457a34f06350f8ef6984c118dfb7324f8dd22a95cbc65db4ddf4",
+        "url": "https://cdn.modrinth.com/data/nvQzSEkH/versions/j3kLnyzH/Jade-1.21.1-NeoForge-15.11.0.jar"
     },
     {
-        "slug":  "mezzconfig",
-        "version":  "0.7.6",
-        "versionId":  "SRjy4ICI",
-        "filename":  "mezz_config-1.21.1-neoforge-0.7.6-standalone.jar",
-        "size":  347841,
-        "sha512":  "66c19ab4325f1e1291ec9e1c8b3c8b66c6f8deac45084eba4d2b8a4b9d1e22e4365da68963e489cf66a6fc9a8c8858b2eb09ef0ab8c18bd9ccd5d507dbd10396",
-        "url":  "https://cdn.modrinth.com/data/7tEfOcA7/versions/SRjy4ICI/mezz_config-1.21.1-neoforge-0.7.6-standalone.jar"
+        "slug": "mezzconfig",
+        "version": "0.7.6",
+        "versionId": "SRjy4ICI",
+        "filename": "mezz_config-1.21.1-neoforge-0.7.6-standalone.jar",
+        "size": 347841,
+        "sha512": "66c19ab4325f1e1291ec9e1c8b3c8b66c6f8deac45084eba4d2b8a4b9d1e22e4365da68963e489cf66a6fc9a8c8858b2eb09ef0ab8c18bd9ccd5d507dbd10396",
+        "url": "https://cdn.modrinth.com/data/7tEfOcA7/versions/SRjy4ICI/mezz_config-1.21.1-neoforge-0.7.6-standalone.jar"
     },
     {
-        "slug":  "kubejs",
-        "version":  "2101.7.2-build.381+KubeJS-1.21.1",
-        "versionId":  "GDXCpKlp",
-        "filename":  "kubejs-neoforge-2101.7.2-build.381.jar",
-        "size":  2295092,
-        "sha512":  "f8286f9f371d0c1fb2b37e56b1dbb359dcfc5a9064a7384cbf6722450f5b5a77f05f55688d7a338b500a6f49590d51e3d3541664dfc0296e50fe573a34e5a529",
-        "url":  "https://cdn.modrinth.com/data/umyGl7zF/versions/GDXCpKlp/kubejs-neoforge-2101.7.2-build.381.jar"
+        "slug": "kubejs",
+        "version": "2101.7.2-build.381+KubeJS-1.21.1",
+        "versionId": "GDXCpKlp",
+        "filename": "kubejs-neoforge-2101.7.2-build.381.jar",
+        "size": 2295092,
+        "sha512": "f8286f9f371d0c1fb2b37e56b1dbb359dcfc5a9064a7384cbf6722450f5b5a77f05f55688d7a338b500a6f49590d51e3d3541664dfc0296e50fe573a34e5a529",
+        "url": "https://cdn.modrinth.com/data/umyGl7zF/versions/GDXCpKlp/kubejs-neoforge-2101.7.2-build.381.jar"
     },
     {
-        "slug":  "journeymap",
-        "version":  "1.21.1-6.0.11+neoforge",
-        "versionId":  "qolm27Hq",
-        "filename":  "journeymap-neoforge-1.21.1-6.0.11.jar",
-        "size":  4343288,
-        "sha512":  "0e8b530c9b3f9ef0bceb1b2fe2aff00c3d52b8bc1834e697f3bea926fc9d76463ed11f1ab15c6fc2ddcdb7e0010a3e9b7cb858bf56d811db768d318ff63ae7b5",
-        "url":  "https://cdn.modrinth.com/data/lfHFW1mp/versions/qolm27Hq/journeymap-neoforge-1.21.1-6.0.11.jar"
+        "slug": "journeymap",
+        "version": "1.21.1-6.0.11+neoforge",
+        "versionId": "qolm27Hq",
+        "filename": "journeymap-neoforge-1.21.1-6.0.11.jar",
+        "size": 4343288,
+        "sha512": "0e8b530c9b3f9ef0bceb1b2fe2aff00c3d52b8bc1834e697f3bea926fc9d76463ed11f1ab15c6fc2ddcdb7e0010a3e9b7cb858bf56d811db768d318ff63ae7b5",
+        "url": "https://cdn.modrinth.com/data/lfHFW1mp/versions/qolm27Hq/journeymap-neoforge-1.21.1-6.0.11.jar"
     },
     {
-        "slug":  "gregtechceu-modern",
-        "version":  "1.21.1-8.0.0-SNAPSHOT+20261231-071633-88f6516",
-        "versionId":  "latest-1.21",
-        "filename":  "gtceu-1.21.1-8.0.0-SNAPSHOT.jar",
-        "size":  17303124,
-        "sha512":  "42e98d4d7124b95c0557297abffa50319b2c745621dceeac077c24e2924858bad7817af21ae0a86d9e806352f260b789f9d4f8f3b029baaac2c4a8dfa425b1db",
-        "url":  "https://github.com/GregTechCEu/GregTech-Modern/releases/download/latest-1.21/gtceu-1.21.1-8.0.0-SNAPSHOT%2B20261231-071633-88f6516.jar"
+        "slug": "gregtechceu-modern",
+        "version": "1.21.1-8.0.0-SNAPSHOT+20261231-071633-88f6516",
+        "versionId": "latest-1.21",
+        "filename": "gtceu-1.21.1-8.0.0-SNAPSHOT.jar",
+        "size": 17303124,
+        "sha512": "42e98d4d7124b95c0557297abffa50319b2c745621dceeac077c24e2924858bad7817af21ae0a86d9e806352f260b789f9d4f8f3b029baaac2c4a8dfa425b1db",
+        "url": "https://github.com/GregTechCEu/GregTech-Modern/releases/download/latest-1.21/gtceu-1.21.1-8.0.0-SNAPSHOT%2B20261231-071633-88f6516.jar"
     },
     {
-        "slug":  "architectury-api",
-        "version":  "13.0.12+neoforge",
-        "versionId":  "xGfBrBzj",
-        "filename":  "architectury-13.0.12-neoforge.jar",
-        "size":  584731,
-        "sha512":  "286127f99708d1e2723e1dcc9104ebcab258f04db92040fc2394e5b7faf36d731ef3b84e592d94ec0d0f7f899eca84f806b1e012223da4894d4d8af5030ffe0f",
-        "url":  "https://cdn.modrinth.com/data/lhGA9TYQ/versions/xGfBrBzj/architectury-13.0.12-neoforge.jar"
+        "slug": "architectury-api",
+        "version": "13.0.12+neoforge",
+        "versionId": "xGfBrBzj",
+        "filename": "architectury-13.0.12-neoforge.jar",
+        "size": 584731,
+        "sha512": "286127f99708d1e2723e1dcc9104ebcab258f04db92040fc2394e5b7faf36d731ef3b84e592d94ec0d0f7f899eca84f806b1e012223da4894d4d8af5030ffe0f",
+        "url": "https://cdn.modrinth.com/data/lhGA9TYQ/versions/xGfBrBzj/architectury-13.0.12-neoforge.jar"
     },
     {
-        "slug":  "jei",
-        "version":  "19.76.1.484",
-        "versionId":  "Eynzc0hl",
-        "filename":  "jei-1.21.1-neoforge-19.76.1.484.jar",
-        "size":  7104181,
-        "sha512":  "ba1534370217b888f4cec4381139029745ff99339fe8b0a787c10d9aa1544d178fa621766a26b01a4ea6503a249e1a3ae20275de5787aa107dff4ac007d9a9e8",
-        "url":  "https://cdn.modrinth.com/data/u6dRKJwZ/versions/Eynzc0hl/jei-1.21.1-neoforge-19.76.1.484.jar"
+        "slug": "jei",
+        "version": "19.76.1.484",
+        "versionId": "Eynzc0hl",
+        "filename": "jei-1.21.1-neoforge-19.76.1.484.jar",
+        "size": 7104181,
+        "sha512": "ba1534370217b888f4cec4381139029745ff99339fe8b0a787c10d9aa1544d178fa621766a26b01a4ea6503a249e1a3ae20275de5787aa107dff4ac007d9a9e8",
+        "url": "https://cdn.modrinth.com/data/u6dRKJwZ/versions/Eynzc0hl/jei-1.21.1-neoforge-19.76.1.484.jar"
     },
     {
-        "slug":  "ae2",
-        "version":  "19.2.20",
-        "versionId":  "7Ac6mXbf",
-        "filename":  "appliedenergistics2-19.2.20.jar",
-        "size":  8242323,
-        "sha512":  "5caab83d4f4134d0161f22307aaf642c6ba89756490a2170986b236efca9ce2b2aa95a1ba82d483227702369bc3cac7aaa4e45fec885059f8b5da4f0d30205b9",
-        "url":  "https://cdn.modrinth.com/data/XxWD5pD3/versions/7Ac6mXbf/appliedenergistics2-19.2.20.jar"
+        "slug": "ae2",
+        "version": "19.2.20",
+        "versionId": "7Ac6mXbf",
+        "filename": "appliedenergistics2-19.2.20.jar",
+        "size": 8242323,
+        "sha512": "5caab83d4f4134d0161f22307aaf642c6ba89756490a2170986b236efca9ce2b2aa95a1ba82d483227702369bc3cac7aaa4e45fec885059f8b5da4f0d30205b9",
+        "url": "https://cdn.modrinth.com/data/XxWD5pD3/versions/7Ac6mXbf/appliedenergistics2-19.2.20.jar"
     },
     {
-        "slug":  "ldlib",
-        "version":  "mc1.21.1-2.2.52-neoforge",
-        "versionId":  "KAvbtdoP",
-        "filename":  "ldlib2-neoforge-1.21.1-2.2.52-all.jar",
-        "size":  8552421,
-        "sha512":  "ed6ff9dbbb917930ff2f9a08a4a2dc92a84489f04479c28a1d4c60a07daf5dade2079b48288781e170e0f1d246e91e7f4c3b935baa644b432a7cb4a7884a1457",
-        "url":  "https://cdn.modrinth.com/data/B1CBVXHX/versions/KAvbtdoP/ldlib2-neoforge-1.21.1-2.2.52-all.jar"
+        "slug": "ldlib",
+        "version": "mc1.21.1-2.2.52-neoforge",
+        "versionId": "KAvbtdoP",
+        "filename": "ldlib2-neoforge-1.21.1-2.2.52-all.jar",
+        "size": 8552421,
+        "sha512": "ed6ff9dbbb917930ff2f9a08a4a2dc92a84489f04479c28a1d4c60a07daf5dade2079b48288781e170e0f1d246e91e7f4c3b935baa644b432a7cb4a7884a1457",
+        "url": "https://cdn.modrinth.com/data/B1CBVXHX/versions/KAvbtdoP/ldlib2-neoforge-1.21.1-2.2.52-all.jar"
     },
     {
-        "slug":  "configuration",
-        "version":  "3.1.1",
-        "versionId":  "6Mztfq1u",
-        "filename":  "configuration-neoforge-1.21.1-3.1.1.jar",
-        "size":  423189,
-        "sha512":  "46306da16d19fc187e077a37b57ec1fdf2821b63bbdff8d652fcb33c391d2afd79d9f7be72178adb9476170353d7450ab9ee048c7d880e8abbc3481df2eca025",
-        "url":  "https://cdn.modrinth.com/data/3WjjSM5O/versions/6Mztfq1u/configuration-neoforge-1.21.1-3.1.1.jar"
+        "slug": "configuration",
+        "version": "3.1.1",
+        "versionId": "6Mztfq1u",
+        "filename": "configuration-neoforge-1.21.1-3.1.1.jar",
+        "size": 423189,
+        "sha512": "46306da16d19fc187e077a37b57ec1fdf2821b63bbdff8d652fcb33c391d2afd79d9f7be72178adb9476170353d7450ab9ee048c7d880e8abbc3481df2eca025",
+        "url": "https://cdn.modrinth.com/data/3WjjSM5O/versions/6Mztfq1u/configuration-neoforge-1.21.1-3.1.1.jar"
     },
     {
-        "slug":  "ftb-quests",
-        "version":  "2101.1.42",
-        "filename":  "ftb-quests-neoforge-2101.1.42.jar",
-        "size":  1748879,
-        "sha512":  "e458a70ce2eae777a406ace7775b05b4e49881a914e7680be70dc598548240ec117ef255035f5b9fa4742cd106d91c41737078a0265f34683b7603c95f80c709",
-        "url":  "https://mediafilez.forgecdn.net/files/10412/788/ftb-quests-neoforge-2101.1.42.jar"
+        "slug": "ftb-quests",
+        "version": "2101.1.42",
+        "filename": "ftb-quests-neoforge-2101.1.42.jar",
+        "size": 1748879,
+        "sha512": "e458a70ce2eae777a406ace7775b05b4e49881a914e7680be70dc598548240ec117ef255035f5b9fa4742cd106d91c41737078a0265f34683b7603c95f80c709",
+        "url": "https://mediafilez.forgecdn.net/files/10412/788/ftb-quests-neoforge-2101.1.42.jar"
     },
     {
-        "slug":  "ftb-library",
-        "version":  "2101.1.41",
-        "filename":  "ftb-library-neoforge-2101.1.41.jar",
-        "size":  1709635,
-        "sha512":  "aa924709204103a4bd60186e463d0172448c8f4806eb8799bf6facb80d98e9987581df50865033c9e7423d495836509e2b9ef7a9e5800480e0c02d3d4218820c",
-        "url":  "https://mediafilez.forgecdn.net/files/10116/940/ftb-library-neoforge-2101.1.41.jar"
+        "slug": "ftb-library",
+        "version": "2101.1.41",
+        "filename": "ftb-library-neoforge-2101.1.41.jar",
+        "size": 1709635,
+        "sha512": "aa924709204103a4bd60186e463d0172448c8f4806eb8799bf6facb80d98e9987581df50865033c9e7423d495836509e2b9ef7a9e5800480e0c02d3d4218820c",
+        "url": "https://mediafilez.forgecdn.net/files/10116/940/ftb-library-neoforge-2101.1.41.jar"
     },
     {
-        "slug":  "ftb-teams",
-        "version":  "2101.1.11",
-        "filename":  "ftb-teams-neoforge-2101.1.11.jar",
-        "size":  308236,
-        "sha512":  "21c9350c6c7ec54ee54b74f2bdc0a44f91005bedda3caf27d673b2f2bcad1dbef5aec970201ec8e959db2a1743ceb2e24ae99a9e36744dce740a0ab1dad01c52",
-        "url":  "https://mediafilez.forgecdn.net/files/8724/782/ftb-teams-neoforge-2101.1.11.jar"
+        "slug": "ftb-teams",
+        "version": "2101.1.11",
+        "filename": "ftb-teams-neoforge-2101.1.11.jar",
+        "size": 308236,
+        "sha512": "21c9350c6c7ec54ee54b74f2bdc0a44f91005bedda3caf27d673b2f2bcad1dbef5aec970201ec8e959db2a1743ceb2e24ae99a9e36744dce740a0ab1dad01c52",
+        "url": "https://mediafilez.forgecdn.net/files/8724/782/ftb-teams-neoforge-2101.1.11.jar"
     },
     {
-        "slug":  "ftb-xmod-compat",
-        "version":  "21.1.15",
-        "filename":  "ftb-xmod-compat-neoforge-21.1.15.jar",
-        "size":  156168,
-        "sha512":  "e766c5663a3bf7fc3baf92fb87577b4219cdf4a89da34adf12298c7957ba8fa74fde6f187eb77b210f22c6345019bfe192433d81c4065dd68c1ba3b7335fc9a3",
-        "url":  "https://mediafilez.forgecdn.net/files/10118/842/ftb-xmod-compat-neoforge-21.1.15.jar"
+        "slug": "ftb-xmod-compat",
+        "version": "21.1.15",
+        "filename": "ftb-xmod-compat-neoforge-21.1.15.jar",
+        "size": 156168,
+        "sha512": "e766c5663a3bf7fc3baf92fb87577b4219cdf4a89da34adf12298c7957ba8fa74fde6f187eb77b210f22c6345019bfe192433d81c4065dd68c1ba3b7335fc9a3",
+        "url": "https://mediafilez.forgecdn.net/files/10118/842/ftb-xmod-compat-neoforge-21.1.15.jar"
     },
     {
-        "slug":  "neovitae",
-        "version":  "1.21.1-1.1.64",
-        "versionId":  "IqHISnPI",
-        "filename":  "neovitae-1.21.1-1.1.64.jar",
-        "size":  12722121,
-        "sha512":  "5c8327e0eec1a1ddb5c189cf2f2c882652682c9dc593917b45961d20b63ea1f5acf4c6d84c67def489d266a62f4363df476b18f50f238cec5477105e15d84d05",
-        "url":  "https://cdn.modrinth.com/data/rvaW4C93/versions/IqHISnPI/neovitae-1.21.1-1.1.64.jar"
+        "slug": "neovitae",
+        "version": "1.21.1-1.1.64",
+        "versionId": "IqHISnPI",
+        "filename": "neovitae-1.21.1-1.1.64.jar",
+        "size": 12722121,
+        "sha512": "5c8327e0eec1a1ddb5c189cf2f2c882652682c9dc593917b45961d20b63ea1f5acf4c6d84c67def489d266a62f4363df476b18f50f238cec5477105e15d84d05",
+        "url": "https://cdn.modrinth.com/data/rvaW4C93/versions/IqHISnPI/neovitae-1.21.1-1.1.64.jar"
     },
     {
-        "slug":  "geckolib",
-        "version":  "4.9.6",
-        "versionId":  "k7D9pAsm",
-        "filename":  "geckolib-neoforge-1.21.1-4.9.6.jar",
-        "size":  639024,
-        "sha512":  "71c0a40068fcaeae30d22aae098de107a50d3584aac38f38e0479bd299e7bc1529c8bbdcf1176a7b92ed95fb841e636f07afeb41ab205a5e9ee857231409cf33",
-        "url":  "https://cdn.modrinth.com/data/8BmcQJ2H/versions/k7D9pAsm/geckolib-neoforge-1.21.1-4.9.6.jar"
+        "slug": "geckolib",
+        "version": "4.9.6",
+        "versionId": "k7D9pAsm",
+        "filename": "geckolib-neoforge-1.21.1-4.9.6.jar",
+        "size": 639024,
+        "sha512": "71c0a40068fcaeae30d22aae098de107a50d3584aac38f38e0479bd299e7bc1529c8bbdcf1176a7b92ed95fb841e636f07afeb41ab205a5e9ee857231409cf33",
+        "url": "https://cdn.modrinth.com/data/8BmcQJ2H/versions/k7D9pAsm/geckolib-neoforge-1.21.1-4.9.6.jar"
     },
     {
-        "slug":  "modonomicon",
-        "version":  "1.21.1-1.124.1",
-        "versionId":  "joDGkXo9",
-        "filename":  "modonomicon-1.21.1-neoforge-1.124.1.jar",
-        "size":  2442277,
-        "sha512":  "f39a9e6d656e3d58ecd83fc10cb261d3161ea137e5bfa8f26fd0ffe460944c5ba5b116905f2239639118961d86896fd26161589c8249e959fea5c5c1330f3d5e",
-        "url":  "https://cdn.modrinth.com/data/692GClaE/versions/joDGkXo9/modonomicon-1.21.1-neoforge-1.124.1.jar"
+        "slug": "modonomicon",
+        "version": "1.21.1-1.124.1",
+        "versionId": "joDGkXo9",
+        "filename": "modonomicon-1.21.1-neoforge-1.124.1.jar",
+        "size": 2442277,
+        "sha512": "f39a9e6d656e3d58ecd83fc10cb261d3161ea137e5bfa8f26fd0ffe460944c5ba5b116905f2239639118961d86896fd26161589c8249e959fea5c5c1330f3d5e",
+        "url": "https://cdn.modrinth.com/data/692GClaE/versions/joDGkXo9/modonomicon-1.21.1-neoforge-1.124.1.jar"
     },
     {
-        "slug":  "i18nupdatemod",
-        "version":  "3.8.0+forge",
-        "versionId":  "EsMILcyc",
-        "filename":  "I18nUpdateMod-3.8.0-all.jar",
-        "size":  190937,
-        "sha512":  "35c82c44d47008288dbf236e96522c12da5ebfae0e12c6af9be3c37efb5338bb59459b2d511dd17bcfd24f1ab40a6d81f175c06f47dea771d05b2d8be5772afd",
-        "url":  "https://cdn.modrinth.com/data/PWERr14M/versions/EsMILcyc/I18nUpdateMod-3.8.0-all.jar"
+        "slug": "i18nupdatemod",
+        "version": "3.8.0+forge",
+        "versionId": "EsMILcyc",
+        "filename": "I18nUpdateMod-3.8.0-all.jar",
+        "size": 190937,
+        "sha512": "35c82c44d47008288dbf236e96522c12da5ebfae0e12c6af9be3c37efb5338bb59459b2d511dd17bcfd24f1ab40a6d81f175c06f47dea771d05b2d8be5772afd",
+        "url": "https://cdn.modrinth.com/data/PWERr14M/versions/EsMILcyc/I18nUpdateMod-3.8.0-all.jar"
+    },
+    {
+        "slug": "ftb-chunks",
+        "version": "2101.1.25",
+        "filename": "ftb-chunks-neoforge-2101.1.25.jar",
+        "size": 671428,
+        "sha512": "4681d66607811057fe4c2122cba2ec960ee946926880d559a703ba9879567c184d514035adf0631d33bfea63a178513659fc40c52a37e7c5e0ba48a5e9b20ed3",
+        "url": "https://maven.ftb.dev/releases/dev/ftb/mods/ftb-chunks-neoforge/2101.1.25/ftb-chunks-neoforge-2101.1.25.jar"
     }
 ]
