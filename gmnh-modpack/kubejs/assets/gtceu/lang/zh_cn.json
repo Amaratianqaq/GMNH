@@ -1,0 +1,6 @@
+{
+  "integration.gtceu.jade.progress_sec": "%s / %s s",
+  "integration.gtceu.jade.progress_tick": "%s / %s t",
+  "integration.gtceu.jade.progress_computation": "%s / %s CWU",
+  "integration.gtceu.jade.energy_stored": "%s / %s EU"
+}

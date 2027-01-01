@@ -220,3 +220,27 @@ ailed to add recipe from staging into lookup DB：5 个 gmnh GT 配方（charcoa
 - 未实机复验：黄铜炉一次实际烧制的 4 并行/25% 副产、塔实际配方运行时的并行生效、结构检测器右选手感。
   这些已代码层检查并通过数值/加载验证；实机手感/视觉效果按分工交主创。
 - 清理：删除实例临时探针 `gmnh_autotest.js`（server）。
+
+## 2027-01-01 14:10 检查点10 —— 迁移后三修
+
+### A. 炉泪塔只跑单份（实际并行=1）
+- 根因：`countTowerLayers()` 里 `const slices = ...` 在 Rhino 里**函数多次调用会报 redeclaration of var slices**，
+  被 catch 吞掉 → 返回 1 → `setMaxParallels(1)` → 并行 1。
+  （同样风险：`refineTowerModifier` 的 `const layers`、03 `addGraceByproduct` 里的多个 const。）
+- 修：这些热路径函数内的 `const` 全部改 `let`（03/04）。
+- 实测（探针直接调 modifier）：`countLayers=5` → `maxParallels=4`；对 SC1 配方 `apply` 后 `parallels=4, duration=4800` ✓。
+
+### B. 进度显示 “/ 24 s”
+- 不是进度计算错：服务端 `RecipeLogic` 数值正常（探针：塔 WORKING 时 progress 3728/4800 等）。
+- 根因是 **GTCEu 8.0 的 zh_cn 语言文件占位符少了**：
+  `integration.gtceu.jade.progress_sec`: en_us `%s / %s s`，zh_cn ` / %s s`（少了第一个 %s）→ Jade 只拿到当前值 24 → “/ 24 s”。
+  同类还有 jade progress_tick/progress_computation/energy_stored。
+- 修：新增 `gmnh-modpack/kubejs/assets/gtceu/lang/zh_cn.json`，覆盖 4 个 jade key 为正确占位符。
+- 实测 client `Language.getInstance().getOrDefault(...)` → `%s / %s s`（覆盖生效）。
+- 备注：gtceu zh_cn 还有另外 20 个 placeholder 不匹配（多为 EN 删了占位符而 ZH 仍写 %d）与 2689 个缺译 key，未逐一改；交给汉化包补。
+
+### C. 汉化模组
+- 柠娜的汉化是整包专用补丁（无 GMNH），不适用；改用 CFPA 的 **I18nUpdateMod 3.8.0**（Modrinth `i18nupdatemod`，versionId EsMILcyc，无依赖，支持 1.21.1 NeoForge）。
+- 已放入实例 mods 并写 `mods.lock.json`（总数 19→20）；README 表加“汉化”行。
+- 实测：启动后生成 `config/i18nupdatemod.json` 并下载 `resourcepacks/Minecraft-Mod-Language-Modpack-Converted-1.21.1.zip`（约 498 KB）；
+  `options.txt` 的 resourcePacks 已含该 zip。该包没有 gtceu/lang → 不会覆盖我们的占位符修正。

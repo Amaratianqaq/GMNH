@@ -165,5 +165,14 @@
         "size":  2442277,
         "sha512":  "f39a9e6d656e3d58ecd83fc10cb261d3161ea137e5bfa8f26fd0ffe460944c5ba5b116905f2239639118961d86896fd26161589c8249e959fea5c5c1330f3d5e",
         "url":  "https://cdn.modrinth.com/data/692GClaE/versions/joDGkXo9/modonomicon-1.21.1-neoforge-1.124.1.jar"
+    },
+    {
+        "slug":  "i18nupdatemod",
+        "version":  "3.8.0+forge",
+        "versionId":  "EsMILcyc",
+        "filename":  "I18nUpdateMod-3.8.0-all.jar",
+        "size":  190937,
+        "sha512":  "35c82c44d47008288dbf236e96522c12da5ebfae0e12c6af9be3c37efb5338bb59459b2d511dd17bcfd24f1ab40a6d81f175c06f47dea771d05b2d8be5772afd",
+        "url":  "https://cdn.modrinth.com/data/PWERr14M/versions/EsMILcyc/I18nUpdateMod-3.8.0-all.jar"
     }
 ]

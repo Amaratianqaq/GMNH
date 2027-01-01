@@ -35,25 +35,25 @@ const HALVE_STEAM_EUT = $ModifierFunction.builder().eutMultiplier(0.5).build()
 const GRACE_BYPRODUCT_CHANCE = 2500 // 10000 为 100%，即每份烧制 25%
 
 function addGraceByproduct(machine, recipe) {
-    const base = $SteamMulti.recipeModifier(machine, recipe)
+    let base = $SteamMulti.recipeModifier(machine, recipe)
     return base.andThen(HALVE_STEAM_EUT).andThen(modifiedRecipe => {
         if (modifiedRecipe == null) return null
-        const itemCap = $ItemRecipeCapability.CAP
+        let itemCap = $ItemRecipeCapability.CAP
         let outputs = modifiedRecipe.outputs.get(itemCap)
         if (outputs == null) {
             outputs = new java.util.ArrayList()
             modifiedRecipe.outputs.put(itemCap, outputs)
         }
         // 每个并行配方单独掷骰；成功多少份就给多少份。
-        const rolls = Math.max(1, modifiedRecipe.parallels)
+        let rolls = Math.max(1, modifiedRecipe.parallels)
         let bonus = 0
         for (let i = 0; i < rolls; i++) {
             if ($GTValues.RNG.nextInt(10000) < GRACE_BYPRODUCT_CHANCE) bonus++
         }
         if (bonus > 0) {
             // chance == maxChance → 必出、不经过 ChanceLogic 的并行放大。
-            const max = $ChanceLogic.getMaxChancedValue()
-            const sized = itemCap.of(Item.of('gmnh:raw_grace_ore', bonus))
+            let max = $ChanceLogic.getMaxChancedValue()
+            let sized = itemCap.of(Item.of('gmnh:raw_grace_ore', bonus))
             outputs.add(new $Content(sized, max, max))
         }
         return modifiedRecipe

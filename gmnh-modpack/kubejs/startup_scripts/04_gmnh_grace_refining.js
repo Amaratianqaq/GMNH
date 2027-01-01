@@ -59,7 +59,7 @@ StartupEvents.registry('gtceu:machine', event => {
         // 8.0：没有 getMultiblockState() 了。直接读 pattern 检查结果里可重复 slice 的 actualRepeats：
         // 塔 = slice0(层1) + slice1(层2) + sliceRepeatable(0..3) → layers = 2 + actualRepeats。
         try {
-            const slices = machine.getDefaultStructurePattern().getSlices()
+            let slices = machine.getDefaultStructurePattern().getSlices()
             if (slices.length >= 3) {
                 return Math.max(2, Math.min(MAX_LAYERS, 2 + slices[2].actualRepeats))
             }
@@ -68,7 +68,7 @@ StartupEvents.registry('gtceu:machine', event => {
     }
 
     function refineTowerModifier(machine, recipe) {
-        const layers = countTowerLayers(machine)
+        let layers = countTowerLayers(machine)
         // 2026-12-30 主创定稿：最底层不计并行；2层→1并行 … 5层→4并行（层数-1，最低1）
         machine.setMaxParallels(Math.max(1, Math.min(MAX_LAYERS - 1, layers - 1)))
         return $SteamMulti.recipeModifier(machine, recipe).andThen(HALVE_STEAM_EUT)
