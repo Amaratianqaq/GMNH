@@ -72,3 +72,5 @@ ecipeviewer.gtceu.category.*：multiblock_info→多方块信息、ore_processin
   - ⚠ 用 PowerShell -replace 重写 options.txt 曾触发 Welcome 引导并把 lang/guiScale 重存为默认（en_us/0）——已重新用 Python 按行设置 lang:zh_cn, guiScale:1 并验证保存成功。
   - 实测 scale1 下 JEI 多方块信息页完整可见（含标题「多方块信息」）。
 - 预览控件默认支持：滚轮缩放、拖动旋转/平移（MUI SchemaWidget enableRotation/Translation/Scaling 默认 true）；预览页顶部还有层数筛选、翻转、谓词图标等。
+
+- **15:40 回退**：主创反馈 guiScale=1 之后整个 UI 太小看不清 → 已把 options.txt 恢复 guiScale:0（自动，原样；lang 仍 zh_cn）。后续需要看全预览时把窗口最大化 / 临时调界面尺寸即可；当前默认小窗口下预览仍会底部截断（GTCEu UI 固定尺寸）。
