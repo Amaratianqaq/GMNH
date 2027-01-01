@@ -7,5 +7,16 @@
   "item.gmnh.grace_ingot_sc1": "Grace Metal Ingot · SC1",
   "recipe_type.gtceu.gmnh_grace_refining": "Furnace Tear Refining",
   "item.gmnh.structure_detector": "Structure Detector",
-  "item.gmnh.arcane_prospector": "Arcane Prospector"
+  "item.gmnh.arcane_prospector": "Arcane Prospector",
+  "item.prospector.mode.magic_ores": "Magic Ore Veins",
+  "ore_vein.gmnh.orichalcum_vein": "Orichalcum Vein",
+  "ore_vein.gmnh.adamant_vein": "Adamant Vein",
+  "ore_vein.gmnh.mithril_vein": "Mithril Vein",
+  "gmnh.map.button.magic_veins": "Magic Veins Layer",
+  "gmnh.map.button.magic_veins.tip": "Magic Veins Layer: %s",
+  "gmnh.map.state.on": "ON",
+  "gmnh.map.state.off": "OFF",
+  "gmnh.map.magic_vein": "Magic Vein: %s",
+  "gmnh.map.tooltip.contains": "Minerals in this 3x3 area:",
+  "gmnh.map.rune.unlocked_tip": "Unlocked Star Rune"
 }

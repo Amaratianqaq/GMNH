@@ -1,0 +1,51 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "MIT"
+
+[[mods]]
+modId = "gmnh_addon"
+version = "0.1.0"
+displayName = "GMNH Addon"
+authors = "GMNH"
+description = "GMNH 魔法金属探矿模式、星髓符文探矿屏与 FTB Chunks 矿脉图标接管（Java addon）。"
+
+[[mixins]]
+config = "gmnh_addon.mixins.json"
+
+[[accessTransformers]]
+file = "META-INF/accesstransformer.cfg"
+
+[[dependencies.gmnh_addon]]
+    modId = "neoforge"
+    type = "required"
+    versionRange = "[21.1.268,)"
+    ordering = "NONE"
+    side = "BOTH"
+
+[[dependencies.gmnh_addon]]
+    modId = "minecraft"
+    type = "required"
+    versionRange = "[1.21.1, 1.21.2)"
+    ordering = "NONE"
+    side = "BOTH"
+
+[[dependencies.gmnh_addon]]
+    modId = "gtceu"
+    type = "required"
+    versionRange = "[8.0.0,)"
+    ordering = "AFTER"
+    side = "BOTH"
+
+[[dependencies.gmnh_addon]]
+    modId = "ftbchunks"
+    type = "required"
+    versionRange = "[2101.1.25,)"
+    ordering = "AFTER"
+    side = "BOTH"
+
+[[dependencies.gmnh_addon]]
+    modId = "ftblibrary"
+    type = "required"
+    versionRange = "[2101.1.41,)"
+    ordering = "AFTER"
+    side = "BOTH"

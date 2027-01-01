@@ -7,5 +7,16 @@
   "item.gmnh.grace_ingot_sc1": "神赐金属锭 · SC1",
   "recipe_type.gtceu.gmnh_grace_refining": "炉泪精炼",
   "item.gmnh.structure_detector": "结构检测工具",
-  "item.gmnh.arcane_prospector": "魔法探矿仪"
+  "item.gmnh.arcane_prospector": "魔法探矿仪",
+  "item.prospector.mode.magic_ores": "魔法金属矿脉",
+  "ore_vein.gmnh.orichalcum_vein": "山铜矿脉",
+  "ore_vein.gmnh.adamant_vein": "精金矿脉",
+  "ore_vein.gmnh.mithril_vein": "秘银矿脉",
+  "gmnh.map.button.magic_veins": "魔法矿脉图层",
+  "gmnh.map.button.magic_veins.tip": "魔法矿脉图层：%s",
+  "gmnh.map.state.on": "开",
+  "gmnh.map.state.off": "关",
+  "gmnh.map.magic_vein": "魔法矿脉：%s",
+  "gmnh.map.tooltip.contains": "3×3 区块内矿物：",
+  "gmnh.map.rune.unlocked_tip": "已解锁的星髓符文"
 }

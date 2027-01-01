@@ -1,4 +1,5 @@
 target/
+gmnh-addon/build/
 data/
 !gmnh-modpack/kubejs/data/
 !gmnh-modpack/kubejs/data/**

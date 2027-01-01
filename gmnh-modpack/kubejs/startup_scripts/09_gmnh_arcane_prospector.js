@@ -1,13 +1,15 @@
 // GMNH · 魔法探矿仪（星髓符文扫描器）
-// 2027-01-01: 改成 GTCEu ComponentItem + ProspectorScannerBehavior → 与 GTCEu「探矿仪」相同的 ModularUI 探矿屏
-//（原 KubeJS 普通物品只有右键聊天提示，没有可视化 UI）。
-// 右键（潜行切换模式）行为由 ProspectorScannerBehavior 提供；星髓符文的屏幕内连线逻辑下一轮接入。
+// 2027-01-01: 改成 GTCEu ComponentItem + ProspectorScannerBehavior → 与 GTCEu「探矿仪」相同的 ModularUI 探矿屏。
+// 2027-01-02: 探矿模式换成 Java addon 的 MagicOreMode（gmnh-addon）：
+//   - 只匹配 gtceu:orichalcum / adamant / mithril 的矿石方块；
+//   - 普通 ORE 模式已由 addon mixin 过滤这三种魔法金属；
+//   - 屏幕内符文连线 / 解锁 / FTB 地图图标都由 addon 接管（旧 KubeJS 9-bit 聊天逻辑已删除）。
 StartupEvents.registry('item', event => {
     const $ComponentItem = Java.loadClass('com.gregtechceu.gtceu.api.item.ComponentItem')
     const $ItemProperties = Java.loadClass('net.minecraft.world.item.Item$Properties')
     const $Rarity = Java.loadClass('net.minecraft.world.item.Rarity')
     const $PSB = Java.loadClass('com.gregtechceu.gtceu.common.item.behavior.ProspectorScannerBehavior')
-    const $PM = Java.loadClass('com.gregtechceu.gtceu.api.item.component.prospector.ProspectorMode')
+    const $MagicOreMode = Java.loadClass('gmnh.addon.MagicOreMode')
     const $ElectricStats = Java.loadClass('com.gregtechceu.gtceu.api.item.component.ElectricStats')
     const $GTValues = Java.loadClass('com.gregtechceu.gtceu.api.GTValues')
 
@@ -16,7 +18,7 @@ StartupEvents.registry('item', event => {
         let it = new $ComponentItem(props)
         it.attachComponents(
             $ElectricStats.createElectricItem(100000, $GTValues.LV),
-            new $PSB(2, 8, $PM.ORE)
+            new $PSB(2, 8, $MagicOreMode.INSTANCE)
         )
         return it
     })

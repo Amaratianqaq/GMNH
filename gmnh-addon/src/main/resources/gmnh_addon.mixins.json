@@ -1,0 +1,19 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "gmnh.addon.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "OreModeScanMixin",
+    "ProspectorMapHandlerMixin",
+    "FTBChunksRendererMixin",
+    "GTClientCacheMixin"
+  ],
+  "client": [
+    "ProspectorMapTextureMixin",
+    "LargeMapScreenMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
