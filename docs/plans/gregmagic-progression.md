@@ -350,5 +350,5 @@ FTB Quests 建议一章一主链，再加分支“失败记录”：
   - 扫描进度 →「9 个 chunk 都扫过」→ 自动置 `unlocked=true`（持久化到 `SavedData` 或 KubeJS persistent data）。
   - 地图层：**2027-01-01 主创选定 FTB Chunks**（已装 ftb-chunks-neoforge 2101.1.25）。
   - 矿脉图标：GTCEu 8.0 自带 FTB Chunks 集成（OreVeinIcon / MapIconEvent），用 GTCEu 探矿器扫描后即出现（layer `ore_veins`）。
-  - 星髓符文：已实现 `gmnh_star_runes.js`（server：8 模板/按种子布点/魔法探矿仪扫 9 格解锁/存档持久化/同步）+ `gmnh_star_runes_client.js`（MapIconEvent → SimpleMapIcon），物品 `gmnh:arcane_prospector` 魔法探矿仪 + `textures/map/rune_0..7.png`。详见 `2027-01-01-star-runes-ftbchunks.md`。
-  - 世界生成：不强制真实矿脉形状，只在若干已有矿脉位置上做「节点」标记并连线成符文。
+  - 星髓符文（2027-01-02 重做，旧 `gmnh_star_runes.js`/`gmnh_star_runes_client.js` 已删）：由自研 `gmnh-addon` 接管。探矿屏内每个完整 3×3 魔法矿脉格按 8 模板连线（`GmnhRuneOverlay`）；魔法探矿仪扫完该格 9 个 chunk 且含魔法矿 → `GmnhRuneData`（世界存档 `gmnh_star_runes_v2.dat`）解锁 → 屏幕内 2.6s 庆祝后消失 → FTB Chunks 地图中心出现 `GmnhRuneMapIcon`（沿用 `textures/map/rune_0..7.png`）。详见 `2027-01-01-star-runes-ftbchunks.md` §9 与 `gmnh-addon/README.md`。
+  - 世界生成：不强制真实矿脉形状；每条 GT 魔法矿脉占一个 3×3 chunk 格（`gmnh_magic_veins.js` 用 veined 生成器，覆盖整格），符文节点取该格 chunk 中心、按模板连线成符文。普通 GT 矿脉显示已规整为 3×3 中心 + 最高含量单图标 + tooltip 全部矿物；魔法矿脉独立 `show_magic_veins` 图层/按钮。

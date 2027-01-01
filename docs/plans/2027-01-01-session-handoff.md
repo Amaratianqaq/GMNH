@@ -88,3 +88,44 @@
 - 该工作区 3 个会话（zstd 多帧）：`C:\Users\lenovo\.dsh\sessions\--F-GMNH--\`；解压脚本 `F:\GMNH\.tmp_ref\decompress_session_frames.mjs`（Node 按 zstd magic 切帧，流式会失败）。
 - 已解压：`.tmp_ref\session_72df.jsonl`（第一会话 67MB）、`session_a45a.jsonl`、`session_3d47.jsonl`（当前）。
 - 解压后搜关键字可找回此前设定（例如 "Orichalcum" 在第 1 会话 turn 64 提案 → 其后用户回复确认）。
+
+
+## 7. 2027-01-02 接手完成：顺序 1–3 项（最新）
+
+> 详细记录见 `docs/plans/2027-01-01-star-runes-ftbchunks.md` §9、`docs/design/magic-metals.md` §9、`gmnh-addon/README.md`。
+
+### 新状态
+
+- 新增自研 Java addon `gmnh-addon/`（modId `gmnh_addon`，0.1.0，NeoForge 21.1.268 / Java 21 / Mixin 6 个）。
+  - 构建：`pwsh -File F:\GMNH\gmnh-addon\build.ps1 -DeployToPack -Install`（javac 直编；会把 GTCEu jarjar 的 ModularUI/Registrate/Configuration 解到 `gmnh-addon/build/jarjar` 供编译）。
+  - 产物：`gmnh-modpack/addon/gmnh-addon-0.1.0.jar`（入库）并拷到实例 `mods\gmnh-addon-0.1.0.jar`。自研 addon 不进 `mods.lock.json`（第三方仍 21 个）。
+  - `ProspectorMode` 构造器包级私有：运行时用 `META-INF/accesstransformer.cfg` 放宽 + 编译用 `src/main/java-stub` 同名 public 构造器 stub（**stub 不打包**）。
+- **任务 1 完成**：`gmnh.addon.MagicOreMode` 只扫三种魔法矿；普通 ORE 由 `OreModeScanMixin` 换过滤版 `GmnhOreFilter`；`GTClientCacheMixin`/`FTBChunksRendererMixin` 把魔法矿脉挡在普通 ore_veins 发现/缓存/地图外。`09` 脚本改用 `MagicOreMode.INSTANCE`。
+- **任务 2 完成**：屏幕内 3×3 魔法矿脉格连线（8 模板，`GmnhRuneOverlay` 画在 `ProspectorMapTexture.draw` 末尾）；9 chunk 扫描 + 有矿 → `GmnhRuneData` SavedData 解锁 → `GmnhRuneCelebratePayload` 2.6s 庆祝 → 屏幕消失；`gmnh_addon:map_sync` 同步已解锁符文 + 玩家发现魔法脉；FTB 地图 `GmnhRuneMapIcon`。旧 `gmnh_star_runes.js` / `gmnh_star_runes_client.js` 已删；`gmnh:rune_sync` 废；图层按钮对齐挪到新 `client_scripts/gmnh_map_layers_client.js`。
+- **任务 3 完成**：`GmnhOreVeinIcon extends OreVeinIcon`（`getPos` 3×3 中心 / `getIconScale` / `draw` 最高含量单图标 / `addTooltip` 全部矿物去重列表）；魔法矿脉按玩家发现存 NBT + `GmnhMagicVeinIcon`，独立 `show_magic_veins` 客户端配置与 `LargeMapScreenMixin` 按钮（不注册进 GTCEu `ButtonState`，所以不与 ore_veins 互斥）。
+- **重大修正：旧矿脉注册从未生效**。GTCEu 8.0 的 `ore_vein` 是 data pack registry，旧 `GTCEuStartupEvents.registry('gtceu:ore_vein', …)` 回调不触发（但 startup 仍 0 errors）。现改为 `server_scripts/gmnh_magic_veins.js` 的 `ServerEvents.registry('gtceu:ore_vein', event => event.create(...))`。`/reload` 只生成定义到下次 registry load，当前 ServerLevel 要**重启**才看得到（最终启动日志 `gmnh vein definitions=3`）。
+- **矿脉生成器换 veined**：旧 `StandardVeinGenerator.withMaterial` 在 8.0.0-SNAPSHOT codec NPE（`ext.block is null`）且 cluster 40–44 实测只占 ~2×2 chunk；现用 GT 铜/铁同款 `veinedVeinGenerator`（cluster 40/42/44、density 1.0、阈值同铜铁），Rhino 重载歧义由 Java `GmnhOreVeinFactory.configureVeined` 处理。实测新区域 21 条魔法脉、多数 3×3 格 9/9 chunk 有矿。
+
+### 最终冒烟（2027-01-02 22:26 启动，最终 jar 已同步）
+
+- `Loaded 10/10 startup … 0 errors`、`4/4 client … 0 errors`、`4/4 server … 0 errors`；addon `initialized` / `client map hooks registered`；server 注册 3 条 `gmnh:*_vein (veined, …)`；无 mixin invalid injection。
+- 冒烟探针（临时 KubeJS，已从实例删除）：`gmnh vein definitions=3`；24×24 chunk 新区域 `magic veins=21`（另一个 24×24 取样含三种金属）；`ORE-mode magic leak = 0`；实际 `MagicOreMode.scan` 解锁覆盖 8 种符文模板；累计测试档 `runes=21 magicVeins=27`。
+- CUA 少量实开客户端：普通探矿仪屏幕侧栏无魔法金属；新格 597,606 打开魔法探矿仪屏幕 → 自动扫描 → 解锁 `星髓符文·反角`；已解锁格再开 → 符文隐藏；FTB 大地图可开且左侧新增符文按钮可见；无 addon 报错。
+- 测试档 `新的世界` 留有远区块解锁记录（21 符文/27 魔法脉），玩家已传回 `12.5 118 186.5`；要干净验收新世界可删 `gmnh_star_runes_v2.dat` + 玩家 `gmnh_magic_v2` 或开新档。
+- 主创需实机看的观感项列在 `gmnh-addon/README.md` 末尾。
+
+### 下一步（按主创顺序第 4 项，未做）
+
+1. 魔法金属低产加工链（粗矿 / 粉碎含杂矿 → 锭低比例，选矿略提但仍紧；别在验证前先写配方）。
+2. 地表指示矿苗（`gmnh:<metal>_ore_indicator` 等 + surfaceIndicatorGenerator，注意 veined/indicator codec）。
+3. T1 月球（Ad Astra `ad_astra:moon`）：月银/月金/陨星金；坠星（后期大量来源）。
+
+### 新增坑（Important）
+
+- GTCEu 8.0 `ore_vein` 不是 RegisterEvent 注册表：只能用 `ServerEvents.registry('gtceu:ore_vein', …)`（或 `GTCEuServerEvents.oreVeins(event => event.modify/add…)` 但 `/reload`/启动时机未完全验证）；改定义后重启游戏才看得到。
+- `StandardVeinGenerator.withMaterial(...)` 在当前 8.0.0-SNAPSHOT 的 datapack codec 编码 NPE `ext.block is null`；`withBlock(() => …)` 可绕但 deepBlock 被设为同一方块且只覆盖约 2×2 chunk。GT 原版铜/铁脉用 `veinedVeinGenerator`（KJS 配置见 `gmnh_magic_veins.js`）。
+- Rhino 对 `VeinedVeinGenerator.oreBlock(Material,int)/(BlockState,int)`、`VeinBlockDefinition(Material,int)/(List,int)` 都报重载 ambiguous；放到 Java helper（`GmnhOreVeinFactory`）里调。
+- KubeJS `GTMaterials.get(...)` 不存在（`GTMaterials` 绑定的是 Java 类，只有静态字段；`get` 是旧视频/1.20 记忆）；取材质用 `GTRegistries.MATERIALS.get(ResourceLocation)`。
+- `/reload` 会给 `KubeJS Server` 产生大量 `duplicate loot table` ERROR（已有现象，不是本轮引入）；最终启动日志没有这些。
+- `gtceu.yaml` 的 `oreVeinRandomOffset: 12` 是方块偏移，`vein.center()` 可在原点 chunk 内偏移 ±12；普通矿脉新图标已改用 `originChunk` 中心，别再用 `vein.center()` 当 3×3 正中。
+- 临时 KubeJS probe 不要留在实例 `kubejs/server_scripts`：`/reload` 会重复执行旧脚本并长时间卡服务器线程（本次冒烟踩过）。

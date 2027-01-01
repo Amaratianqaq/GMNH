@@ -144,3 +144,54 @@
   `ConfigScreenSettings.<clinit>` → `Features.ENABLE_PROFILES$delegate is null` NPE。已把该 jar 改名 `.jar.disabled` 临时禁用，
   其 config 已从备份恢复。要恢复：把 `.disabled` 去掉（但会再崩，需换版本/问作者）。
 - 偶发 `FMLConfig ... getBoolConfigValue(...) is null` 启动崩溃（fml.toml 时序问题）：重试启动即可（删 fml.toml 也会重建）。
+
+
+## 9. 2027-01-02：Java addon `gmnh-addon 0.1.0` 完成顺序 1–3 项
+
+> 代码/构建说明见 [`gmnh-addon/README.md`](../../gmnh-addon/README.md)；jar 为 `gmnh-modpack/addon/gmnh-addon-0.1.0.jar`（实例 `mods\` 同文件）。
+> 自研 addon 不写入第三方 `mods.lock.json`（仍 21 个第三方 mod）。
+
+### 9.1 本轮改动
+
+1. **魔法金属只能被魔法探矿仪探到**
+   - `gmnh.addon.MagicOreMode extends ProspectorMode<Either<Material, BlockState>>`，只匹配 `gtceu:orichalcum / adamant / mithril` 的矿石方块；`09_gmnh_arcane_prospector.js` 的 `ProspectorScannerBehavior(2, 8, MagicOreMode.INSTANCE)`。
+   - `OreModeScanMixin` 注入 GTCEu `ProspectorMode$1.scan` 的 HEAD 并 cancel，改跑 `GmnhOreFilter.scan`（同一 ORE 实例，仍保留 `mode == ProspectorMode.ORE` 判定）。普通探矿屏不再显示魔法矿。
+   - `GTClientCacheMixin` 让魔法矿脉不进入普通 per-player 矿脉缓存（无普通地图图标、无“发现矿脉”聊天）；`FTBChunksRendererMixin.addMarker` 也拒绝魔法矿脉进入 `ore_veins` 表。普通探矿仪右键魔法矿/地表岩的 `SPacketProspectOre` 路径同样被这两个过滤器挡住。
+   - 为解决 `ProspectorMode` 包级私有构造器：`META-INF/accesstransformer.cfg` 放宽构造器 + `src/main/java-stub` 编译用 stub（stub 不打包）。
+2. **探矿仪屏幕内 3×3 矿脉节点连成星髓符文**（取代旧 9-bit 聊天进度）
+   - `GmnhMagicTracker.onChunkScanned` 在 `ProspectorMapHandlerMixin` 的 ThreadLocal 玩家上下文里记录：每个 3×3 魔法矿脉格（中心 chunk = GT 原点 chunk）的 9-bit 扫描 mask + 材质计数，存 `ServerPlayer.getPersistentData()` 的 `gmnh_magic_v2`。
+   - 用魔法探矿仪扫完某魔法矿脉格 **全部 9 个 chunk 且存在魔法矿** → 解锁写入 `GmnhRuneData`（overworld `data/gmnh_star_runes_v2.dat`）→ 聊天 `✦ 星髓符文·… 完整苏醒！` → `GmnhRuneCelebratePayload` 给解锁者 + `GmnhMapSyncPayload` 广播所有在线玩家。
+   - 客户端 `ProspectorMapTextureMixin` 在 `updateTexture` TAIL 标记每格 `scanned/hasMagic`，在 `draw` TAIL 用 `GmnhRuneOverlay` 画 8 模板连线：节点按已扫 chunk 逐个点亮，模板节点齐全显示完整符文；解锁后保留 `CELEBRATE_MS = 2600ms` 庆祝态，之后该格符文从屏幕消失。模板 id 由中心 chunk 坐标确定性哈希分配（`RuneTemplates.templateId`）。
+   - 解锁状态经 `gmnh_addon:map_sync` 同步；FTB Chunks 大地图/小地图在 `originChunk*16+8.5` 处加 `GmnhRuneMapIcon`（沿用 `gmnh:textures/map/rune_0..7.png`，IconScale 大地图 5 / 小地图 1）。
+   - 旧 `server_scripts/gmnh_star_runes.js`、`client_scripts/gmnh_star_runes_client.js` 已删除；`gmnh:rune_sync` 旧 KJS 通道不再使用。原 client 脚本里唯一还需要的是 GTCEu 图层按钮状态对齐，已挪到新 `client_scripts/gmnh_map_layers_client.js`。
+3. **普通 GT 矿脉规整 + 魔法矿脉独立图层/按钮**
+   - `GmnhOreVeinIcon extends OreVeinIcon`，由 `FTBChunksRendererMixin` 对 `new OreVeinIcon(...)` 的 `@Redirect` 替换：`getPos` = `originChunk`（3×3 chunk 中心）方块中心；`getIconScale` = `oreIconSize/8`（大地图）/1（小地图）；`getMaterial` 取 `getAllMaterials().get(0)`（GTCEu 已按权重降序）；`draw` 只画该最高含量矿物的 raw-ore 图标；`addTooltip` 列出 3×3 矿脉全部矿物种类（LinkedHashSet 去重，前缀沿用 `oreNamePrefix`）。
+   - 魔法矿脉：`MagicOreMode.scan` → `GmnhMagicTracker` 按玩家记录发现格与 3 种金属计数；`GmnhMagicVeinIcon` 在 3×3 中心画含量最高魔法金属，悬浮列出各金属探测计数。
+   - **独立开关**：`GmnhConfig`（`gmnh_addon-client.toml` 的 `show_magic_veins`，默认 true）控制魔法矿脉 + 符文图标；`LargeMapScreenMixin` 在 GTCEu 的 3 个按钮（ore_veins/bedrock_fluids/hide_depleted）下方追加 SimpleButton（`gmnh:textures/map/rune_0.png` 图标）。**未**注册到 GTCEu `ButtonState`——因为 `ButtonState.toggleButton` 会互斥关掉其他按钮；GMNH 独立切换，可与 `ore_veins` 同时开。
+   - 客户端 icon 列表按 `GmnhClientState.version()` 缓存；小地图每帧事件不再重复 new 对象。
+
+### 9.2 关键发现：旧魔法矿脉注册其实从未生效（已修）
+
+- GTCEu 8.0 把 `ore_vein` 做成 **data pack registry**（`GTRegistries.Keys.ORE_VEIN`，`CommonProxy` 的 `dataPackRegistry`），不走 startup 的 `RegisterEvent`。
+  旧 `10_gmnh_magic_metals.js` 的 `GTCEuStartupEvents.registry('gtceu:ore_vein', …)` 回调**从未触发**：startup 仍 10/10 0 errors，但运行时 registry `keySet()` 里 `gmnh:` 定义数 = **0**，当然也没生成过魔法矿脉。
+- 正确入口：**server 脚本** `ServerEvents.registry('gtceu:ore_vein', event => { event.create('gmnh:...').… })`（KubeJS 的 data pack registry 事件，GTCEu `registerServerRegistries` 注册了 codec+类）。定义已挪到 `server_scripts/gmnh_magic_veins.js`，startup 10 只留材质。
+  - `/reload` 能触发 KJS 注册事件写出定义，但当前 `ServerLevel.registryAccess()` 不会换 registry；**必须重启**后定义才真正进 registry（重启后冒烟 `definitions=3`）。
+- **StandardVeinGenerator.withMaterial codec bug**：GTCEu 8.0.0-SNAPSHOT 的 `CODEC_SEPARATE` 编码读 `ext.block.get()`/`ext.deepBlock.get()`/`ext.netherBlock.get()`，而 `withMaterial` 只填 `blocks`，KJS data pack 序列化时 NPE `ext.block is null`。`withBlock(() => …)` 能绕过该 bug 但 `withBlock` 同时把 block/deepBlock 设为同一方块；而且实测 Standard 生成器 cluster 40–44 只在原点附近 ~2×2 chunk 成矿，不能覆盖完整 3×3。
+- **最终改用 `veinedVeinGenerator`**（GT 内置铜/铁同款）：`radius = clusterSize/2` 块，cluster 40/42/44、density 1.0、`veininessThreshold 0.01 / maxRichnessThreshold 0.175 / minRichness 0.7 / maxRichness 1.0 / edgeRoundoffBegin 3 / maxEdgeRoundoff 0.1`（同铜/铁）。`heightRangeUniform` 在 veined 前调用，builder 自动写 minY/maxY。Rhino 对 `oreBlock(Material,int)`/`oreBlock(BlockState,int)` 和 `VeinBlockDefinition` 构造都报 ambiguous → 用 Java `GmnhOreVeinFactory.configureVeined(g, name)` 设置（`oreBlock(material,1)` 在 Java 中无歧义；codec 的 material 分支在 GT 内置矿脉里已验证可用）。
+- 由此得到：T0 三条脉定义存在且真实生成；24×24 chunk 新区域取样得 21 条魔法脉；veined 下多数格 9/9 chunk 有矿（例：格 483,483 的 9 chunk 计数全非零，或有边缘格个别 chunk 为 0，取决于噪声边缘），覆盖明显优于 Standard。
+
+### 9.3 冒烟验证（纯文本 + 少量 CUA 实开屏幕）
+
+- 最终启动：`Loaded 10/10 KubeJS startup scripts … 0 errors`、`Loaded 4/4 KubeJS client scripts … 0 errors`、`Loaded 4/4 KubeJS server scripts … 0 errors`；addon 日志 `initialized` / `client map hooks registered`；无 mixin invalid injection。
+- 服务端 registry：`gmnh vein definitions=3`（`gmnh:orichalcum_vein` / `adamant_vein` / `mithril_vein`，材质 `gtceu:` 命名空间）；server 脚本注册日志 3 条。
+- 生成/分布冒烟（临时 KubeJS probe，实例外不留）：在全新 24×24 chunk 区域（460–483）查询 `ServerCache.getNearbyVeins` 得 `magic veins=21`（后一次重载扩到 23），三种金属都出现；逐 chunk 用 `MagicOreMode.scan` 计数，多格 9/9 chunk 有矿；同一批 chunk 用真实 `ProspectorMode.ORE.scan` 过滤版得到 `ORE-mode magic leak = 0`。
+- 符文解锁：上述魔法格中有效矿的（`total>0` 且 9 个 chunk 均扫描）全部解锁，解锁日志覆盖 8 种模板（十字/方环/交叉/王/角/反角/弓/二）；最终测试档累计 `runes=21 magicVeins=27`（含后续实开屏幕的 1 个新格 597,606 · 反角）。探测均为临时 KubeJS 驱动实际 `MagicOreMode.scan` + `GmnhMagicTracker`，不是只调 UI 假数据。
+- 实开客户端（CUA 少量）：普通探矿仪（非魔法物品/普通模式）右键打开的屏幕侧栏只列黄铜矿/黄铁矿/…，**没有** Orichalcum/Adamant/Mithril（ORE 过滤生效）；在解锁格打开魔法探矿仪屏幕，显示 Orichalcum 橙色矿点、侧栏仅 Orichalcum、符文已隐藏；在未解锁的新格（中心 chunk 597,606）打开魔法探矿仪屏幕，自动扫描后服务端日志解锁 `星髓符文·反角 cell=(originChunk 597, 606)` 并同步；FTB 大地图正常打开、左侧可见新增符文按钮、无 addon 报错。客户端 celebration 帧因截图时机未捕获全貌，留给主创观感验收。
+- 测试档状态：世界 `新的世界` 被冒烟写入 21 个已解锁符文 / 27 条玩家已知魔法脉（远区块 300–600 附近）；玩家已传回原出生点附近 `12.5 118 186.5`。如需干净验收新世界，删 `saves/新的世界/.../gmnh_star_runes_v2.dat` 与玩家 `gmnh_magic_v2` 即可（或开新档）。
+
+### 9.4 下一步（顺序 4，未做）
+
+- 低产加工链：粗矿/粉碎含杂矿 → 锭低比例（粗矿/产物比例低；选矿略提但仍紧）；
+- 地表指示矿苗（`gmnh:<metal>_ore_indicator` 等 + surfaceIndicatorGenerator；注意 veined 生成器与 indicator 都按 codec 序列化）；
+- T1 月球（`ad_astra:moon`，月银/月金/陨星金）与坠星（后期大量来源）；
+- 普通矿脉 tooltip 是否要加权重/百分比、魔法符文作用/数值（沿用原设定“暂定”）。

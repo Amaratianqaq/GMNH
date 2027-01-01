@@ -49,7 +49,7 @@
 
 - **分布覆盖整个 3×3 区块**：矿脉本体要占据完整的 3×3 chunk（不能只集中在中心一小块）。
 - **保持 GT 风格的高密度生成**（2027-01-01 主创补充）：**不**用稀疏矿脉；矿脉照样密、照样大（对照 GT 铜/铁：clusterSize 40–52、density 1.0），**低产完全靠「粗矿和产物的比例低」间接达成**（矿多但每个矿出得极少）。
-- 对应实现：`10_gmnh_magic_metals.js` 三条脉改高密度：山铜 weight30/cluster44/density1.0、精金 18/42/1.0、秘银 10/40/1.0；weight 逐级下降保持稀有度梯度。
+- 对应实现（2027-01-02 更新）：材质在 `startup_scripts/10_gmnh_magic_metals.js`；三条脉定义在 `server_scripts/gmnh_magic_veins.js`（GTCEu 8.0 的 `ore_vein` 是 data pack registry，必须走 `ServerEvents.registry('gtceu:ore_vein', …)`；旧 startup registry 写法从未生效）。生成器用 GT 铜/铁同款 `veinedVeinGenerator`（`radius = clusterSize/2` 块，覆盖完整 3×3 区块），山铜 weight30/cluster44/density1.0、精金 18/42/1.0、秘银 10/40/1.0；weight 逐级下降保持稀有度梯度。详见 `docs/plans/2027-01-01-star-runes-ftbchunks.md` §9。
 - **产量天生很低**：大多数魔法金属以**游离态**存在于矿石中 → 粗矿 / 产物的比例很低，直接挖矿的产量不会高。
 - **选矿处理可提升一点，但仍捉襟见肘**：经过一定的矿物处理流程（粉碎/洗矿/离心等）能提升回收，但总量仍偏紧。
 - **后期靠「坠星」大量获取**（坠星是后期主要/大量来源；具体形态与阶段待定）。
@@ -79,3 +79,12 @@
 
 - 星髓符文（8 种 3×3 符文解锁 + FTB Chunks 标记）：`docs/plans/2027-01-01-star-runes-ftbchunks.md`
 - 进度/章节总设定：`docs/plans/gregmagic-progression.md`（G4 魔导金属段落）
+
+## 9. 2027-01-02 实现/验证状态
+
+- **材质**：T0 三材质 `gtceu:orichalcum` / `gtceu:adamant` / `gtceu:mithril` 已注册（`.ingot().ore()` + plate/rod/long rod/bolt 等 flags；`startup_scripts/10_gmnh_magic_metals.js` 只保留材质部分）。启动日志 `Loaded 10/10 startup scripts 0 errors`；探针确认 `GTRegistries.MATERIALS` 含 `gtceu:orichalcum`。
+- **矿脉定义**：`server_scripts/gmnh_magic_veins.js` 用 `ServerEvents.registry('gtceu:ore_vein', …)` + `veinedVeinGenerator` 注册 `gmnh:orichalcum_vein` / `gmnh:adamant_vein` / `gmnh:mithril_vein`，深板岩层、主世界、Y 范围与 weight/cluster/density 按 §4。最终启动日志 `gmnh vein definitions=3`、三行 `registered magic ore vein … (veined, …)`，服务端加载 0 errors。
+- **真实生成**：24×24 全新 chunk 冒烟区域查询 GT `ServerCache.getNearbyVeins` 得 21 条魔法脉，三种金属均出现；逐 chunk 扫描确认多数 3×3 格 9/9 chunk 有矿，格总量从数百到数千块不等（veined 高密度，与铜/铁同源参数）。旧 `StandardVeinGenerator` cluster 40–44 实测只覆盖原点约 2×2 chunk，且 `withMaterial` codec 在 GTCEu 8.0.0-SNAPSHOT 有 NPE，已弃用。
+- **探测隔离**：魔法矿只被 `gmnh:arcane_prospector` 的 `MagicOreMode` 扫到；普通 `ProspectorMode.ORE` 已由 addon mixin 过滤（冒烟 `ORE-mode magic leak=0`；普通探矿屏侧栏无三魔法金属），普通矿脉发现缓存/聊天/地图也过滤魔法矿脉。
+- **符文/地图**：魔法探矿仪屏幕内 3×3 格连线、9 chunk 解锁、世界存档 `gmnh_star_runes_v2.dat`、FTB 地图符文标记与独立 `show_magic_veins` 图层/按钮已完成；普通 GT 矿脉统一为 3×3 中心、最高含量单一图标、tooltip 列全部矿物。详见 `docs/plans/2027-01-01-star-runes-ftbchunks.md` §9 与 `gmnh-addon/README.md`。
+- **仍未做（按主创顺序 4）**：低产加工链（粗矿/粉碎含杂矿 → 锭低比例；选矿略提但仍紧）、地表指示矿苗、T1 月球（`ad_astra:moon`，月银/月金/陨星金）、坠星。矿脉本体仍按“高密度”生成，低产靠后续加工比例实现；当前未注册对应配方/矿苗。
