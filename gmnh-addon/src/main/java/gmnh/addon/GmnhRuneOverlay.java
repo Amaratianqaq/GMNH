@@ -7,9 +7,10 @@ import net.minecraft.world.level.ChunkPos;
 /**
  * Client-side rune drawing on the arcane prospector map.
  *
- * <p>Screen map covers 5x5 chunks (radius 2). A magic vein's 3x3 chunk cell is completely
- * visible when its origin (the middle chunk, coords multiples of 3) is within +-1 chunk
- * of the player chunk. Template nodes sit at the selected chunk centers; a node is revealed
+ * <p>The screen map covers a (2*chunkRadius-1) square of chunks (currently chunkRadius 4
+ * = 7x7 after the arcane prospector scan range was increased). A magic vein's 3x3 chunk cell
+ * is completely visible when its origin (the middle chunk, coords multiples of 3) is within
+ * +-(chunkRadius-2) chunks of the player chunk. Template nodes sit at the selected chunk centers; a node is revealed
  * once that chunk has been scanned, edges connect revealed nodes. When every template node
  * is revealed the complete rune is shown. Once the server unlocks the rune it stays visible
  * for a short celebration, then disappears from the screen (the FTB map marker remains).</p>

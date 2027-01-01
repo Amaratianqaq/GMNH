@@ -154,7 +154,7 @@
 ### 9.1 本轮改动
 
 1. **魔法金属只能被魔法探矿仪探到**
-   - `gmnh.addon.MagicOreMode extends ProspectorMode<Either<Material, BlockState>>`，只匹配 `gtceu:orichalcum / adamant / mithril` 的矿石方块；`09_gmnh_arcane_prospector.js` 的 `ProspectorScannerBehavior(2, 8, MagicOreMode.INSTANCE)`。
+   - `gmnh.addon.MagicOreMode extends ProspectorMode<Either<Material, BlockState>>`，只匹配 `gtceu:orichalcum / adamant / mithril` 的矿石方块；`09_gmnh_arcane_prospector.js` 的 `ProspectorScannerBehavior(3, 8, MagicOreMode.INSTANCE)`（2027-01-02 从第一参 2 调大到 3：内部 radius=参数+1=4，屏幕 5×5 → 7×7 chunk，共 49 chunk；符文 overlay 按 `chunkRadius` 动态适配）。
    - `OreModeScanMixin` 注入 GTCEu `ProspectorMode$1.scan` 的 HEAD 并 cancel，改跑 `GmnhOreFilter.scan`（同一 ORE 实例，仍保留 `mode == ProspectorMode.ORE` 判定）。普通探矿屏不再显示魔法矿。
    - `GTClientCacheMixin` 让魔法矿脉不进入普通 per-player 矿脉缓存（无普通地图图标、无“发现矿脉”聊天）；`FTBChunksRendererMixin.addMarker` 也拒绝魔法矿脉进入 `ore_veins` 表。普通探矿仪右键魔法矿/地表岩的 `SPacketProspectOre` 路径同样被这两个过滤器挡住。
    - 为解决 `ProspectorMode` 包级私有构造器：`META-INF/accesstransformer.cfg` 放宽构造器 + `src/main/java-stub` 编译用 stub（stub 不打包）。

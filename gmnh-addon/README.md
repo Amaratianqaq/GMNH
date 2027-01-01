@@ -10,7 +10,7 @@ GMNH 的**自研 NeoForge Java addon**（modId `gmnh_addon`），补上 KubeJS/R
 
 2. **探矿仪屏幕内的星髓符文**
    - 魔法矿脉占用的 3×3 区块（中心 chunk = 原点 chunk，GT 3 格网格）就是符文格。
-   - 探矿屏 5×5 完整包含该 3×3 时，`GmnhRuneOverlay` 在 `ProspectorMapTexture.draw` 末尾画模板连线；节点按已扫描 chunk 逐个点亮，模板节点齐全时显示完整符文。
+   - 探矿屏当前为 7×7 chunk（`ProspectorScannerBehavior(3, 8, …)` → 内部 radius 4；原 5×5），完整包含该 3×3 时，`GmnhRuneOverlay` 在 `ProspectorMapTexture.draw` 末尾画模板连线；节点按已扫描 chunk 逐个点亮，模板节点齐全时显示完整符文。`GmnhRuneOverlay` 按 `chunkRadius` 动态适配，不写死 5×5。
    - 玩家用魔法探矿仪扫完该 3×3 全部 9 个 chunk 且存在魔法矿 → 服务端解锁并写入世界存档 `data/gmnh_star_runes_v2.dat`（`GmnhRuneData`）→ 客户端保留约 2.6 秒完整符文庆祝，之后屏幕内消失。
    - 解锁后经 `GmnhMapSyncPayload` 同步，FTB Chunks 大地图/小地图在该 3×3 中心显示符文图标（`GmnhRuneMapIcon`，复用 `textures/map/rune_0..7.png`）。
    - 8 模板位掩码沿用旧版：186/495/341/471/79/484/463/455；模板由中心 chunk 坐标确定性哈希分配（`RuneTemplates`）。玩家扫描进度存 `ServerPlayer.getPersistentData()` → `gmnh_magic_v2`。
