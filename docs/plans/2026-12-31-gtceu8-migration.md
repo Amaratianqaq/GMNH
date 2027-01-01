@@ -244,3 +244,25 @@ ailed to add recipe from staging into lookup DB：5 个 gmnh GT 配方（charcoa
 - 已放入实例 mods 并写 `mods.lock.json`（总数 19→20）；README 表加“汉化”行。
 - 实测：启动后生成 `config/i18nupdatemod.json` 并下载 `resourcepacks/Minecraft-Mod-Language-Modpack-Converted-1.21.1.zip`（约 498 KB）；
   `options.txt` 的 resourcePacks 已含该 zip。该包没有 gtceu/lang → 不会覆盖我们的占位符修正。
+
+## 2027-01-01 14:25 检查点11 —— 结构检测无法检测 + 蒸汽总线破坏后 bloom 残留
+
+### 结构检测工具
+- 现象：右键后聊天显示 `[结构检测] 检测失败：TypeError: Cannot find function isValid in object ...PatternState`
+  （日志 14:14:52 有）。
+- 根因：8.0 `isValid()` 在 `PatternState.CheckState` 枚举上，`PatternState` 没有。改成 `checked.getState().isValid()`。
+
+### 蒸汽输入/输出总线破坏后发光残留
+- 根因是 GTCEu 8.0 的已知 bloom bug（open issue #5421）：SafeMode 的 bloom 顶点缓冲只在 chunk 卸载
+  （BloomEventListeners.onChunkUnload → SafeMode.invalidateSectionData）时清；一个 section 里最后一个 emissive 方块
+  被破坏后，重建时不会再 getOrStartBloomBuffer → 不会 bake → 旧 BLOOM_BUFFERS 里的顶点一直残留（发光鬼影）。
+  我们没装 Sodium/Embeddium → 走 SafeMode 路径，正中此 bug。检测：section (22,97,20) 的 section 有 bloom buffer
+  （BLOOM_BUFFERS 共 5 个，hasBuffer=true）。
+- workaround（不改 GT jar）：
+  - server: 新增 `server_scripts/gmnh_bloom_refresh_signal.js`：`BlockEvents.broken` → `player.sendData('gmnh:bloom_refresh', {x,y,z})`。
+  - client: 新增 `client_scripts/gmnh_bloom_refresh.js`：`NetworkEvents.dataReceived('gmnh:bloom_refresh')` →
+    取 `SectionPos.of(x>>4, y>>4, z>>4)` → 移除 `BloomRenderer$SafeMode.BLOOM_BUFFERS`（有则 close）+ BUILDERS/BYTE_BUFFERS/SORT_STATES
+    → `mc.levelRenderer.setSectionDirty(sx,sy,sz)` 重建（section 里还有 emissive 会重新生成 bloom，没有则空）。
+- 实测（探针）：server sendData→client Render thread 收到 "[GMNH] bloom refresh received 22,97,20"；处理后该 section
+  buffer 4→重建回 5，无异常。正常 bloom 不受影响。
+- 备注：依赖 GT 内部类 `com.gregtechceu.gtceu.client.bloom.BloomRenderer$SafeMode` 的公开静态 map；GT 改内部实现时需复核。

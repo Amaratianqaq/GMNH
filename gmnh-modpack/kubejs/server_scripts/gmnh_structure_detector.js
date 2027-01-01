@@ -117,7 +117,8 @@ function sdRunDetection(event, player) {
         }
 
         let checked = machine.checkDefaultStructurePattern()
-        if (checked.isValid()) {
+        // 8.0：isValid() 在 CheckState 枚举上（PatternState.getState().isValid()），PatternState 本身没有。
+        if (checked.getState().isValid()) {
             sdTell(player, '§a[结构检测] 方块排列符合结构要求；等待控制器下一次自检就会成型。')
             return
         }
