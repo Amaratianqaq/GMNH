@@ -1,5 +1,12 @@
 # 更新日志
 
+## 2027-01-02 · GMNH Addon 0.1.0（顺序 1–3 项）
+
+- 新增自研 NeoForge Java addon `gmnh-addon`（`gmnh-modpack/addon/gmnh-addon-0.1.0.jar`）：`MagicOreMode` 魔法金属专属探矿 + 普通 ORE 过滤魔法矿；探矿屏 3×3 矿点按 8 模板连线 → 解锁持久化 → 2.6s 庆祝后消失 → FTB 地图符文标记；普通 GT 矿脉自定义 `GmnhOreVeinIcon`（3×3 中心、最高含量单图标、tooltip 全部矿物）；魔法矿脉独立 `show_magic_veins` 图层与独立地图按钮。
+- 修复魔法矿脉注册从未生效：`ore_vein` 迁到 `server_scripts/gmnh_magic_veins.js` 的 `ServerEvents.registry('gtceu:ore_vein', …)`，生成器换 GT 铜/铁同款 `veinedVeinGenerator`（实测覆盖 3×3 区块）。旧 KubeJS 星髓符文 9-bit 逻辑已删除。
+- 启动 `10/10 startup / 4/4 client / 4/4 server 0 errors`；`gmnh vein definitions=3`；新区块 24×24 取样 21 条魔法脉；普通 ORE 魔法泄漏 0；实开探矿屏解锁新格符文。详见 [`docs/plans/2027-01-01-star-runes-ftbchunks.md`](docs/plans/2027-01-01-star-runes-ftbchunks.md) §9。
+- 未做：低产加工链、地表指示矿苗、T1 月球（`ad_astra:moon`）、坠星。
+
 ## 未发布 · W 轨（W1.1–W1.3，2026-12-17 收工检查点）
 
 - W1.1：[ADR 0002 世界架构](docs/adr/0002-world-map-architecture.md)（俯视32px瓦片、32×32区块、5×5有限世界、REST权威、离线冻结）。

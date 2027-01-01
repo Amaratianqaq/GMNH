@@ -16,8 +16,9 @@
 | 其它基础 mod | AE2 19.2.20、GuideME 21.1.22、JourneyMap 6.0.11、Jade 15.11.0、LDLib2 2.2.52、Configuration 3.1.1、MezzConfig 0.7.6 |
 | 任务/团队/地图 | FTB Quests 2101.1.42、FTB Library 2101.1.41、FTB Teams 2101.1.11、FTB XMod Compat 21.1.15、Architectury API 13.0.12、**FTB Chunks 2101.1.25**（2027-01-01 加，矿脉图标/星髓符文地图标记用） |
 | 血魔法（G3 备料，2026-12-31 装入） | NeoVitae 1.21.1-1.1.64、GeckoLib 4.9.6（neoforge 1.21.1）、Modonomicon 1.21.1-1.124.1（neoforge）；强制依赖已齐，Curios（可选）未装 |
+| 自研 addon（2027-01-02） | **GMNH Addon 0.1.0**（modId `gmnh_addon`，源码 `../gmnh-addon/`，jar `addon/gmnh-addon-0.1.0.jar`）：魔法金属专属探矿模式、探矿屏符文连线/解锁、FTB Chunks 自定义矿脉/符文图标与独立魔法图层按钮 |
 
-实际文件、来源和 SHA-512 在 [mods.lock.json](mods.lock.json)。当前锁定的 mod 数为 **21**；没有把第三方 jar 放进仓库。
+实际文件、来源和 SHA-512 在 [mods.lock.json](mods.lock.json)。当前锁定的第三方 mod 数为 **21**；没有把第三方 jar 放进仓库。**GMNH Addon** 是本仓库自研的第一方 mod，不计入 `mods.lock.json`（jar 随仓库提交，构建方法见 [`gmnh-addon/README.md`](../gmnh-addon/README.md)）。
 
 > 2027-01-01：已迁移到 GTCEu 8.0.0-SNAPSHOT + KubeJS 2101.7.2-build.381（过程与坑见 [迁移清单](../docs/plans/2026-12-31-gtceu8-migration.md)）。
 > 下面的“兼容性踩坑记录”里 7.0.2 时代的条目保留作历史参考；8.0 的变化（`MultiblockPatternBuilder`、方向参数顺序变了、`upwards_facing` 旧存档要改字面 `up`、GT 配方 JSON 要放 type-path 子目录、`IS_FORMED` modelProperty 可以加回、`getMetaMachine()` 已合并进 `block.entity` 等）以迁移清单的检查点为准。
@@ -425,3 +426,15 @@ setblock 31 202 30 gmnh:grace_tower_brick
 - 把本目录 `kubejs/` 与 `ftbquests/quests/` 复制到实例（`ftbquests` → `config/ftbquests/quests`）；
 - 本轮用桌面 `PCL\LatestLaunch.bat` 直接重启游戏；注意 `/reload` 不会加载 startup_scripts，改 03/04 脚本要退出重进世界。
 - NeoForge 安装：由于本机 maven.neoforged.net 超时，使用 BMCLAPI 镜像安装；mod 本身从 Modrinth API 下载并以 SHA-512 记录。
+
+## 2027-01-02：GMNH Addon 0.1.0（魔法探矿 / 星髓符文 / 规整矿脉图标）
+
+按主创确认顺序完成前三项（详见 [`docs/plans/2027-01-01-star-runes-ftbchunks.md`](../docs/plans/2027-01-01-star-runes-ftbchunks.md) §9、[`gmnh-addon/README.md`](../gmnh-addon/README.md)）：
+
+- **魔法金属专属探测**：新 Java addon `gmnh-addon` 注册 `MagicOreMode`（只扫 `gtceu:orichalcum/adamant/mithril` 矿石），并让普通 `ProspectorMode.ORE` 过滤魔法矿；普通矿脉的发现聊天/缓存/`ore_veins` 地图也把魔法矿脉挡在外面。`gmnh:arcane_prospector` 已改用该模式。
+- **探矿屏内星髓符文**：魔法探矿仪屏幕显示魔法金属矿点；完整 3×3 魔法矿脉格按 8 种模板连线，9 个 chunk 全扫且含矿 → 解锁（`gmnh_star_runes_v2.dat` 持久化）→ 屏幕内 2.6 秒庆祝后消失 → FTB Chunks 地图中心出现符文标记。旧 `gmnh_star_runes.js` / `gmnh_star_runes_client.js` 已删除；`gmnh:rune_sync` 废弃。
+- **普通 GT 矿脉规整**：自定义 `GmnhOreVeinIcon` 在 3×3 区块正中央只画含量最高矿物一个图标，鼠标悬浮列出 3×3 区域全部矿物；魔法矿脉用自定义 `GmnhMagicVeinIcon`，与 `ore_veins` **分开**的独立图层 `show_magic_veins`（`config/gmnh_addon-client.toml`），大地图左侧新增独立按钮。
+- **矿脉注册修复**：GTCEu 8.0 的 `ore_vein` 是 data pack registry，旧 `10_gmnh_magic_metals.js` 的 `GTCEuStartupEvents.registry('gtceu:ore_vein', …)` 从未触发（定义 0 条）。定义已移到 `kubejs/server_scripts/gmnh_magic_veins.js` 的 `ServerEvents.registry('gtceu:ore_vein', …)`，生成器改 GT 铜/铁同款 `veinedVeinGenerator`（真实覆盖 3×3 区块）。改后需**重启**才加载新 registry。
+- **实例同步**：把 `addon/gmnh-addon-0.1.0.jar` 拷到实例 `mods/`；`kubejs/` 变更（新 `gmnh_map_layers_client.js`、`gmnh_magic_veins.js`、09/10、语言文件；删旧星髓符文两脚本）同步到实例。
+- **冒烟**：最终启动 `10/10 startup 0 errors`、`4/4 client 0 errors`、`4/4 server 0 errors`；`gmnh vein definitions=3`；24×24 新区块 `magic veins=21`；普通 ORE 模式魔法泄漏 `0`；实开魔法探矿仪屏幕在新区块解锁符文；FTB 地图按钮可见、无 addon 报错。主创需实机验收的观感项见 addon README 末尾。
+- **之后（未做）**：低产加工链（粗矿/粉碎含杂矿→锭低比例、选矿略提）、地表指示矿苗、T1 月球（`ad_astra:moon`）三金属、坠星。
