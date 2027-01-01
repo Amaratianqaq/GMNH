@@ -1,0 +1,120 @@
+{
+	chapter.1A2B3C4D5E6F7001.title: "G0：原初期 · 炉火初燃"
+	chapter.1A2B3C4D5E6F7002.title: "G1：青铜蒸汽期 · 炉泪"
+	chapter_group.1A2B3C4D5E6F7000.title: "第一幕：炉火与铜汽"
+	quest.1A2B3C4D5E6F7101.quest_desc: [
+		"从这里开始。"
+	]
+	quest.1A2B3C4D5E6F7111.quest_desc: [
+		"砍下 8 块橡木原木。"
+	]
+	quest.1A2B3C4D5E6F7121.quest_desc: [
+		"用 4 块橡木木板合成工作台。"
+	]
+	quest.1A2B3C4D5E6F7131.quest_desc: [
+		"用 8 块圆石合成熔炉。"
+	]
+	quest.1A2B3C4D5E6F7141.quest_desc: [
+		"把橡木原木烧成木炭，先做 8 块。"
+	]
+	quest.1A2B3C4D5E6F7161.quest_desc: [
+		"准备 4 块铜锭和 2 块锡锭。"
+	]
+	quest.1A2B3C4D5E6F7171.quest_desc: [
+		"把青铜粉烧成青铜锭。"
+	]
+	quest.1A2B3C4D5E6F7191.quest_desc: [
+		"用青铜板、砖块、熔炉和扳手做一台低压蒸汽固体锅炉。"
+	]
+	quest.1A2B3C4D5E6F8101.quest_desc: [
+		"把低压锅炉接上水、燃料和蒸汽管道，让它产出蒸汽后点下这个勾。"
+	]
+	quest.1A2B3C4D5E6F8111.quest_desc: [
+		"用蒸汽合金炉做出 16 块青铜锭。"
+	]
+	quest.1A2B3C4D5E6F8401.quest_desc: [
+		"用焦炉砖搭一台焦炉，把煤炭烧成焦炭。"
+	]
+	quest.1A2B3C4D5E6F8411.quest_desc: [
+		"用焦炉烤出 32 块焦炭。"
+	]
+	quest.1A2B3C4D5E6F8421.quest_desc: [
+		"用耐火砖搭一台原始高炉。"
+	]
+	quest.1A2B3C4D5E6F8431.quest_desc: [
+		"在原始高炉里炼出 8 块钢锭。"
+	]
+	quest.1A2B3C4D5E6F8441.quest_desc: [
+		"用合金炉把铜和锌熔成黄铜，备 16 块黄铜锭。"
+	]
+	quest.1A2B3C4D5E6F8451.quest_desc: [
+		"用钢做一台高压蒸汽合金炉。"
+	]
+	quest.1A2B3C4D5E6F8461.quest_desc: [
+		"用钢板、砖块和熔炉做一台高压固体锅炉。"
+	]
+	quest.1A2B3C4D5E6F8471.quest_desc: [
+		"用黄铜锭、玻璃和高压蒸汽合金炉做一台黄铜超压熔炉。"
+	]
+	quest.1A2B3C4D5E6F8481.quest_desc: [
+		"在黄铜超压熔炉里烧制普通配方，攒够 12 份炉泪粗矿。"
+	]
+	quest.1A2B3C4D5E6F8491.quest_desc: [
+		"在基础组装机里组装炉泪精炼塔主方块。"
+	]
+	quest.1A2B3C4D5E6F84A1.quest_desc: [
+		"把炉泪粗矿、钢锭和焦炭送进炉泪精炼塔，炼出一级神赐金属锭。"
+	]
+	quest.1A2B3C4D5E6F84B1.quest_desc: [
+		"G1 阶段完成。"
+	]
+
+	task.1A2B3C4D5E6F8201.title: "低压锅炉正式点火"
+	task.1A2B3C4D5E6F85B1.title: "神赐初现"
+
+	quest.1A2B3C4D5E6F8601.quest_desc: [
+		"做一台基础蒸汽轮机，把蒸汽变成 LV 电。"
+	]
+	quest.1A2B3C4D5E6F8611.quest_desc: [
+		"做一台基础卷板机。"
+	]
+	quest.1A2B3C4D5E6F8621.quest_desc: [
+		"用卷板机轧出 8 块黄铜板。"
+	]
+	quest.1A2B3C4D5E6F8631.quest_desc: [
+		"做一台基础组装机。"
+	]
+	quest.1A2B3C4D5E6F8641.quest_desc: [
+		"用组装机做 16 块炉泪塔砖。"
+	]
+	task.1A2B3C4D5E6F8602.title: "蒸汽轮机 → LV 电"
+	task.1A2B3C4D5E6F8612.title: "基础卷板机"
+	task.1A2B3C4D5E6F8622.title: "黄铜板"
+	task.1A2B3C4D5E6F8632.title: "基础组装机"
+	task.1A2B3C4D5E6F8642.title: "炉泪塔砖"
+
+	quest.1A2B3C4D5E6F7301.quest_desc: [
+		"用燧石和石头做一只研钵。"
+	]
+	quest.1A2B3C4D5E6F7311.quest_desc: [
+		"用研钵把铜锭、锡锭磨成粉。"
+	]
+	quest.1A2B3C4D5E6F7321.quest_desc: [
+		"把 3 份铜粉和 1 份锡粉在工作台混成青铜粉。"
+	]
+	quest.1A2B3C4D5E6F7331.quest_desc: [
+		"用青铜锭做一把青铜锤。"
+	]
+	quest.1A2B3C4D5E6F7341.quest_desc: [
+		"用青铜锤把青铜锭锤成青铜板。"
+	]
+	quest.1A2B3C4D5E6F7351.quest_desc: [
+		"用黏土烧出红砖，再合成砖块。"
+	]
+	quest.1A2B3C4D5E6F7361.quest_desc: [
+		"用青铜板做一把扳手。"
+	]
+	quest.1A2B3C4D5E6F7371.quest_desc: [
+		"用青铜做一台低压蒸汽合金炉，用来熔炼合金。"
+	]
+}

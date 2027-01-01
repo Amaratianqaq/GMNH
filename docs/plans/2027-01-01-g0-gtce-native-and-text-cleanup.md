@@ -46,3 +46,10 @@
 - `FTB Quests: Loaded 2 chapter groups, 2 chapters, 35 quests`（G0 16 + G1 19）。
 - 临时探针确认新任务物品都存在：`gtceu:flint_mortar / bronze_hammer / bronze_wrench / copper_dust / tin_dust / bronze_dust / bronze_plate / bronze_ingot`。
 - 日志里 `ServerRecipeBook: Tried to load unrecognized recipe: gmnh:g0_crude_bronze … removed now` 是旧存档配方书引用已删配方，游戏会自动移除，无害。
+
+
+## 5. 追加：FTB 任务书的语言回退提示（多余文本）
+
+- 截图里的「当前语言环境 '标题' 中没有 zh_cn 的翻译 回退至 'en_us'」是 FTB Quests 的缺翻译提示：任务 lang 只有 en_us.snbt（内容本身是中文）。
+- 修复：复制同内容 gmnh-modpack/ftbquests/quests/lang/zh_cn.snbt（en_us.snbt 的副本）。
+- 日志验证：loaded translation tables for 2 language(s)；client 收到 	ranslation table en_us (45 entries) 与 zh_cn (45 entries)。
