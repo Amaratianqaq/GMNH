@@ -47,3 +47,40 @@
 - 符文作用/数值（暂定）。
 - 图标在实机上的最终观感（6px 很小、颜色偏灰）；可调 `getIconScale` / 贴图 / 加大亮度。
 - 「矿脉节点连成符文」暂未做（目前符文实例在出生点周围环形独立布点，不强制与真实矿脉重合）。
+
+
+## 6. 2027-01-01 18:05 修复：矿脉图标不出现 / 魔法探矿仪缺贴图且不能使用
+
+### 魔法探矿仪
+- 缺贴图 → 新增 `gmnh-modpack/kubejs/assets/gmnh/textures/item/arcane_prospector.png`（16×16 金边罗盘）
+  + `assets/gmnh/models/item/arcane_prospector.json`。
+- 右键报错 `Cannot call property dimension in object ServerLevel[...]`：KubeJS 的 `level.dimension` 是**属性**
+  （且其 toString 为 `minecraft:overworld`，没有 `location()`）→ 改成 `('' + level.dimension) !== 'minecraft:overworld'`。
+- 另：client 的 `if (dim === null) return` 在 Rhino 里会误判（Java 对象 === null 居然成立），导致后续不执行 →
+  删掉该判断（dim 已非 null）。这曾让 rune 图标 handler 看起来“没被调用”。
+
+### 矿脉图标为什么之前完全没出现（三连）
+1. **GTCEu 不登录补发矿脉**：server 有 `gtceu_ore_vein_cache.dat`（本档 656 条已发现矿脉、322 网格），但客户端
+   `gtceu/prospection_cache/<uuid>/<world>/gtceu/` 只有 fluids，没有 ore 缓存 → `oreElements` 空。
+   GTNH 的 VisualProspecting 会在登录时同步已发现矿脉；GTCEu 只在探矿时用 `SPacketProspectOre` 发。
+2. **集成总开关默认关**：`config/gtceu.yaml` → `compat.minimap.toggle.ftbChunksIntegration: false`（journeyMapIntegration: true）。
+   改为 true（否则 GTCEu 的 FTBChunksPlugin MapIconEvent listener 根本不注册）。
+3. **图层默认关**：`local/gtceu/client-config.snbt` 的 `ore_veins: false`（`FTBChunksOptions.showLayer("ore_veins")`）。
+   注意该文件 GTCEu 用**扁平 group key** `journeymap.options.layers: { ore_veins: true ... }`；
+   写成嵌套 `journeymap: { options: {...}}` 不认，会被当默认值重写。改为 ore_veins: true。
+   （oreIconSize 已经 32。）
+
+### 修复实现
+- server `gmnh_star_runes.js`：登录时 `server.scheduleInTicks(120, () => gmnhSyncKnownOreVeins(player))` ——
+  延后 6s 是因为 GTCEu `ClientCacheManager.init`（收到 SPacketSendWorldID 后）会 `GroupingMapRenderer.clear()` → 清空 oreElements；
+  早发会被清。GV 内容：`ServerCache.instance.getNearbyVeins(overworld dim, BlockPos(0,0,0), 2000)` 的 definition id + center；
+  发自建通道 `gmnh:ore_sync`（不走 GTCEu SPacketProspectOre，避免 656 条“发现矿脉”聊天刷屏）。
+- client `gmnh_star_runes_client.js` 收到 `gmnh:ore_sync`：用
+  `level.registryAccess().registryOrThrow(GTRegistries.Keys.ORE_VEIN).getHolder(ResourceLocation)`（不要用 ResourceKey 重载：
+  getHolder(ResourceLocation) 与 getHolder(ResourceKey) 在 Rhino 有歧义）拿 Holder，
+  new `GeneratedVeinMetadata(ChunkPos(center>>4), BlockPos(center), holder)`；
+  `FTBChunksRenderer.oreElements.put(dim, OreRenderLayer.getId(meta), new OreVeinIcon(OreRenderLayer.getName(meta), meta))`。
+- 验证日志：`synced 656 known ore veins` → `ore sync received: 656/656` → 打开 FTB Chunks 地图，到处都是矿脉小图标（材料底色+图标）。
+- 观感差异：GTCEu 的 OreVeinIcon 是 **小图标、无文字标签**；主创截图里 GTNH 那种「大图标+名字」是 VisualProspecting
+  自己的渲染层（不是 FTB Chunks MapIcon 的默认样子）。目前用的是 GTCEu 原生 OreVeinIcon 样式。
+- 插曲：一次启动崩溃 `FMLConfig$ConfigValue.getConfigValue(...) is null` = config/fml.toml 损坏（非本改动），删掉 fml.toml 让 FML 重建即恢复。
