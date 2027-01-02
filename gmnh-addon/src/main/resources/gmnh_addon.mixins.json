@@ -13,7 +13,8 @@
   "client": [
     "ProspectorMapTextureMixin",
     "LargeMapScreenMixin",
-    "JourneymapRendererMixin"
+    "JourneymapRendererMixin",
+    "GTDynamicResourcePackMixin"
   ],
   "injectors": {
     "defaultRequire": 1

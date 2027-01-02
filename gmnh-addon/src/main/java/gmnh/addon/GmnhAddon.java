@@ -26,6 +26,7 @@ public class GmnhAddon {
     public static final Logger LOGGER = LoggerFactory.getLogger(MODID);
 
     public GmnhAddon(IEventBus modBus, ModContainer container) {
+        GmnhMachines.register();
         container.registerConfig(ModConfig.Type.CLIENT, GmnhConfig.SPEC);
         modBus.addListener(GmnhAddon::onRegisterPayloads);
         modBus.addListener(GmnhAddon::onClientSetup);
