@@ -9,7 +9,9 @@ import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
@@ -28,6 +30,10 @@ public class GmnhAddon {
         modBus.addListener(GmnhAddon::onClientSetup);
         NeoForge.EVENT_BUS.addListener(GmnhAddon::onLogin);
         NeoForge.EVENT_BUS.addListener(GmnhAddon::onRespawn);
+        NeoForge.EVENT_BUS.addListener((PlayerInteractEvent.RightClickBlock event) ->
+                GmnhStructureDetector.onRightClickBlock(event));
+        NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post event) ->
+                GmnhStructureHighlights.onServerTick(event));
         LOGGER.info("[GMNH Addon] initialized");
     }
 
