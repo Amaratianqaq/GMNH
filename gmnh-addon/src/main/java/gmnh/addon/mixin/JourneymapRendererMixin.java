@@ -1,6 +1,7 @@
 package gmnh.addon.mixin;
 
 import com.gregtechceu.gtceu.api.data.worldgen.ores.GeneratedVeinMetadata;
+import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.integration.map.journeymap.GTJourneyMapPlugin;
 import com.gregtechceu.gtceu.integration.map.journeymap.JourneymapRenderer;
 import com.mojang.blaze3d.platform.NativeImage;
@@ -54,7 +55,7 @@ public abstract class JourneymapRendererMixin {
             return;
         }
         IClientAPI api = GTJourneyMapPlugin.getJmApi();
-        if (api == null || !api.playerAccepts("gtceu", DisplayType.Image)) {
+        if (api == null || !api.playerAccepts(GTCEu.MOD_ID, DisplayType.Image)) {
             cir.setReturnValue(false);
             return;
         }
@@ -100,5 +101,6 @@ public abstract class JourneymapRendererMixin {
     @Inject(method = "clear", at = @At("HEAD"), remap = false)
     private void gmnh$clearJourneyIndex(CallbackInfo ci) {
         GmnhJourneyMapIndex.clear();
+        GmnhJourneyMapIcons.clear();
     }
 }

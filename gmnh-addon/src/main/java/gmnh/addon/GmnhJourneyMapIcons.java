@@ -47,6 +47,11 @@ public final class GmnhJourneyMapIcons {
         return OreRenderLayer.getMaterial(vein);
     }
 
+    /** World unload / renderer clear 时释放静态 NativeImage 引用，避免跨世界保留旧图像。 */
+    public static void clear() {
+        CACHE.clear();
+    }
+
     /** 用 ABGR 一致的通道乘法构建 raw-ore 材质图标（16x16）。 */
     private static NativeImage buildRawOreImage(Material material) {
         MaterialIconType iconType = MaterialIconType.rawOre;
