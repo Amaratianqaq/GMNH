@@ -67,6 +67,9 @@ public final class GmnhRuneOverlay {
                     long until = GmnhClientState.celebrateUntil(key);
                     boolean celebrating = unlocked && now < until;
                     if (unlocked && !celebrating) continue; // unlocked runes vanish from the screen
+                    // 9 个 chunk 已全部扫描但仍未解锁：服务器按“附近已有符文 / 矿脉太稀薄”拒绝了本次共鸣，
+                    // 屏幕不应继续显示完整符文或残留碎线（否则玩家会误以为已经点亮）。
+                    if (!unlocked && (scannedMask & RuneTemplates.FULL_MASK) == RuneTemplates.FULL_MASK) continue;
 
                     int templateId = RuneTemplates.templateId(ox, oz);
                     int mask = RuneTemplates.mask(templateId);

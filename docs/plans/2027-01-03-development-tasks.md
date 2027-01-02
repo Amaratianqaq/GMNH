@@ -194,3 +194,16 @@
   - 清理迁移：`GmnhRuneData.retainValid(LongPredicate)` + `GmnhMagicTracker.pruneInvalidData`（在 `sendSync` 的 login/respawn 时调用）：删除解锁表中无真实魔法矿脉的符文；删除玩家 NBT 中零计数格及无真实矿脉的正计数伪格，保留真实矿脉进度。真实矿脉的扫描进度/已解锁符文不被破坏。
 - **验证**：临时 server probe `zz_gmnh_rune_probe.js`（已删除）实测：伪格溢出 chunk `(-20,-24)`、`(-25,-18)` 的 `probeScan` 为 `0,0,0`；真实格 `(-18,-24)` 的 `(-19,-24)` chunk 仍为 `0,390,0`（390 个精金）；真实玩家格 `(-21,-18)` 校验通过。登录日志 `pruned invalid rune data player=wangzaicolor removedRunes=19 removedCells=270` → 53→34 个解锁、305→35 个扫描格，保留 34 个全部对应真实 magic vein。备份（仅本地 `.tmp_ref/backup_before_rune_fix_20270102_1818`，不入库）。
 - **构建/启动**：jar 97,448 bytes，SHA-256 `D40FA076B7440AEBD6B55688A04E66E31F7F6A1D24B9E6A30383A91B55F8BE0D`；build/pack/实例一致。probe 已删的干净重启：KubeJS startup 6/6、client 2/2、server 2/2 全 0 errors/0 warnings；addon machines registered/模型/overlay/recipes 正常；无 InvalidInjection/addon error。**待主创**：新位置重开探矿屏确认伪符文碎线消失、真实矿脉仍正常显示/解锁；旧存档清理结果下次正常存盘后落盘（如未落盘下次登录会自动再清理）。
+
+### P. 主创追加：加入星髓符文发现限制（区域唯一 + 矿脉规模决定概率）
+
+- **需求**：每次发现矿脉都给一个符文，密集生成处即可点亮一半以上，过于简单；接受主创建议的组合：区域唯一 + 矿脉规模决定成功率。未新增符文种类/美术（8 模板不变）。
+- **规则实现 `GmnhRuneRules`**：
+  - `MIN_DISTANCE_CHUNKS=9`（144 格）：世界已解锁符文格中若存在与本 cell 中心格坐标欧氏距离 < 9 chunks 的符文，返回 `TOO_CLOSE`，不生成第二个；玩家需离开该范围找其它矿脉。同位置已解锁由 isUnlocked 处理。
+  - `chanceFor(total) = 1500 + clamp(total,0,2800)*7000/2800`（万分比）：tiny/0→0（total<=0 提前返回），63 矿→16.57%，2800+→85% 封顶；大矿脉显著更易凝聚符文。
+  - `rollFor(ox,oz)`：独立于模板的坐标确定性哈希（0..9999）；`evaluate` 先查区域唯一，再比较 `roll < chance`；同一 cell 仅首次 mask==511 评估，不能重掷。
+  - 实际计数来自本玩家对该真实矿脉 cell 9 个 chunk 的扫描总数（`GmnhMagicVeinIndex` 已先排除伪格溢出矿）。
+- **Tracker/Overlay**：`onChunkScanned` 按 Decision 分支：UNLOCK 原逻辑（解锁+庆祝+sync+日志）；TOO_CLOSE 聊天“附近的星髓符文已经苏醒；同一片区域不会出现第二个符文（至少间隔 9 区块）”；TOO_WEAK 聊天“这处矿脉的星髓过于稀薄，未能凝聚出符文”并记 `[GMNH Addon] rune blocked (weak resonance): cell=... total=... chance=.../10000 roll=... player=...`（TOO_CLOSE 记 `rune blocked (too close)`）；失败仍保留矿脉发现记录/map sync，但不解锁符文。`GmnhRuneOverlay` 对 9 chunk 全扫仍未解锁的 cell 不绘符文，避免误导。
+- **进度边界**：既有真实解锁符文保留（不回收玩家已获得进度）；只约束以后新完成的扫矿；8 种符文/贴图不变。
+- **验证**：临时 server probe（已删除）：`chance(0)=0, chance(63)=1657, chance(2800)=8500, chance(5000)=8500`；`evaluate(data,(-18,-18),2000)=TOO_CLOSE`（附近已有 `(-21,-18)` 符文）；`(300,300) total=0→TOO_WEAK chance=0 roll=901`；`(300,300) total=5000→UNLOCK chance=8500 roll=901`；`rollFor(-21,-18)=2283`、`rollFor(-18,-18)=4332`。最终 jar **101,108 bytes**，SHA-256 `11FF7CD91D9AEE1C25F75D54914DE8A943F3754D34A18F64740376CC5A917150`（build/pack/实例一致）；probe 已删干净重启：KubeJS startup 6/6、client 2/2、server 2/2 全 0 errors/0 warnings；无 InvalidInjection/addon error；`pruned invalid rune data ... removedRunes=0 removedCells=2`（合法零计数格）。
+- **待主创实机**：在邻近已有符文的矿脉验证“附近已苏醒”提示且不点亮；远离 9 chunks 的大矿脉验证可凝聚；小矿脉验证“过于稀薄”失败提示；既有真实符文保持已解锁。参数可在 `GmnhRuneRules` 常量按反馈调整。

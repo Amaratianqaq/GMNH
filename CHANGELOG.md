@@ -1,5 +1,14 @@
 # 更新日志
 
+## 2027-01-03 · 星髓符文发现限制：区域唯一 + 矿脉规模决定共鸣概率
+
+- **主创反馈**：每次发现矿脉都会给一个符文，稍微密集的生成处就能点亮一半以上，太简单。新增 `GmnhRuneRules`（`GmnhMagicTracker.onChunkScanned` 只在 9 chunk 全扫后评估一次）：
+  - **区域唯一**：世界已解锁符文格中，若存在与目标 cell 中心格坐标欧氏距离 **< 9 chunks（144 格）** 的符文，本次不再生成新符文（同位置另由 isUnlocked 跳过）。密集生成处只能留下一个，需要离开 9 chunks 再探索其它矿脉。
+  - **矿脉规模决定概率**：按完整扫描得到的魔法矿数量 total 计算确定性成功率 `chance = 1500 + min(total, 2800) * 7000 / 2800`（万分比，0 个矿→0；极小矿约 15%，2800+ 个矿封顶 85%）。每个 cell 用独立坐标哈希得到一次性确定性 roll（0..9999），`roll < chance` 才解锁；同一 cell 不能靠反复开屏重掷（玩家扫描 mask 也会忽略已计 chunk）。roll 失败/过近时本格仍保留为已发现魔法矿脉，但不产生符文、不写解锁表。
+  - **反馈**：成功沿用「✦ <名> 完整苏醒！」+ 2.6s 庆祝；过近提示「附近的星髓符文已经苏醒；同一片区域不会出现第二个符文（至少间隔 9 区块）」；失败提示「这处矿脉的星髓过于稀薄，未能凝聚出符文」。`GmnhRuneOverlay` 对“9 chunk 全扫但仍未解锁”的 cell 不再显示完整符文/残留碎线，避免误以为点亮。
+- **范围说明**：规则只约束以后新完成的扫矿；此前已经真实解锁的符文不回收（避免抹掉已获得进度）；此前溢出的 19 个伪符文已由上一修复清理。未增加新符文种类（需要新美术/模板），本轮采用主创给出的前两种限制组合。
+- **验证**：临时 server probe（`zz_gmnh_rule_probe.js`，已删）实测 `chance(0)=0 / chance(63)=1657 / chance(2800)=8500 / chance(5000)=8500`；`evaluate(data, (-18,-18), total=2000)` → `TOO_CLOSE`（存在附近已解锁 `(-21,-18)`）；远区 `(300,300) total=0` → `TOO_WEAK chance=0 roll=901`，`total=5000` → `UNLOCK chance=8500 roll=901`；`rollFor(-21,-18)=2283`、`rollFor(-18,-18)=4332` 固定。probe 已删的干净重启：jar **101,108 bytes**，SHA-256 `11FF7CD91D9AEE1C25F75D54914DE8A943F3754D34A18F64740376CC5A917150`（build/pack/实例一致）；KubeJS startup 6/6、client 2/2、server 2/2 全 0 errors/0 warnings；无 InvalidInjection/addon error；`pruned invalid rune data ... removedRunes=0 removedCells=2`（仅清理合法零计数格）。**待主创实机**：在附近已有符文的矿脉/新矿脉测试两个提示与不再重复点亮，远离 9 chunks 的大矿脉测试解除限制；参数可在 `GmnhRuneRules` 常量调整。
+
 ## 2027-01-03 · 修复星髓符文异常计入：魔法矿越界溢出导致相邻伪符文格被解锁
 
 - **现象/根因**：GTCEu `VeinedVeinGenerator` 以带随机偏移 `oreVeinRandomOffset=12` 的 `vein.center()` 为圆心、以 `clusterSize/2` 为半径生成（魔法矿 cluster 44 → 半径 22）；圆心偏离 origin chunk 中心时，矿脉边缘会越过 3×3 cell 边界进入相邻格。旧逻辑只看“该 chunk 有魔法矿”就把该 chunk 所属的 3×3 cell 当作新魔法矿脉，`MagicOreMode.scan` 把溢出矿写入探测结果/NBT 计数，`GmnhMagicTracker.onChunkScanned` 在 9 chunk 全扫后按任意有矿格解锁符文 → 一个真实魔矿脉可额外激活相邻 2~3 个伪符文格（截图里的稀疏橙色痕迹是邻脉边缘的溢出矿，不是独立矿脉）。

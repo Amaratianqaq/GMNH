@@ -75,8 +75,22 @@ public final class GmnhMagicTracker {
         if (mask == RuneTemplates.FULL_MASK) {
             GmnhRuneData runeData = GmnhRuneData.get(level);
             if (!runeData.isUnlocked(ox, oz)) {
-                runeData.unlock(ox, oz);
-                unlockedNow = true;
+                GmnhRuneRules.Decision decision = GmnhRuneRules.evaluate(runeData, ox, oz, total);
+                if (decision.outcome() == GmnhRuneRules.Outcome.TOO_CLOSE) {
+                    player.sendSystemMessage(Component.literal(
+                            "§7附近的星髓符文已经苏醒；同一片区域不会出现第二个符文（至少间隔 "
+                                    + GmnhRuneRules.MIN_DISTANCE_CHUNKS + " 区块）。"));
+                    LOGGER.info("[GMNH Addon] rune blocked (too close): cell=({}, {}) player={}",
+                            ox, oz, player.getGameProfile().getName());
+                } else if (decision.outcome() == GmnhRuneRules.Outcome.TOO_WEAK) {
+                    player.sendSystemMessage(Component.literal("§7这处矿脉的星髓过于稀薄，未能凝聚出符文。"));
+                    LOGGER.info("[GMNH Addon] rune blocked (weak resonance): cell=({}, {}) total={} chance={}/{} roll={} player={}",
+                            ox, oz, total, decision.chance(), GmnhRuneRules.CHANCE_DENOMINATOR,
+                            decision.roll(), player.getGameProfile().getName());
+                } else {
+                    runeData.unlock(ox, oz);
+                    unlockedNow = true;
+                }
             }
         }
 

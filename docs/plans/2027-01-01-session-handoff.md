@@ -191,3 +191,11 @@
 - **修复**：`GmnhMagicVeinIndex.hasMagicVein(ServerLevel,ox,oz)` 查询 GT 服务端持久化 `ServerCache` 的 `GeneratedVeinMetadata`，只认真实 `originChunk==cell` 且 magic 的矿脉（32 格查询半径覆盖 ±12 圆心偏移）。`MagicOreMode.scan` 对伪 cell 直接 return（不绘图/不计数/不记 NBT）；`onChunkScanned` 再校验；`GmnhRuneData.retainValid` + `GmnhMagicTracker.pruneInvalidData` 在 login/respawn 清理旧伪解锁、零计数格与伪正计数格，保留真实进度。已备份旧数据到 `.tmp_ref/backup_before_rune_fix_20270102_1818`（本地）。
 - **实测**：临时 server probe（已删）`(-20,-24)`、`(-25,-18)` 溢出 chunk 返回 `0,0,0`；真实格 `(-18,-24)` 的 `(-19,-24)` chunk 返回 `0,390,0`（精金）；真实 `(-21,-18)` 校验通过。登录清理日志 `pruned invalid rune data player=wangzaicolor removedRunes=19 removedCells=270` → 34 个解锁符文 / 35 个扫描格（全为真实矿脉）。jar 97,448 bytes，SHA-256 `D40FA076B7440AEBD6B55688A04E66E31F7F6A1D24B9E6A30383A91B55F8BE0D`；干净重启 KubeJS 6/6 startup、2/2 client、2/2 server 全 0 errors/0 warnings；无 InvalidInjection/addon error。
 - **待主创**：回到原位置重开探矿屏，确认 3 个伪符文碎线消失、真实矿脉格仍显示/可解锁；正常退出/自动存盘后旧存档清理落盘（若未落盘下次登录自动再清理）。
+
+### 9.6 主创追加：星髓符文发现限制（2027-01-03）
+
+- **需求/方案**：每次矿脉必给符文太简单；采用主创建议的组合——区域唯一 + 矿脉规模决定成功率；8 种模板/贴图不变，既有真实解锁保留（只约束以后新的扫矿）。
+- **新增 `GmnhRuneRules`**：`MIN_DISTANCE_CHUNKS=9`（144 格，中心格坐标欧氏距离）；附近已有世界解锁符文→`TOO_CLOSE`。`chanceFor(total)=1500+clamp(total,0,2800)*7000/2800`（万分比：极小矿约15%，≥2800矿→85%）；`rollFor(ox,oz)` 确定性坐标哈希 0..9999；`evaluate` 先区域后 `roll<chance`。每个 cell 仅 mask==511 首次评估一次。
+- **Tracker/Overlay**：`GmnhMagicTracker.onChunkScanned` 按 Decision 分支：UNLOCK 原逻辑；TOO_CLOSE 聊天“附近的星髓符文已经苏醒；同一片区域不会出现第二个符文（至少间隔 9 区块）”；TOO_WEAK 聊天“这处矿脉的星髓过于稀薄，未能凝聚出符文”，日志 `rune blocked (...)`；失败仍保留矿脉发现但不入解锁表。`GmnhRuneOverlay` 对 9 chunk 全扫仍未解锁的 cell 直接不绘，避免失败后仍显示完整符文。
+- **实测（临时 `zz_gmnh_rule_probe.js` 已删）**：`chance(0)=0, chance(63)=1657, chance(2800)=8500, chance(5000)=8500`；`evaluate(data,(-18,-18),2000)=TOO_CLOSE`（邻近 `(-21,-18)` 真符文）；`(300,300) total=0→TOO_WEAK chance=0 roll=901`；`(300,300) total=5000→UNLOCK chance=8500 roll=901`；roll 固定。最终 jar **101,108 bytes**，SHA-256 `11FF7CD91D9AEE1C25F75D54914DE8A943F3754D34A18F64740376CC5A917150`；build/pack/实例一致。probe 已删干净重启：KubeJS 6/6 startup、2/2 client、2/2 server 全 0 errors/0 warnings；无 InvalidInjection/addon error。`pruned invalid rune data ... removedRunes=0 removedCells=2`（合法零计数格）。
+- **待主创**：邻近已有符文的矿脉应提示“附近已苏醒”不点亮；远离 9 chunks 的大矿脉可成功；小矿脉应提示“过于稀薄”；既有真实符文保留。参数 `MIN_DISTANCE_CHUNKS/RICHNESS_CAP/CHANCE_BASE/RICHNESS_BONUS` 在 `GmnhRuneRules` 常量可调。自动冒烟 CI/packwiz 仍未实装。
