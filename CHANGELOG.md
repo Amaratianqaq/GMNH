@@ -1,5 +1,12 @@
 # 更新日志
 
+## 2027-01-03 · 修复星髓符文异常计入：魔法矿越界溢出导致相邻伪符文格被解锁
+
+- **现象/根因**：GTCEu `VeinedVeinGenerator` 以带随机偏移 `oreVeinRandomOffset=12` 的 `vein.center()` 为圆心、以 `clusterSize/2` 为半径生成（魔法矿 cluster 44 → 半径 22）；圆心偏离 origin chunk 中心时，矿脉边缘会越过 3×3 cell 边界进入相邻格。旧逻辑只看“该 chunk 有魔法矿”就把该 chunk 所属的 3×3 cell 当作新魔法矿脉，`MagicOreMode.scan` 把溢出矿写入探测结果/NBT 计数，`GmnhMagicTracker.onChunkScanned` 在 9 chunk 全扫后按任意有矿格解锁符文 → 一个真实魔矿脉可额外激活相邻 2~3 个伪符文格（截图里的稀疏橙色痕迹是邻脉边缘的溢出矿，不是独立矿脉）。
+- **数据实证（存档）**：玩家 `wangzaicolor` 位于 chunk `(-22,-18)`，GT `gtceu_ore_vein_cache.dat` 确认 `(-21,-18)` 有真实 `gmnh:orichalcum_vein`（center `-320,21,-276`），附近 `(-27,-18)` 等另有真实矿脉；旧 NBT 有 305 个扫描格/63 个正计数格/53 个已解锁符文，但只有 34 个解锁格对应真实 GT 魔法矿脉，19 个是伪符文。邻格 `(-24,-18)` 5 个 orichalcum、`(-21,-24)` 323 个 adamant、`(-18,-18)` 26 个 orichalcum 都是真实矿脉边缘溢出；不是普通 GT 矿脉顶掉魔法矿脉（每层每格只选一个定义，GT cache 有实际 magic vein 记录）。
+- **修复**：新增 `GmnhMagicVeinIndex.hasMagicVein(ServerLevel, ox, oz)`：用 GT 服务端 `ServerCache` 持久化矿脉元数据，只认真实 `originChunk==cell` 且 `isMagicVein` 的定义（32 格查询半径覆盖 ±12 圆心偏移）。`MagicOreMode.scan` 与 `GmnhMagicTracker.onChunkScanned` 对非真实魔法矿脉 cell 直接跳过 → 溢出矿不再显示/计数/解锁；`GmnhRuneData.retainValid` + 登录/重生 `pruneInvalidData` 清除旧的伪符文、零计数格与伪正计数格，保留真实矿脉进度/已解锁符文。
+- **验证**：临时 server probe（`zz_gmnh_rune_probe.js`，已删）实测溢出 chunk `(-20,-24)`、`(-25,-18)` 的 `probeScan` 计数 `0,0,0`；真实格 `(-18,-24)` 的 `(-19,-24)` chunk 仍计 390 个 adamant；真实玩家格 `(-21,-18)` 正常通过校验。登录清理日志：`pruned invalid rune data player=wangzaicolor removedRunes=19 removedCells=270`（53→34 个解锁、305→35 个扫描格；保留的 34 个解锁格全部对应真实魔法矿脉）。最终构建 97,448 bytes，SHA-256 `D40FA076B7440AEBD6B55688A04E66E31F7F6A1D24B9E6A30383A91B55F8BE0D`（build/pack/实例一致）；干净重启 KubeJS startup 6/6、client 2/2、server 2/2 全 0 errors/0 warnings，无 InvalidInjection/addon error。待主创在新位置重开探矿屏确认无伪符文碎线、真实矿脉扫描/解锁与旧存档清理结果。
+
 ## 2027-01-03 · 修复机器名汉化缺失（KubeJS lang namespace）
 
 - `client_scripts/gmnh_machine_lang.js` 初版调用 `event.add(key, value)` 两参重载；KubeJS 会把命名空间默认成 `minecraft`，导致 `gtceu:` 机器名键查不到（验收反馈“机器名汉化缺失”的直接原因）。

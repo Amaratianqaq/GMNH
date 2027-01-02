@@ -8,6 +8,7 @@ import net.minecraft.world.level.saveddata.SavedData;
 
 import java.util.LinkedHashSet;
 import java.util.Set;
+import java.util.function.LongPredicate;
 
 /**
  * World-level persistent record of unlocked star runes (keyed by center-chunk position).
@@ -57,5 +58,14 @@ public class GmnhRuneData extends SavedData {
         int i = 0;
         for (long key : unlocked) arr[i++] = key;
         return arr;
+    }
+
+    /** 2027-01-02：按真实 GT 魔法矿脉元数据清理旧版溢出矿污染留下的伪符文；有改动则标脏。 */
+    public int retainValid(LongPredicate keep) {
+        int before = unlocked.size();
+        unlocked.removeIf(key -> !keep.test(key));
+        int removed = before - unlocked.size();
+        if (removed > 0) setDirty();
+        return removed;
     }
 }

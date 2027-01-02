@@ -183,3 +183,14 @@
 - 主创验收反馈：第三批 Java 注册后机器可正常使用，但机器中文名缺失。定位：`gmnh_machine_lang.js` 用了 `ClientEvents.lang` 的**两参** `event.add(key, value)`，KubeJS 内部固定按 `"minecraft"` 命名空间写入；机器名键实际属于 `gtceu` 命名空间（`block.gtceu.*`），因此查不到翻译。
 - 修复：`zh_cn`/`en_us` 各 5 个键全部改成三参 `event.add('gtceu', key, value)`。临时客户端 probe（已删除）调用 `Component.translatable(key).getString()` 日志实测：`黄铜超压熔炉`、`炉泪精炼塔`、`黄铜蒸汽输入总线`、`黄铜蒸汽输出总线`、`黄铜蒸汽输入仓` 全部正确解析。
 - 最终干净重启（无 probe）：KubeJS startup `6/6`、client `2/2`、server `2/2` 全 0 errors/0 warnings；addon 日志 `machines registered (Java)`、`tracked 20`、`generated runtime models for 5 Java machines`，无 InvalidInjection/addon error。jar 未变：95,169 bytes / SHA-256 `2396AA43BD71060519E838AA405A1B0CCB419F1CB6C49446BC2B7FD295AF7F6A`。
+
+### O. 验收反馈修复：星髓符文数量异常计入（魔法矿越界溢出）
+
+- 主创截图/反馈：稀疏矿脉碎片激活 3 种符文，怀疑普通 GT 矿脉顶掉生成。**查明不是普通 GT 矿脉替换**：GTCEu `VeinedVeinGenerator` 圆心 `vein.center()` 可偏离 origin chunk 中心 ±`oreVeinRandomOffset`(12)，半径 `clusterSize/2`（山铜 44→22）；圆心靠边时矿脉边缘越过 3×3 chunk cell 边界。旧 `MagicOreMode.scan` 把溢出矿计入探测结果/NBT，`onChunkScanned` 以“有任何魔法矿的 chunk 所属 cell”计为矿脉；扫描 9 chunk 后，邻格伪符文也解锁。
+- **存档证据**：`gtceu_ore_vein_cache.dat` 中玩家所在 `(-21,-18)` 有真实 `gmnh:orichalcum_vein` center `(-320,21,-276)`；`(-24,-18)`（5 个山铜，来自 `(-27,-18)` 山铜脉边缘）、`(-21,-24)`（323 个精金，来自 `(-18,-24)` 精金脉边缘）、`(-18,-18)`（26 个山铜，来自 `(-21,-18)` 脉边缘）都不是真实魔法矿脉格。旧玩家 NBT：305 个扫描格、63 个正计数格、53 个已解锁符文；对照 GT 真实 magic-vein origin 只有 34 个真实，19 个是伪符文。
+- **修复代码**：
+  - 新增 `GmnhMagicVeinIndex.hasMagicVein(ServerLevel, ox, oz)`：查询 GT `ServerCache` 的服务端持久化 `GeneratedVeinMetadata`，只认 `originChunk==cell` 且 `GmnhMaterials.isMagicVein` 的矿脉（以 origin chunk 中心 ±32 格查询，覆盖 ±12 圆心偏移）。
+  - `MagicOreMode.scan`：chunk 所属 cell 无真实魔法矿脉时直接 return（溢出矿不进入 storage/探测图/计数，不触发 onChunkScanned）；`GmnhMagicTracker.onChunkScanned` 再次校验，不记录伪格。
+  - 清理迁移：`GmnhRuneData.retainValid(LongPredicate)` + `GmnhMagicTracker.pruneInvalidData`（在 `sendSync` 的 login/respawn 时调用）：删除解锁表中无真实魔法矿脉的符文；删除玩家 NBT 中零计数格及无真实矿脉的正计数伪格，保留真实矿脉进度。真实矿脉的扫描进度/已解锁符文不被破坏。
+- **验证**：临时 server probe `zz_gmnh_rune_probe.js`（已删除）实测：伪格溢出 chunk `(-20,-24)`、`(-25,-18)` 的 `probeScan` 为 `0,0,0`；真实格 `(-18,-24)` 的 `(-19,-24)` chunk 仍为 `0,390,0`（390 个精金）；真实玩家格 `(-21,-18)` 校验通过。登录日志 `pruned invalid rune data player=wangzaicolor removedRunes=19 removedCells=270` → 53→34 个解锁、305→35 个扫描格，保留 34 个全部对应真实 magic vein。备份（仅本地 `.tmp_ref/backup_before_rune_fix_20270102_1818`，不入库）。
+- **构建/启动**：jar 97,448 bytes，SHA-256 `D40FA076B7440AEBD6B55688A04E66E31F7F6A1D24B9E6A30383A91B55F8BE0D`；build/pack/实例一致。probe 已删的干净重启：KubeJS startup 6/6、client 2/2、server 2/2 全 0 errors/0 warnings；addon machines registered/模型/overlay/recipes 正常；无 InvalidInjection/addon error。**待主创**：新位置重开探矿屏确认伪符文碎线消失、真实矿脉仍正常显示/解锁；旧存档清理结果下次正常存盘后落盘（如未落盘下次登录会自动再清理）。

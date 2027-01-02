@@ -18,6 +18,7 @@ import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -51,6 +52,14 @@ public class MagicOreMode extends ProspectorMode<Either<Material, BlockState>> {
 
     @Override
     public void scan(Either<Material, BlockState>[][][] storage, LevelChunk chunk) {
+        // 2027-01-02：只统计真正以这个 3×3 cell 为 originChunk 的魔法矿脉；否则相邻矿脉越界的
+        // 零散矿会让每个碰到的 cell 都被当成新矿脉（一个矿脉激活多个伪符文）。ServerCache 是 GT
+        // 自己持久化的已生成矿脉元数据；不在真实魔法矿脉 cell 内的溢出矿不进入探测结果/符文计数。
+        if (chunk.getLevel() instanceof ServerLevel serverLevel) {
+            int cellX = RuneTemplates.originOf(chunk.getPos().x);
+            int cellZ = RuneTemplates.originOf(chunk.getPos().z);
+            if (!GmnhMagicVeinIndex.hasMagicVein(serverLevel, cellX, cellZ)) return;
+        }
         final TagKey<Block> oreTag = TagUtil.createBlockTag("ores");
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         int[] counts = new int[3];
