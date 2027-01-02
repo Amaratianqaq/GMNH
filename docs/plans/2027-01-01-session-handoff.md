@@ -159,3 +159,15 @@
 - **最终验证**：jar 70,930 bytes SHA-256 `C4F647156A04EAA38A30AE9304140D95EEBA8980ED4E41C8D07FC1633262E3BB`（build/pack/实例一致）；KubeJS startup 10/10、client 4/4、server 4/4 全 0 errors/0 warnings；addon initialized/client map hooks registered；无 InvalidInjection/addon error；3 条魔法矿脉注册；`Found 38,023 recipes (skipped 37)`、0 failed；登录 `runes=23 magicVeins=29`；CUA 少量截图核对 JourneyMap 小地图彩色矿图标回中心、FTB 大地图符文格相邻无堆叠。
 - **坑**：`gmnh-addon/build.ps1` 必须纯 ASCII（无 BOM 中文字符被 Windows PowerShell 解码后可能吞换行，导致后面的 JM 提取代码变成注释）；JourneyMap API v2 在 mod jar 的 `META-INF/jarjar/journeymap-api-neoforge-2.0.0-1.21.1.jar`，构建脚本已解到 classpath。不要在游戏内 `/reload` 本包（本次踩到 GTCEu `ChemicalHelper.getMaterialEntry` 的 `ConcurrentModificationException` 崩溃，非 addon 引起；测试用重启）。临时 `zz_gmnh_*` 已删除。
 - **待主创**：JourneyMap 缩放/旋转/开关 `ore_veins`；FTB 大地图开关 `ore_veins`/`show_magic_veins` 后重排、hover/tooltip；两台机器真实运行（并行、概率副产、蒸汽消耗）。自动冒烟 CI/packwiz 仍未实装。
+
+### 9.2 2027-01-03 追加：P2 第二批迁移与问题修复（主创「分任务执行迁移和问题修复」）
+
+- **分任务提交**：`440b27d` 删除过期空储罐保护；`d261d52` SteamHatch 独占 mixin + 06 去 JavaAdapter；`e6fd2e3` 结构检测器/高亮 tick Java 化；`fdc1888` bloom 刷新 Java payload；`f39b5c3` 地图按钮对齐 Java + icon cache clear。
+- **空储罐保护已删**：GTCEu 8.0 `QuantumTankMachine` 用 `@SaveField` + SyncDataHolder（没有 7.0.2 的 `saveCustomPersistedData/stored.save` 崩溃路径）；旧 guard 只会拦左键并显示过期提示。待主创实机拆空罐确认。
+- **独占蒸汽仓**：`SteamHatchSharingMixin` 对 `MultiblockPartMachine.canShared` 注入，凡 `SteamHatchPartMachine` 返回 false（覆盖原版 `gtceu:steam_input_hatch` — 旧 KJS postInit supplier 替换从未生效的遗留 — 与黄铜仓）；输入/输出总线仍 true。`06_gmnh_brass_steam_parts.js` 删掉手写 Rhino `JavaAdapter.execIdCall` hack，直接 new `SteamHatchPartMachine`；陈旧注释已清。probe 实测四个 hatch=false、三个 bus=true。
+- **结构检测器**：`GmnhStructureDetector` + `GmnhStructureHighlights` 承接原 181 行 server KJS（右键检测/聊天/取消 UI/粒子高亮/全局 tick）；probe 调用高亮 add 持续 tick 无异常；右键观感待主创。
+- **Bloom 刷新**：`GmnhBloomRefreshPayload` + `GmnhBloomRefresh`（BreakEvent→sendToPlayer）+ `GmnhBloomRefreshClient`（清 SafeMode 缓存+setSectionDirty）；删除 KJS data channel 两脚本。8.0 源码仍有 SafeMode 字段，workaround 保留待主创视觉回归。
+- **地图按钮同步**：`GmnhClientBootstrap` 一次性 `ClientTickEvent.Post` 等 Layers 注册后同步 `ButtonState.enabled`（日志 `layer buttons synced: 2`）；删除 `gmnh_map_layers_client.js`。`GmnhJourneyMapIcons.clear()` 已挂 renderer clear；`GTCEu.MOD_ID` 替换硬编码。
+- **最终 jar**：84,136 bytes，SHA-256 `9979CF5F2A60376E8143EF825F243C7737B4D66670EF54DAC28D835BBCBB6A1C`；build/pack/实例一致。干净重启（临时 probe 已删）：KubeJS startup 10/10、client 1/1（仅 KJS 自带 main.js，GMNH 无 client scripts）、server 2/2（`gmnh_g1_recipes.js`、`gmnh_magic_veins.js`），全 0 errors/0 warnings；addon initialized/client map hooks registered/layer buttons synced: 2；无 InvalidInjection/addon error；3 条魔法矿脉注册；Found 38,023 recipes (skipped 37)、0 failed。
+- **剩余 KJS**：startup 00/02/03/04/05/06/07/08/09/10 与 server 2 个，都是内容/注册/pattern/模型 builder 胶水；后续大项是 03/04 整机注册与 pattern 迁 Java（顺带删 00 overlay tracking）、06 部件注册/模型；recipes/ore numbers 留内容层。无 GMNH tick/网络/状态/渲染钩子留在 KJS。
+- **待主创**：空罐拆除不崩；结构检测器右键/粒子；破坏 emissive 方块后 bloom 残留；地图按钮/图层开关；上一轮 JourneyMap 缩放旋转、FTB hover/重排、机器真实运行（4 并行/每份独立25%/层数→并行/蒸汽 EUt×0.5）。自动冒烟 CI/packwiz 仍未实装；无新内容。

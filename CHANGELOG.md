@@ -1,5 +1,14 @@
 # 更新日志
 
+## 2027-01-03 · P2 第二批迁移与兼容清理
+
+- **独占蒸汽输入仓 Java 化（`d261d52`）**：新增 `SteamHatchSharingMixin`（`MultiblockPartMachine.canShared` → 凡 `SteamHatchPartMachine` 返回 false），同时覆盖原版 `gtceu:steam_input_hatch`（此前 postInit 替换未生效的遗留）与黄铜仓；`06_gmnh_brass_steam_parts.js` 删除手写 Rhino `JavaAdapter.execIdCall` hack，改用 `new SteamHatchPartMachine(info)`，并清理过时注释。实测 4 个蒸汽仓全部 `canShared=false`、3 个总线 `canShared=true`。
+- **结构检测器迁 Java（`e6fd2e3`）**：新增 `GmnhStructureDetector`（NeoForge `PlayerInteractEvent.RightClickBlock`，两端取消，服务端 pattern 错误读取/聊天提示）+ `GmnhStructureHighlights`（按维度/位置的 HashMap，100 tick、每 2 tick 粒子边框、同位置刷新；仅活跃时遍历）；删除 181 行 KJS server tick/全局状态脚本。临时 probe 调用高亮管理器并持续 tick 无异常；右键观感待主创。
+- **Bloom 刷新迁 Java（`fdc1888`）**：新增 `GmnhBloomRefreshPayload`（`gmnh_addon:bloom_refresh`）、`GmnhBloomRefresh`（`BlockEvent.BreakEvent` → 给破坏者发 payload）、`GmnhBloomRefreshClient`（清 `BloomRenderer.SafeMode` section 缓存并 `setSectionDirty`）；删除 KJS data channel 两个脚本。SafeMode 字段在当前快照仍存在，保留 workaround；破坏方块后的 bloom 视觉回归待主创。
+- **地图按钮对齐迁 Java（`f39b5c3`）**：`GmnhClientBootstrap` 一次性 `ClientTickEvent.Post` 等 `Layers` 注册后同步 `ButtonState.enabled = FTBChunksOptions.showLayer(name)`；删除 `gmnh_map_layers_client.js`；新增 `GmnhJourneyMapIcons.clear()`（renderer clear 时释放缓存）并改用 `GTCEu.MOD_ID`。
+- **移除过期空储罐保护（`440b27d`）**：删除 `gmnh_tank_break_guard.js`。它只针对 GTCEu 7.0.2 的 `QuantumTankMachine.saveCustomPersistedData → FluidStack.save` 空栈崩溃；锁定的 8.0 使用 `@SaveField` + SyncDataHolder（异常只记日志），旧脚本会继续阻止拆空罐并显示过期 7.0.2 提示。实机空罐拆除回归待主创。
+- **最终验证**：jar 84,136 bytes，SHA-256 `9979CF5F2A60376E8143EF825F243C7737B4D66670EF54DAC28D835BBCBB6A1C`（build/pack/实例一致）；KubeJS startup 10/10、client 1/1、server 2/2 均 0 errors/0 warnings；addon initialized/client map hooks registered/layer buttons synced: 2；无 InvalidInjection/addon error；3 条魔法矿脉注册；`Found 38,023 recipes (skipped 37)`、`0 failed`。临时 `zz_gmnh_probe.js` 已删除，最终干净重启确认。
+
 ## 2027-01-03 · 矿脉显示修复 / JourneyMap 小地图修复 / P2 首批机器规则迁 Java
 
 - **矿脉图标按 3×3 cell 归并**：普通 GT 矿脉新增 `GmnhOreIconIndex`（维度 + originChunk x/z），同格只保留含量最高 winner（分数 = 主矿物权重×1e6 + 总权重封顶）；后来发现更高分时先从 FTB `oreElements` 删除旧 entry 再放新图标，低分/同分忽略；`addMarker/removeMarker/clear` 全经过，per-player 缓存读回同样归并。JourneyMap 用 `GmnhJourneyMapIndex` + `JourneymapRendererMixin` 同口径处理。

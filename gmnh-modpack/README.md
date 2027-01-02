@@ -121,7 +121,7 @@
 
 ### 2. 共用结构砖（wallshare）与蒸汽输入仓不可共享
 - 04 的 `' '` 从 `air()` 改 `any()` 后，两座错位 2 层塔共享砖可同时 `formed=true`（T5 logs）。**之前“共用结构砖导致不工作”的实际原因（看你的存档）：**你摆的是四向 4 座塔，竖直 y97~y101 **共 5 层**。按旧规则最高4层时，y101 的 `steam_output_bus` 不在结构内 → 成型但不能工作；**2026-12-30 晚主创定稿最高5层、并行=层数-1 后，这5层正好合法（4并行），y101 的输出总线现在计入**（但崩溃丢 BE 后需重建）。
-- 蒸汽输入仓不可共享：Rhino `JavaAdapter` 给 `SteamHatchPartMachine` 生成 `canShared=false` 子类。**已生效**：黄铜 hatch 实测 `canShared=false`（原版 `gtceu:steam_input_hatch` 的 supplier 替换在 postInit 时已错过，仍为 GTCEu 默认 shareable = 未完成遗留）。共用 hatch 时另一台会在 BlockPattern share 检查失败，不会“蹭”同一个仓。
+- 蒸汽输入仓不可共享：Rhino `JavaAdapter` 给 `SteamHatchPartMachine` 生成 `canShared=false` 子类。**已生效**：黄铜 hatch 实测 `canShared=false`（原版 `gtceu:steam_input_hatch` 的 supplier 替换在 postInit 时已错过，仍为 GTCEu 默认 shareable = 未完成遗留）。共用 hatch 时另一台会在 BlockPattern share 检查失败，不会“蹭”同一个仓。**2027-01-03 已修复**：`SteamHatchSharingMixin` 对 `MultiblockPartMachine.canShared` 注入，所有 `SteamHatchPartMachine`（含原版与黄铜仓）返回 false；06 已删除 JavaAdapter hack。实测 4 个 hatch=false、3 个 bus=true。
 - 其余总线保持 GTCEu 默认（可共享）。
 
 ### 3. 结构检测工具（简化移植 GTLCore StructureDetection）
@@ -452,3 +452,13 @@ setblock 31 202 30 gmnh:grace_tower_brick
 - **JourneyMap 小地图（真正的小地图）**：FTB minimap 关闭、JourneyMap enabled。修复 GTCEu `JourneymapRenderer` 用 `vein.center()` 与 ABGR 误当 RGBA 导致的“偏离 3×3 中心 + 只剩红色轮廓”：`JourneymapRendererMixin` redirect 到 originChunk 中心，`GmnhJourneyMapIcons` 重建正确彩色 raw-ore 图标并按材质缓存；`GmnhJourneyMapIndex` 归并并移除旧 overlay。实例 JourneyMap `ore_veins` addon 层已开启以显示矿脉标识。FTB minimap 分支也修好（小地图去 border、矿脉 scale 2.0/符文 1.5）。
 - **P2 首批迁移（主创追加）**：`GmnhMachineRules` 承接黄铜超压熔炉（4 并行、每份独立 25% 炉泪粗矿副产）与炉泪精炼塔（2..5 层→1..4 并行、蒸汽 EUt×0.5）规则；KJS 03/04 删除重复逻辑只留注册/pattern/模型/配方内容。
 - **冒烟**：构建通过；三处 `gmnh-addon-0.1.0.jar` SHA-256 = `C4F647156A04EAA38A30AE9304140D95EEBA8980ED4E41C8D07FC1633262E3BB`（70,930 bytes）；启动 `10/10 startup`、`4/4 client`、`4/4 server` 0 errors/0 warnings；addon initialized/client map hooks registered；无 InvalidInjection/addon error；3 条魔法矿脉注册；`Found 38,023 recipes (skipped 37)`、`0 failed`；登录 `runes=23 magicVeins=29`。未做/待主创：JourneyMap 缩放旋转、层开关重排、hover/tooltip、两台机器真实运行验证；自动冒烟 CI/packwiz 仍未实装。
+
+### 2027-01-03 第二批：P2 迁移与兼容清理（分任务提交）
+
+- **`440b27d`**：删除已过期的 `gmnh_tank_break_guard.js`（GTCEu 7.0.2 空 FluidStack 保存 workaround；8.0 已改 `@SaveField`/SyncDataHolder）。旧 guard 会继续拦拆空罐并显示过期提示；**待主创实机拆空量子/创造储罐确认不崩**。
+- **`d261d52`**：新增 `SteamHatchSharingMixin`（所有 `SteamHatchPartMachine` 的 `canShared=false`，同时修复原版 `gtceu:steam_input_hatch` 可共享的遗留）；06 删除手写 Rhino `JavaAdapter.execIdCall` hack 与陈旧注释，改用普通 `new SteamHatchPartMachine(info)`。probe 实测 4 个蒸汽仓全 false、3 个总线全 true。
+- **`e6fd2e3`**：结构检测器 + 高亮 tick 从 KJS 迁到 Java（`GmnhStructureDetector`、`GmnhStructureHighlights`）；删除 181 行 `gmnh_structure_detector.js`（无 global tick/state）；probe 调高亮持续 tick 无异常，右键观感待主创。
+- **`fdc1888`**：SafeMode bloom 刷新迁 Java（`GmnhBloomRefreshPayload` + `GmnhBloomRefresh` + `GmnhBloomRefreshClient`）；删除 KJS 服务端/客户端 bloom 两脚本；破坏方块后的 bloom 视觉回归待主创。
+- **`f39b5c3`**：地图按钮对齐迁入 `GmnhClientBootstrap` 一次性 `ClientTickEvent.Post`（日志 `layer buttons synced: 2`），删除 `gmnh_map_layers_client.js`；`GmnhJourneyMapIcons.clear()` 挂 renderer clear；`GTCEu.MOD_ID` 替换硬编码。
+- **最终 jar 与冒烟**：84,136 bytes，SHA-256 `9979CF5F2A60376E8143EF825F243C7737B4D66670EF54DAC28D835BBCBB6A1C`（build/pack/实例一致）；干净重启 KubeJS `10/10 startup`、`1/1 client`（仅 KJS 自带 main.js；GMNH 无 client_scripts）、`2/2 server`，全 0 errors/0 warnings；addon initialized/client map hooks registered/layer buttons synced: 2；无 InvalidInjection/addon error；3 条魔法矿脉注册；`Found 38,023 recipes (skipped 37)`、`0 failed`。临时 `zz_gmnh_probe.js` 已删除。
+- **剩余 KJS**（内容/注册/模型胶水）：startup 00/02/03/04/05/06/07/08/09/10 与 server 2 个（矿脉数值、配方删改）；无 GMNH tick/网络/状态/渲染钩子。后续大项：03/04 整机注册与 pattern 迁 Java（然后删 00 overlay tracking）、06 部件注册/模型 builder。**待主创实机**：空罐拆除、结构检测器右键/粒子、bloom 残留、地图按钮/图层、上轮机器与地图视觉项。自动冒烟 CI/packwiz 仍未实装。

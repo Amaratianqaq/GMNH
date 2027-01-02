@@ -2,7 +2,7 @@
 
 GMNH 的**自研 NeoForge Java addon**（modId `gmnh_addon`），补上 KubeJS/Rhino 做不了、或需要稳定/热路径/持久化的事：
 
-> 2027-01-02 起本模块被定为 README 原计划的 **GMNH Core** 的当前最小形态（暂不重命名 modId）：稳定机器/规则、mixin/AT、持久化/网络、渲染与地图钩子、性能敏感逻辑归这一层；KubeJS 只做内容快速迭代。精确基线、升级复验清单、Java/KJS 代码风格与验证门槛见 [../docs/plans/2027-01-02-baseline-tech-stack-and-code-style.md](../docs/plans/2027-01-02-baseline-tech-stack-and-code-style.md) 与 [../AGENTS.md](../AGENTS.md)。**2027-01-03 已迁入 P2 第一批稳定机器规则**（黄铜超压熔炉/炉泪精炼塔的实例默认值与 recipe modifier）；自动冒烟脚本 / packwiz 仍未实装，G0/G1 完整实机与机器长流程仍待主创验收。
+> 2027-01-02 起本模块被定为 README 原计划的 **GMNH Core** 的当前最小形态（暂不重命名 modId）：稳定机器/规则、mixin/AT、持久化/网络、渲染与地图钩子、性能敏感逻辑归这一层；KubeJS 只做内容快速迭代。精确基线、升级复验清单、Java/KJS 代码风格与验证门槛见 [../docs/plans/2027-01-02-baseline-tech-stack-and-code-style.md](../docs/plans/2027-01-02-baseline-tech-stack-and-code-style.md) 与 [../AGENTS.md](../AGENTS.md)。**2027-01-03 第一批**迁入黄铜超压熔炉/炉泪精炼塔的实例默认值与 recipe modifier；**第二批**迁入独占蒸汽仓（Java mixin）、结构检测器与高亮 tick、SafeMode bloom 刷新 payload、地图图层按钮对齐，并移除已过期的空储罐拆除保护和 Rhino JavaAdapter hack。自动冒烟脚本 / packwiz 仍未实装，G0/G1 完整实机与机器长流程仍待主创验收。
 
 1. **魔法金属专属探矿模式 `MagicOreMode`**
    - 继承 GTCEu `ProspectorMode`，只匹配 `gtceu:orichalcum / adamant / mithril` 的矿石方块。
@@ -43,6 +43,27 @@ GMNH 的**自研 NeoForge Java addon**（modId `gmnh_addon`），补上 KubeJS/R
    - 新增 `GmnhMachineRules`：`createBrassOverpressureFurnace`（setMaxParallels(4)）、`brassOverpressureFurnaceModifier`（GTCEu 蒸汽并行修正 → EUt×0.5 → 按 `parallels` 每份独立 25% 掷骰；成功 n 份追加 `gmnh:raw_grace_ore` n 个、`chance==maxChance` 的必出 Content，0 份不追加）；`createGraceRefiningTower`（setMaxParallels(1)）、`graceRefiningTowerModifier`（读可重复层 `getActualRepeats()` 得到 2..5 层 → setMaxParallels(clamp(layers-1,1,4)) → GTCEu 蒸汽并行修正 → EUt×0.5）。
    - `03_gmnh_brass_overpressure_furnace.js` / `04_gmnh_grace_refining.js` 已删除重复的规则函数/常量，仅保留机器注册、pattern、tooltip、模型与配方内容；`instanceFactory`/`recipeModifier` 改调 `gmnh.addon.GmnhMachineRules`。行为与迁移前逐行等价。
 
+6. **蒸汽输入仓独占改由 Java mixin 统一处理（2027-01-03 第二批）**
+   - 新增 `SteamHatchSharingMixin`：注入 `MultiblockPartMachine.canShared(...)` HEAD，凡 `this instanceof SteamHatchPartMachine` 返回 `false`。覆盖原版 `gtceu:steam_input_hatch` 与 `gmnh:gmnh_brass_steam_input_hatch`（之前 KJS 的 postInit supplier 替换从未生效，原版仓仍可共享）。输入/输出总线仍为 `SteamItemBusPartMachine`，不受影响。
+   - `06_gmnh_brass_steam_parts.js` 删除整套手写 Rhino `JavaAdapter.execIdCall` 匿名子类 hack，直接 `new SteamHatchPartMachine(info)`；同时清理参考已删除脚本/7.0.2 旧行为的过时注释。蒸汽仓注册与模型 builder 暂留 KJS。
+   - 实测（临时 probe，用完已删）：旧区 7 个多方块部件中 4 个 `SteamHatchPartMachine` 全部 `canShared=false`，3 个 `SteamItemBusPartMachine` 全部 `canShared=true`。
+
+7. **结构检测器 + 高亮 tick 迁到 Java（2027-01-03 第二批）**
+   - 新增 `GmnhStructureDetector`（NeoForge `PlayerInteractEvent.RightClickBlock`，两端取消右键，服务端 `checkDefaultStructurePattern()`、`PatternError`/`BlockMatchingError`/`PartAbilityError` 读取与聊天提示）和 `GmnhStructureHighlights`（按 `(维度, BlockPos)` 的 HashMap；仅存在高亮时遍历；100 tick 寿命、每 2 tick 粒子边框、同位置右键刷新；无全局 JS 数组、无每帧新建列表）。
+   - 删除 181 行 KJS `server_scripts/gmnh_structure_detector.js`（含 `ServerEvents.tick` 全局 `sdHighlights`）。`07_gmnh_structure_detector.js` 仍只注册道具/提示。
+   - 实测：临时 probe 调用 `GmnhStructureHighlights.add(level,pos)` 后服务端持续 tick 无异常；右键 UI/粒子观感待主创实机确认。
+
+8. **SafeMode bloom 残留刷新迁到 Java（2027-01-03 第二批）**
+   - 新增 `GmnhBloomRefresh`（`BlockEvent.BreakEvent` → `PacketDistributor.sendToPlayer`）、`GmnhBloomRefreshPayload`（`gmnh_addon:bloom_refresh`）、`GmnhBloomRefreshClient`（清 `BloomRenderer.SafeMode.BLOOM_BUFFERS` 并 close，清 builders/byte buffers/sort states，`setSectionDirty`）。
+   - 删除 KJS `gmnh_bloom_refresh_signal.js` / `gmnh_bloom_refresh.js`（不再使用 KubeJS data channel）。8.0 快照源码仍包含 SafeMode 缓存，workaround 保留；破坏方块后的 bloom 视觉回归待主创。
+
+9. **地图按钮状态对齐迁到 Java + 小收尾（2027-01-03 第二批）**
+   - `GmnhClientBootstrap` 注册一次性 `ClientTickEvent.Post`，等 `Layers.allKeys()` 非空后同步 `ButtonState.Button.enabled = FTBChunksOptions.showLayer(name)`；删除 `gmnh_map_layers_client.js`。
+   - `GmnhJourneyMapIcons.clear()` 由 `JourneymapRendererMixin.clear` 调用（释放按材质缓存的 NativeImage）；`playerAccepts` 改用 `GTCEu.MOD_ID`。
+
+10. **移除已过期的空储罐拆除保护（2027-01-03 第二批）**
+    - 删除 `client_scripts/gmnh_tank_break_guard.js`：它针对 GTCEu 7.0.2 `QuantumTankMachine.saveCustomPersistedData → FluidStack.save` 空栈崩溃；锁定的 8.0 快照改用 `@SaveField` + `SyncDataHolder`（字段序列化异常会记日志而非崩溃），旧脚本只会继续阻止左键拆空罐并显示过期 7.0.2 提示。实机空罐拆除回归待主创。
+
 ## 构建 / 安装
 
 ```powershell
@@ -73,11 +94,13 @@ pwsh -File gmnh-addon\build.ps1 -DeployToPack -Install
 | `src/main/java/gmnh/addon/GmnhMapDraw.java` | raw-ore 图标绘制（border 可由调用方关闭，小地图不画 border） |
 | `src/main/java/gmnh/addon/GmnhJourneyMapIcons.java` | JourneyMap 正确 ABGR 的 raw-ore `NativeImage`（按材质缓存） |
 | `src/main/java/gmnh/addon/GmnhMachineRules.java` | 黄铜超压熔炉/炉泪精炼塔的稳定 Java 规则（实例默认值、并行、概率副产、蒸汽 EUt 修正） |
+| `src/main/java/gmnh/addon/GmnhStructureDetector.java` / `GmnhStructureHighlights.java` | 结构检测器右键逻辑 + 高亮状态/tick/粒子（从 KJS 迁入） |
+| `src/main/java/gmnh/addon/GmnhBloomRefresh.java` / `GmnhBloomRefreshPayload.java` / `GmnhBloomRefreshClient.java` | SafeMode bloom 残留刷新：服务端事件 → payload → 客户端清 section 缓存 |
 | `src/main/java/gmnh/addon/GmnhOreVeinFactory.java` | KubeJS 建矿脉时绕过 Rhino 重载歧义的 Java 配置入口 |
-| `src/main/java/gmnh/addon/mixin/` | `OreModeScanMixin`、`ProspectorMapHandlerMixin`、`ProspectorMapTextureMixin`、`LargeMapScreenMixin`、`FTBChunksRendererMixin`、`GTClientCacheMixin`、`JourneymapRendererMixin` |
+| `src/main/java/gmnh/addon/mixin/` | `OreModeScanMixin`、`ProspectorMapHandlerMixin`、`ProspectorMapTextureMixin`、`LargeMapScreenMixin`、`FTBChunksRendererMixin`、`GTClientCacheMixin`、`JourneymapRendererMixin`、`SteamHatchSharingMixin` |
 | `src/main/java-stub/.../ProspectorMode.java` | **仅编译用 stub**，不打包。真实构造器包级私有 |
 | `src/main/resources/META-INF/accesstransformer.cfg` | 运行时把 `ProspectorMode(String,int)` 构造器放宽为 public |
-| `src/main/resources/gmnh_addon.mixins.json` | 7 个 mixin 配置（client 3 个 + common 4 个） |
+| `src/main/resources/gmnh_addon.mixins.json` | 8 个 mixin 配置（client 3 个 + common 5 个） |
 
 ### 为什么有 stub + AT
 
@@ -113,3 +136,13 @@ pwsh -File gmnh-addon\build.ps1 -DeployToPack -Install
 - **JourneyMap 小地图**：把实例 JourneyMap GT addon 的 `ore_veins` 打开后复现“红色外轮廓”；修复后同位置（玩家 `180 120 -184`，目标 cell origin `(12,-12)` 中心 `x=200.5,z=-183.5`）小地图在玩家正东 20 blocks 处显示正常的灰/橙色 raw-ore 图标（不再是红轮廓，位置回到 3×3 中心）。`ore_veins` 实例配置现保持开启。
 - **FTB 大地图**：玩家 `7580 120 7510` 打开 M，旧档符文格 `(474,468)` 附近可见符文/魔法矿脉同行横向相邻，无堆叠（截图核对了行内图标）；普通 GT 矿在 `(12,-12)` 只显示 winner 一个图标。
 - **待主创实机验收**：JourneyMap 放大/缩小/旋转/开关 `ore_veins`；FTB 大地图开关 `ore_veins`/魔法图层后的重排与 hover/tooltip；黄铜超压熔炉与炉泪精炼塔实际运行（4 并行/概率副产 25% 每份独立、2..5 层→1..4 并行、蒸汽耗量）——AI 本轮只完成构建/启动/日志/位置截图级冒烟，机器规则是逐行等价迁移，未跑长流程产线。
+
+## 2027-01-03 第二批迁移 / 兼容清理（分任务提交）
+
+- **提交**：`440b27d` 删除过期空储罐保护；`d261d52` 蒸汽仓独占 Java mixin + 移除 Rhino JavaAdapter；`e6fd2e3` 结构检测器/高亮 tick Java 化；`fdc1888` bloom 刷新 Java payload；`f39b5c3` 地图按钮对齐 Java + 图标缓存清理。
+- **最终构建**：`gmnh-addon-0.1.0.jar` = **84,136 bytes**，SHA-256 `9979CF5F2A60376E8143EF825F243C7737B4D66670EF54DAC28D835BBCBB6A1C`；build / `gmnh-modpack/addon` / 实例 `mods` 三处一致。8 个 mixin（common 5 + client 3）。
+- **最终干净启动**（临时 `zz_gmnh_probe.js` 已删除）：KubeJS startup `10/10` 0 errors/0 warnings；client `1/1`（仅 KubeJS 自带 `main.js`，GMNH 已无 client_scripts）；server `2/2`（`gmnh_g1_recipes.js` + `gmnh_magic_veins.js`，0 errors/0 warnings）；addon `initialized`、`client map hooks registered`、`layer buttons synced: 2`；无 InvalidInjection / addon error / warn；3 条魔法矿脉注册；`Found 38,023 recipes (skipped 37)`、`0 failed recipes`。
+- **独占蒸汽仓实测**（临时 probe，已删）：旧区 `21,97,18`、`21,97,22`、`23,97,18`、`23,97,22` 四个 `SteamHatchPartMachine` 全部 `canShared=false`；同区 `21,97,20`、`22,97,20`、`23,97,20` 三个 `SteamItemBusPartMachine` 全部 `canShared=true`。确认 mixin 同时覆盖原版与黄铜蒸汽输入仓且不影响总线。
+- **高亮管理器实测**：临时 probe 调 `GmnhStructureHighlights.add(level,(21,97,21))` 后持续服务端 tick 无异常（5 秒生命周期/粒子观感待主创看）。
+- **待主创实机验收**：结构检测器右键未成型控制器（消息/取消机器 UI/粒子边框）；空量子或创造储罐直接拆除确认不再崩溃（旧 guard 已移除；GTCEu 8.0 存档已改 `@SaveField`）；破坏 emissive 方块后的 SafeMode bloom 残留观感（Java payload 是否等价修复）；地图按钮初始 enabled 状态与 JourneyMap/FTB 开关。
+- **仍留 KJS（内容/注册/模型胶水，不是 tick/网络/渲染/状态）**：startup 的 00/02/03/04/05/06/07/08/09/10（机器注册/pattern/tooltip/模型 builder、道具/方块/材质内容），server 的 `gmnh_magic_veins.js`（矿脉内容数值）与 `gmnh_g1_recipes.js`（配方删改）。`03/04` 整机注册与 pattern 全迁 Java、`00` overlay tracking 的移除仍是后续工作；不新建 `gmnh-core` 空壳工程。

@@ -110,3 +110,41 @@
 - 截图级冒烟（少量 CUA）：JourneyMap 小地图修复后，玩家 `180 120 -184` 时目标 cell `(12,-12)`（中心 `200.5,-183.5`）在玩家正东 20 blocks 处显示正常灰/橙色 raw-ore 图标，不再是红轮廓；FTB 大地图在 `7580 120 7510` 打开 M，符文格 `(474,468)` 附近可见符文/魔法矿脉同一行相邻，普通矿脉格 `(12,-12)` 只显示一个 winner。
 - **待主创实机验收**：JourneyMap 小地图放大/缩小/旋转/`ore_veins` 开关；FTB 大地图 `ore_veins` 与 `show_magic_veins` 开关后的重排、hover/tooltip；黄铜超压熔炉与炉泪精炼塔真实运行（4 并行、每份独立 25% 副产期望、层数→并行、蒸汽 EUt×0.5）。机器规则本轮仅编译/启动/日志冒烟，未跑长流程产线；不把视觉或长流程写成已验收。
 - 未做（保持后续）：G2/G3、低产链/矿苗/T1 月球/坠星、packwiz、稳定机器全量迁移、自动冒烟 CI。
+
+## 追加批次：P2 第二批迁移与问题修复（2027-01-03，主创「分任务执行迁移和问题修复」）
+
+> 按上一轮审计逐项处理；每项单独提交，最终统一构建/同步/启动冒烟。
+
+### E. Task 1 — 删除过期空储罐拆除保护（`440b27d`）
+
+- 删除 `kubejs/client_scripts/gmnh_tank_break_guard.js`（并同步从实例删除）。依据：锁定快照 `QuantumTankMachine` 已无 `saveCustomPersistedData`/`stored.save`，改用 `@SaveField` → `SyncDataHolder.serializeNBT`（单字段异常只记录日志）；旧脚本只会继续拦截左键拆空罐并显示 7.0.2 过期提示。**待主创实机拆空量子/创造储罐回归**。
+
+### F. Task 2 — 蒸汽输入仓独占 Java mixin（`d261d52`）
+
+- 新增 `SteamHatchSharingMixin`：`MultiblockPartMachine.canShared(...)` HEAD，`(Object)this instanceof SteamHatchPartMachine` → false；覆盖原版 `gtceu:steam_input_hatch` 与黄铜仓（之前 KJS 的 postInit supplier 替换从未生效，原版仓仍可共享）。`06_gmnh_brass_steam_parts.js` 删除整套手写 Rhino `JavaAdapter.execIdCall` hack，直接 `new SteamHatchPartMachine(info)`；清理引用已删除 `gmnh_part_texture_refresh.js`/旧 `IS_FORMED` 行为的过期注释；注册与模型 builder 暂留 KJS。
+- **日志实测**（临时 probe，已删除）：`21,97,18 / 21,97,22 / 23,97,18 / 23,97,22` 四个 `SteamHatchPartMachine` 均 `canShared=false`；`21,97,20 / 22,97,20 / 23,97,20` 三个 `SteamItemBusPartMachine` 均 `canShared=true`。
+
+### G. Task 3 — 结构检测器与高亮迁 Java（`e6fd2e3`）
+
+- 新增 `GmnhStructureDetector`：NeoForge `PlayerInteractEvent.RightClickBlock`，客户端/服务端均取消右键；服务端读取 `MultiblockControllerMachine` 的 `PatternState`/`PatternError`，支持 `BlockMatchingError.getBlocks()` 与 `PartAbilityError.getPartAbilityName()`，聊天提示原文案；非全局错误登记 `GmnhStructureHighlights`。
+- 新增 `GmnhStructureHighlights`：`(ResourceKey<Level>, BlockPos)` → 高亮记录 HashMap；`ticksLeft=100`、`age` 每 2 tick 发 12×9 dust 粒子，过期 iterator 删除；同位置再次登记只刷新；`ServerTickEvent.Post` 监听；空表直接 return。无全局 JS 数组/每帧新列表。
+- 删除 181 行 `kubejs/server_scripts/gmnh_structure_detector.js`；`07_gmnh_structure_detector.js` 仍只注册道具/提示。
+- **实测**：临时 probe 调用 `GmnhStructureHighlights.add(level,(21,97,21))` 后持续 tick 无异常；右键检测的聊天/取消 UI/粒子观感待主创实机验收。
+
+### H. Task 4 — SafeMode bloom 刷新 workaround 迁 Java（`fdc1888`）
+
+- 新增 `GmnhBloomRefresh`（`BlockEvent.BreakEvent`，`ServerPlayer` → `PacketDistributor.sendToPlayer`）、`GmnhBloomRefreshPayload`（`gmnh_addon:bloom_refresh`，x/y/z varint）、`GmnhBloomRefreshClient`（清 `BloomRenderer.SafeMode.BLOOM_BUFFERS`（close VertexBuffer）/BUILDERS/BYTE_BUFFERS/SORT_STATES，`setSectionDirty`）。
+- 删除 `gmnh_bloom_refresh_signal.js` 与 `gmnh_bloom_refresh.js`，同步删除实例文件；不再使用 KubeJS data channel。8.0 快照源码仍含 SafeMode 缓存字段，故保留 workaround；**破坏 emissive 方块后的 bloom 视觉回归待主创**。
+
+### I. Task 5 — 地图按钮对齐 Java + 小收尾（`f39b5c3`）
+
+- `GmnhClientBootstrap` 注册一次性 `ClientTickEvent.Post`：`Layers.allKeys()` 非空后取 `ButtonState.getAllButtons()`，逐项 `button.enabled = FTBChunksOptions.showLayer(button.name)`，日志 `[GMNH Addon] layer buttons synced: 2`；删除 `gmnh_map_layers_client.js`。
+- `GmnhJourneyMapIcons.clear()` 在 `JourneymapRendererMixin.clear` 调用（释放按材质缓存的 NativeImage）；`playerAccepts` 用 `GTCEu.MOD_ID` 替代硬编码 `"gtceu"`。
+
+### J. 最终验证与剩余债务（第二批）
+
+- **jar**：`gmnh-addon-0.1.0.jar` = 84,136 bytes，SHA-256 `9979CF5F2A60376E8143EF825F243C7737B4D66670EF54DAC28D835BBCBB6A1C`；build/pack/实例三处一致。
+- **启动（干净实例，临时 probe 已删）**：KubeJS startup `10/10`、client `1/1`（仅 KubeJS 自带 `main.js`，GMNH 已无 client_scripts）、server `2/2`，全部 0 errors/0 warnings；`[GMNH Addon] initialized`、`client map hooks registered`、`layer buttons synced: 2`；无 InvalidInjection / addon error / warn；3 条魔法矿脉注册；`Found 38,023 recipes (skipped 37)`、`0 failed recipes`。
+- **实例同步**：新增 jar 已装；删除实例中的 `gmnh_tank_break_guard.js`、`gmnh_bloom_refresh_signal.js`、`gmnh_bloom_refresh.js`、`gmnh_map_layers_client.js`、`gmnh_structure_detector.js`；`06_gmnh_brass_steam_parts.js` 已更新。
+- **仍留 KJS（均为内容/注册/模型胶水）**：startup 00/02/03/04/05/06/07/08/09/10；server `gmnh_magic_veins.js`（矿脉内容）+ `gmnh_g1_recipes.js`（配方删改）；无 GMNH client_scripts。后续可做：03/04 整机注册/pattern 全迁 Java（然后删 00 overlay tracking）；06 部件注册/模型 builder 全迁；recipes/ore numbers 继续留在内容层。
+- **待主创实机验收**：空量子/创造储罐拆除不崩；结构检测器右键与粒子；破坏方块后的 bloom 残留是否消失；地图按钮初始 enabled 与 JourneyMap/FTB 图层开关；第一批遗留的 JourneyMap 缩放/旋转、FTB 相邻 hover/tooltip、黄铜炉/炉泪塔真实运行（4 并行/每份独立 25%/层数→并行/蒸汽 EUt×0.5）。自动冒烟 CI/packwiz 仍未实装，未开新内容。
