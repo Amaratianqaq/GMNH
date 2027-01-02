@@ -11,6 +11,7 @@ import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
@@ -34,6 +35,8 @@ public class GmnhAddon {
                 GmnhStructureDetector.onRightClickBlock(event));
         NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post event) ->
                 GmnhStructureHighlights.onServerTick(event));
+        NeoForge.EVENT_BUS.addListener((BlockEvent.BreakEvent event) ->
+                GmnhBloomRefresh.onBlockBroken(event));
         LOGGER.info("[GMNH Addon] initialized");
     }
 
@@ -41,6 +44,7 @@ public class GmnhAddon {
         PayloadRegistrar registrar = event.registrar("1");
         registrar.playToClient(GmnhMapSyncPayload.TYPE, GmnhMapSyncPayload.STREAM_CODEC, GmnhAddon::handleMapSync);
         registrar.playToClient(GmnhRuneCelebratePayload.TYPE, GmnhRuneCelebratePayload.STREAM_CODEC, GmnhAddon::handleCelebrate);
+        registrar.playToClient(GmnhBloomRefreshPayload.TYPE, GmnhBloomRefreshPayload.STREAM_CODEC, GmnhAddon::handleBloomRefresh);
     }
 
     private static void handleMapSync(GmnhMapSyncPayload payload, IPayloadContext context) {
@@ -49,6 +53,14 @@ public class GmnhAddon {
 
     private static void handleCelebrate(GmnhRuneCelebratePayload payload, IPayloadContext context) {
         context.enqueueWork(() -> GmnhClientState.onCelebrate(payload));
+    }
+
+    private static void handleBloomRefresh(GmnhBloomRefreshPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> {
+            if (FMLEnvironment.dist == Dist.CLIENT) {
+                GmnhBloomRefreshClient.refresh(payload.x(), payload.y(), payload.z());
+            }
+        });
     }
 
     private static void onClientSetup(FMLClientSetupEvent event) {
