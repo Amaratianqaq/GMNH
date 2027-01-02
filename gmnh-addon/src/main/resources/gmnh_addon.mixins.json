@@ -7,7 +7,8 @@
     "OreModeScanMixin",
     "ProspectorMapHandlerMixin",
     "FTBChunksRendererMixin",
-    "GTClientCacheMixin"
+    "GTClientCacheMixin",
+    "SteamHatchSharingMixin"
   ],
   "client": [
     "ProspectorMapTextureMixin",
