@@ -2,7 +2,7 @@
 
 状态：已用 **PCL CE** 在测试实例中实跑机器、JSON 配方与 FTB 任务。G0 完成（16 个任务）。2026-12-28 按主创反馈把 G1 改成 **黄铜超压熔炉 + steel 阶段**：焦炉/原始高炉炼钢 → 高压设备用钢 → 黄铜超压熔炉的普通烧制概率副产炉泪粗矿 → 炉泪精炼塔 240 秒提纯 SC1。旧的集渣滤芯/超压炭化已删除。G1 共 **14 个任务**（G0+G1 合计 24 个）。2026-12-28 二改：副产从 ChanceLogic 汇总改成 **每份烧制独立 25% 掷骰**（每批 0~4 份）；炉体改用 **黄铜超压炉壁** 方块；塔改用独立配方类型 `gtceu:gmnh_grace_refining`。贴图已采用主创确认的 **黄铜 brass-v1**（炉壁/炉口/塔正面）；2026-12-29 新增 **GMNH 黄铜蒸汽输入/输出总线与蒸汽输入仓**，与炉壁共用同一张 casing 纹理做无缝拼接（不改任何 `gtceu:` 原版贴图/模型）。7/7 startup、世界加载、结构成型与部件 overlay 已实测。2026-12-29 晚二改：黄铜超压熔炉控制器改为 Y_AXIS 默认向上、只有朝上成形（底心为不可放仓室的纯炉壁）；炉泪精炼塔改为十字砖塔（2~4 层、输入/输出总线各至多 1、蒸汽仓恰好 1）；并修好蒸汽多方块配方 EU 必须写 `tickInputs.eu` 的问题（4 层→4 并行、4800 tick=240 秒实跑已确认）。
 
-> **文档状态（2027-01-03）**：本 README 是长期历史记录，包含 **GTCEu 7.0.2 时代**、已删除的 **GMNH 石窑 / 集渣滤芯** 等章节（下文均按历史阅读）。**当前精确基线、技术栈分层、代码风格、升级复验与验证协定**以 [2027-01-02 基线文档](../docs/plans/2027-01-02-baseline-tech-stack-and-code-style.md)、[AGENTS.md](../AGENTS.md) 和本 README 末尾「2027-01-03：矿脉显示/JourneyMap 修复与 P2 首批迁移」段为准：MC 1.21.1 / NeoForge 21.1.268 / GTCEu `1.21.1-8.0.0-SNAPSHOT+20261231-071633-88f6516`（固定）/ KubeJS 2101.7.2-build.381 / 第三方 21 个 / 第一方 `gmnh-addon 0.1.0`。自动冒烟 CI、packwiz manifest、G0/G1 完整实机验收与稳定机器全量迁 Java 仍未完成；P2 首批两条机器规则已于 2027-01-03 迁入现有 `gmnh-addon`。
+> **文档状态（2027-01-03）**：本 README 是长期历史记录，包含 **GTCEu 7.0.2 时代**、已删除的 **GMNH 石窑 / 集渣滤芯** 等章节（下文均按历史阅读）。**当前精确基线、技术栈分层、代码风格、升级复验与验证协定**以 [2027-01-02 基线文档](../docs/plans/2027-01-02-baseline-tech-stack-and-code-style.md)、[AGENTS.md](../AGENTS.md) 和本 README 末尾「2027-01-03」三个批次记录为准：MC 1.21.1 / NeoForge 21.1.268 / GTCEu `1.21.1-8.0.0-SNAPSHOT+20261231-071633-88f6516`（固定）/ KubeJS 2101.7.2-build.381 / 第三方 21 个 / 第一方 `gmnh-addon 0.1.0`。自动冒烟 CI、packwiz manifest、G0/G1 完整实机验收仍待完成；2027-01-03 已把两台多方块与 3 个黄铜蒸汽部件的规则、整机注册、pattern、模型生成全部迁入现有 `gmnh-addon`，KJS 只剩内容/本地化注册。
 
 ## 当前版本锁定
 
@@ -18,7 +18,7 @@
 | 其它基础 mod | AE2 19.2.20、GuideME 21.1.22、JourneyMap 6.0.11、Jade 15.11.0、LDLib2 2.2.52、Configuration 3.1.1、MezzConfig 0.7.6 |
 | 任务/团队/地图 | FTB Quests 2101.1.42、FTB Library 2101.1.41、FTB Teams 2101.1.11、FTB XMod Compat 21.1.15、Architectury API 13.0.12、**FTB Chunks 2101.1.25**（2027-01-01 加，矿脉图标/星髓符文地图标记用） |
 | 血魔法（G3 备料，2026-12-31 装入） | NeoVitae 1.21.1-1.1.64、GeckoLib 4.9.6（neoforge 1.21.1）、Modonomicon 1.21.1-1.124.1（neoforge）；强制依赖已齐，Curios（可选）未装 |
-| 自研 addon（2027-01-03 更新） | **GMNH Addon 0.1.0**（modId `gmnh_addon`，源码 `../gmnh-addon/`，jar `addon/gmnh-addon-0.1.0.jar`）：魔法金属专属探矿模式、探矿屏符文连线/解锁、FTB Chunks/JourneyMap 自定义矿脉/符文图标与独立魔法图层按钮、3×3 cell 归并与相邻排布、黄铜超压熔炉/炉泪精炼塔稳定规则 Java helper |
+| 自研 addon（2027-01-03 更新） | **GMNH Addon 0.1.0**（modId `gmnh_addon`，源码 `../gmnh-addon/`，jar `addon/gmnh-addon-0.1.0.jar`）：魔法金属专属探矿、星髓符文、FTB Chunks/JourneyMap 矿脉/符文地图修复、cell 归并/相邻排布；两台多方块（黄铜超压熔炉/炉泪精炼塔）+ 3 个黄铜蒸汽部件的规则、整机注册、pattern、运行时模型生成全部在 Java；结构检测器/高亮 tick、bloom 刷新、地图按钮同步均为 Java；KJS 只剩内容/本地化 |
 
 实际文件、来源和 SHA-512 在 [mods.lock.json](mods.lock.json)。当前锁定的第三方 mod 数为 **21**；没有把第三方 jar 放进仓库。**GMNH Addon** 是本仓库自研的第一方 mod，不计入 `mods.lock.json`（jar 随仓库提交，构建方法见 [`gmnh-addon/README.md`](../gmnh-addon/README.md)）。
 
@@ -462,3 +462,11 @@ setblock 31 202 30 gmnh:grace_tower_brick
 - **`f39b5c3`**：地图按钮对齐迁入 `GmnhClientBootstrap` 一次性 `ClientTickEvent.Post`（日志 `layer buttons synced: 2`），删除 `gmnh_map_layers_client.js`；`GmnhJourneyMapIcons.clear()` 挂 renderer clear；`GTCEu.MOD_ID` 替换硬编码。
 - **最终 jar 与冒烟**：84,136 bytes，SHA-256 `9979CF5F2A60376E8143EF825F243C7737B4D66670EF54DAC28D835BBCBB6A1C`（build/pack/实例一致）；干净重启 KubeJS `10/10 startup`、`1/1 client`（仅 KJS 自带 main.js；GMNH 无 client_scripts）、`2/2 server`，全 0 errors/0 warnings；addon initialized/client map hooks registered/layer buttons synced: 2；无 InvalidInjection/addon error；3 条魔法矿脉注册；`Found 38,023 recipes (skipped 37)`、`0 failed`。临时 `zz_gmnh_probe.js` 已删除。
 - **剩余 KJS**（内容/注册/模型胶水）：startup 00/02/03/04/05/06/07/08/09/10 与 server 2 个（矿脉数值、配方删改）；无 GMNH tick/网络/状态/渲染钩子。后续大项：03/04 整机注册与 pattern 迁 Java（然后删 00 overlay tracking）、06 部件注册/模型 builder。**待主创实机**：空罐拆除、结构检测器右键/粒子、bloom 残留、地图按钮/图层、上轮机器与地图视觉项。自动冒烟 CI/packwiz 仍未实装。
+
+### 2027-01-03 第三批：整机注册 / pattern / 模型生成迁 Java（`edea66d`）
+
+- 新增 `GmnhMachines`：`GTRegistration.REGISTRATE` 注册 `gmnh_grace_refining` 配方类型、`gtceu:gmnh_brass_overpressure_furnace`、`gtceu:hp_gmnh_grace_refining_tower`、`gtceu:hp_gmnh_brass_steam_{input_bus,output_bus,input_hatch}`；pattern/朝向/tooltip/模型参数与 KJS 版逐项一致（黄铜炉 facing=UP 四向上朝向、塔 sliceRepeatable 0..3、部件 ROTATION ALL/IS_FORMED/固定黄铜模型+bottom/top/side replaceable）。删除 startup 00/03/04/06（325 行）。
+- 新增 `GmnhMachineModels` + `GTDynamicResourcePackMixin`（client）：GTDynamicResourcePack 两参构造 RETURN 对 5 个 Java builder 调 `GTMachineModels.createMachineModel(...)` + `RuntimeBlockstateProvider.INSTANCE`；20 个 gmnh overlay 纹理的 trackGenerated 从 KJS 00 挪进 Java。日志：`generated runtime models for 5 Java machines`、`tracked 20 gmnh overlay textures`。
+- 新增仅本地化的 `kubejs/client_scripts/gmnh_machine_lang.js`（5 个机器显示名 zh_cn/en_us）和缺失的 `gmnh_brass_overpressure_furnace` item model（parent `gtceu:block/machine/gmnh_brass_overpressure_furnace`）。其余资源/配方/标签/任务 ID 不变。
+- **最终验证**：jar 95,169 bytes，SHA-256 `2396AA43BD71060519E838AA405A1B0CCB419F1CB6C49446BC2B7FD295AF7F6A`（build/pack/实例一致）；KubeJS startup `6/6`、client `2/2`、server `2/2` 全 0 errors/0 warnings；addon `machines registered (Java): 2 multiblocks + 3 steam parts, recipe type gmnh_grace_refining`、`initialized`、`tracked 20 ...`、`generated runtime models for 5 Java machines`、`client map hooks registered`、`layer buttons synced: 2`；无 InvalidInjection/addon error；3 条魔法矿脉注册；`Found 38,023 recipes (skipped 37)`、`0 failed`；登录 `runes=48 magicVeins=58`。少量 CUA 截图（玩家 `26 37 105`）确认旧测试结构黄铜炉/炉泪塔/黄铜蒸汽部件模型与 overlay 正常渲染。
+- **当前剩余 KJS（全部内容/本地化）**：startup `02/05/07/08/09/10`、client `gmnh_machine_lang.js`（仅语言；另有 KJS 自带 main.js）、server `gmnh_magic_veins.js`（矿脉数值）+ `gmnh_g1_recipes.js`（配方删改）。无机器注册/pattern/tick/网络/状态/渲染逻辑。**待主创实机**：Java 注册后的成型/朝向/模型贴图/配方类型 GUI、黄铜炉与炉泪塔真实运行；前两批空罐/结构检测器/bloom/地图按钮项。自动冒烟 CI/packwiz 仍未实装；未开新内容。

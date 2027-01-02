@@ -148,3 +148,32 @@
 - **实例同步**：新增 jar 已装；删除实例中的 `gmnh_tank_break_guard.js`、`gmnh_bloom_refresh_signal.js`、`gmnh_bloom_refresh.js`、`gmnh_map_layers_client.js`、`gmnh_structure_detector.js`；`06_gmnh_brass_steam_parts.js` 已更新。
 - **仍留 KJS（均为内容/注册/模型胶水）**：startup 00/02/03/04/05/06/07/08/09/10；server `gmnh_magic_veins.js`（矿脉内容）+ `gmnh_g1_recipes.js`（配方删改）；无 GMNH client_scripts。后续可做：03/04 整机注册/pattern 全迁 Java（然后删 00 overlay tracking）；06 部件注册/模型 builder 全迁；recipes/ore numbers 继续留在内容层。
 - **待主创实机验收**：空量子/创造储罐拆除不崩；结构检测器右键与粒子；破坏方块后的 bloom 残留是否消失；地图按钮初始 enabled 与 JourneyMap/FTB 图层开关；第一批遗留的 JourneyMap 缩放/旋转、FTB 相邻 hover/tooltip、黄铜炉/炉泪塔真实运行（4 并行/每份独立 25%/层数→并行/蒸汽 EUt×0.5）。自动冒烟 CI/packwiz 仍未实装，未开新内容。
+
+## 第三批：整机注册 / pattern / 模型生成迁 Java（2027-01-03 `edea66d`，主创「验收通过，继续清理」）
+
+### K. 改动
+
+- 新增 `GmnhMachines`：用 `GTRegistration.REGISTRATE`（仍注册为 `gtceu:` 命名空间，世界内方块 ID/存档不变）注册：
+  - recipeType `gmnh_grace_refining`（maxIO 3 item in / 1 item out / 0 fluid / 0 fluid，IO.IN，group gmnh）；
+  - `gtceu:gmnh_brass_overpressure_furnace`（SteamParallel + `GmnhMachineRules::createBrassOverpressureFurnace`；3 层 pattern、Y_AXIS、H 接受 facing=UP × 四种 upwards_facing、`steam` / `steam_input_bus` / `steam_output_bus` abilities、electric_furnace、brass modifier、alwaysTryModifyRecipe、output limit 2、tooltip、`workableCasingModel(gmnh:block/brass_overpressure_casing, gmnh:block/machines/brass_overpressure_furnace)`）；
+  - `gtceu:hp_gmnh_grace_refining_tower`（3 层切片 + `sliceRepeatable(0,3)`、NON_Y_AXIS、NON_Y_AXIS 的四边中点 H、各仓室限制、gmnh_grace_refining、graceTower modifier、tooltip、`sidedWorkableCasingModel(gmnh:block/grace_tower_brick, gmnh:block/machines/grace_refining_tower)`）；
+  - `gtceu:hp_gmnh_brass_steam_{input_bus,output_bus,input_hatch}`（等价原 KJSSteamMachineBuilder 仅 high pressure：ROTATION ALL、ability、tier 1、VENT_DIRECTION BACK、IS_FORMED false、无 RECIPE_LOGIC_STATUS、固定 gmnh 黄铜静态模型 + bottom/top/side replaceable、allowCoverOnFront true、tooltip；hatch 由 `SteamHatchSharingMixin` 保证不可共享）。
+  - 迭代用的废弃 API 已改成非废弃：黄铜 H 用 `Predicates.states(upStates).setController(true)`，塔用 `Predicates.controller(definition)`。
+- 新增 `GmnhMachineModels` + `GTDynamicResourcePackMixin`（client）：在 GT 动态资源包两参构造 RETURN（一参委托）为 5 个 Java builder 复用 `GTMachineModels.createMachineModel(...)` / `RuntimeBlockstateProvider.INSTANCE` 生成 blockstate/model；在 Java 中登记 20 个 `gmnh:` overlay 纹理（原 00 的 trackGenerated）。构建日志新增 `generated runtime models for 5 Java machines`。
+- 删除 KJS startup：`00_gmnh_overlay_tracking.js`（45 行）、`03_gmnh_brass_overpressure_furnace.js`（104 行）、`04_gmnh_grace_refining.js`（83 行）、`06_gmnh_brass_steam_parts.js`（92 行）。
+- 新增 `kubejs/client_scripts/gmnh_machine_lang.js`：仅本地化（zh_cn/en_us 五个 `block.gtceu.*` 显示名）；新增 `kubejs/assets/gtceu/models/item/gmnh_brass_overpressure_furnace.json`（parent `gtceu:block/machine/gmnh_brass_overpressure_furnace`）。
+
+### L. 验证证据（最终构建）
+
+- jar `gmnh-addon-0.1.0.jar` = **95,169 bytes**，SHA-256 `2396AA43BD71060519E838AA405A1B0CCB419F1CB6C49446BC2B7FD295AF7F6A`；build / pack / 实例三处一致。
+- KubeJS startup `6/6`、client `2/2`（`gmnh_machine_lang.js` + KJS 自带 main.js）、server `2/2`，全部 0 errors / 0 warnings；无 `InvalidInjection` / addon error / warn。
+- `[GMNH Addon] machines registered (Java): 2 multiblocks + 3 steam parts, recipe type gmnh_grace_refining`；`initialized`；`tracked 20 gmnh overlay textures via RuntimeExistingFileHelper.INSTANCE`；`generated runtime models for 5 Java machines`（资源重建两次各一次）；`client map hooks registered`；`layer buttons synced: 2`。
+- 3 条魔法矿脉注册正常；`Found 38,023 recipes (skipped 37)`；`0 failed recipes`；登录 `map sync (login) ... runes=48 magicVeins=58`（主创验收期间存档已增长）。
+- 少量 CUA 截图：玩家 `26 37 105` 附近旧测试结构（黄铜炉、炉泪塔、黄铜蒸汽部件）正常渲染，模型与 overlay 未丢失；结构/朝向/成型逻辑为逐项等价迁移，**待主创实机验收**。
+
+### M. 当前剩余 KJS（全部内容/本地化，无逻辑）
+
+- startup 6 个：`02_gmnh_grace_items.js`、`05_gmnh_brass_casing.js`、`07_gmnh_structure_detector.js`、`08_gmnh_grace_material.js`、`09_gmnh_arcane_prospector.js`、`10_gmnh_magic_metals.js`（物品/方块/材质/道具内容注册）。
+- client 1 个 GMNH 脚本：`gmnh_machine_lang.js`（仅机器显示名）；server 2 个：`gmnh_magic_veins.js`（矿脉数值内容）、`gmnh_g1_recipes.js`（配方删改）。
+- 无机器注册、pattern、tick、网络、状态、渲染/模型逻辑留在 KJS；`gmnh-core` 就是现有 `gmnh-addon`，无第二工程。
+- **待主创实机验收**：Java 注册后的机器成型/朝向/模型/贴图/配方类型 GUI、黄铜炉与炉泪塔真实运行（4 并行/每份独立 25% 副产/层数→并行/蒸汽 EUt×0.5）、以及前两批空罐拆除/结构检测器右键粒子/bloom 残留/地图按钮与图层开关。自动冒烟 CI、packwiz 仍未实装；未开新内容。

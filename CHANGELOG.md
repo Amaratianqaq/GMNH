@@ -1,5 +1,12 @@
 # 更新日志
 
+## 2027-01-03 · P2 第三批：整机注册 / pattern / 运行时模型生成迁 Java
+
+- **整机注册 `/ pattern` 全部迁到 Java（`edea66d`）**：新增 `GmnhMachines`，通过 GTCEu `GTRegistration.REGISTRATE` 注册 `gmnh_grace_refining` 配方类型、`gtceu:gmnh_brass_overpressure_furnace`、`gtceu:hp_gmnh_grace_refining_tower`、`gtceu:hp_gmnh_brass_steam_{input_bus,output_bus,input_hatch}`；ID/命名空间/pattern/rotation/tooltip/模型/规则调用逐项保持。删除 `00_gmnh_overlay_tracking.js`、`03_gmnh_brass_overpressure_furnace.js`、`04_gmnh_grace_refining.js`、`06_gmnh_brass_steam_parts.js`（325 行 KJS startup）。
+- **运行时模型生成 Java 化**：新增 `GmnhMachineModels` + `GTDynamicResourcePackMixin`（client，注入 GTDynamicResourcePack 两参构造 RETURN），为 5 个 Java builder 调 `GTMachineModels.createMachineModel(...)` / `RuntimeBlockstateProvider.INSTANCE`；原 `00` 的 20 个 `RuntimeExistingFileHelper.INSTANCE.trackGenerated(...)` 也移入 Java。日志：`generated runtime models for 5 Java machines`、`tracked 20 gmnh overlay textures`。
+- **本地化/资源**：新增仅做语言的 `kubejs/client_scripts/gmnh_machine_lang.js`（5 个显示名 zh_cn/en_us）和缺失的 `kubejs/assets/gtceu/models/item/gmnh_brass_overpressure_furnace.json`；其余资源/配方/标签/任务 ID 不变。
+- **最终验证**：jar 95,169 bytes，SHA-256 `2396AA43BD71060519E838AA405A1B0CCB419F1CB6C49446BC2B7FD295AF7F6A`（build/pack/实例一致）；KubeJS startup 6/6、client 2/2、server 2/2 均 0 errors/0 warnings；addon `machines registered (Java): 2 multiblocks + 3 steam parts, recipe type gmnh_grace_refining`、`initialized`、`tracked 20 ...`、`generated runtime models for 5 Java machines`、`client map hooks registered`、`layer buttons synced: 2`；无 InvalidInjection/addon error；3 条魔法矿脉注册；Found 38,023 recipes (skipped 37)/0 failed；登录 `runes=48 magicVeins=58`；少量 CUA 截图确认旧区机器模型/overlay 仍正常渲染。剩余 KJS 仅内容/本地化（startup 02/05/07/08/09/10、client lang、server 矿脉数值/配方删改）。成型/朝向/机器长流程视觉与操作待主创实机验收；自动冒烟 CI/packwiz 仍未实装。
+
 ## 2027-01-03 · P2 第二批迁移与兼容清理
 
 - **独占蒸汽输入仓 Java 化（`d261d52`）**：新增 `SteamHatchSharingMixin`（`MultiblockPartMachine.canShared` → 凡 `SteamHatchPartMachine` 返回 false），同时覆盖原版 `gtceu:steam_input_hatch`（此前 postInit 替换未生效的遗留）与黄铜仓；`06_gmnh_brass_steam_parts.js` 删除手写 Rhino `JavaAdapter.execIdCall` hack，改用 `new SteamHatchPartMachine(info)`，并清理过时注释。实测 4 个蒸汽仓全部 `canShared=false`、3 个总线 `canShared=true`。
