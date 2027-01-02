@@ -94,7 +94,7 @@
 
 - **数据/JSON**：静态配方（能纯 datapack JSON 优先）、标签/辞典、模型/贴图/语言、FTB Quests；不塞运行时逻辑，不按单一 mod 物品 id 硬编码。
 - **KubeJS**：只做内容快速迭代（物品/方块/材质注册、配方增删改、简单事件/兼容胶水、原型）；**不要**把高频 tick/扫描循环/网络与持久数据/渲染与地图钩子/mixin 写成长驻 KJS，也不要与 Java 重复实现同一规则。
-- **Java `gmnh-addon`**：README 里原计划的 GMNH Core 的当前最小形态（modId 暂为 `gmnh_addon`，不另起空壳工程）。稳定机器/规则、自定义 `ProspectorMode`、mixin/AT、持久 `SavedData`、payload、MapIcon/GUI 钩子、性能敏感逻辑放这里。当前已有：`MagicOreMode`、过滤/符文/地图 icons、`GmnhOreVeinFactory`；后续 P2 小步把稳定的黄铜超压熔炉/炉泪精炼塔等迁入，一次一条规则 + 回归断言，先冻结行为再替换 KJS，不一次重写。
+- **Java `gmnh-addon`**：README 里原计划的 GMNH Core 的当前最小形态（modId 暂为 `gmnh_addon`，不另起空壳工程）。稳定机器/规则、自定义 `ProspectorMode`、mixin/AT、持久 `SavedData`、payload、MapIcon/GUI 钩子、性能敏感逻辑放这里。当前已有：`MagicOreMode`、过滤/符文/地图 icons、`GmnhOreVeinFactory`；2027-01-03 已按 P2 小步迁入首批稳定规则 `GmnhMachineRules`（黄铜超压熔炉/炉泪精炼塔的实例并行默认值与 recipe modifier：概率副产、层数→并行、蒸汽 EUt 修正；KJS 03/04 只留注册/pattern/tooltip/模型/配方内容），机器注册与 pattern 仍在 KJS，真实长流程待主创验收；后续继续一次一条规则 + 回归断言，先冻结行为再替换 KJS，不一次重写。
 - 达到「稳定 / 热路径 / 要持久化 / 要测试 / KJS 做不到」之一就迁 Java；纯内容数值/配方继续留在数据或 KJS。每次迁移后删除重复 KJS 逻辑。
 - 当前还没有 packwiz manifest（`mods.lock.json` 是唯一 lock）；计划补 `pack.toml`/index，不提交第三方 jar，**未实装前不得写成已有**。
 

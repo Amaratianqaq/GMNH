@@ -6,13 +6,10 @@
 //   第3层起：四条边的中点 4 格全是塔砖，可再叠到第 5 层（aisleRepeatable 0..3）。
 //   配合方块：蒸汽输入仓恰好 1 个；蒸汽输入总线、输出总线各最多 1 个（可缺）。
 //   → 仓室只能在 T 位，且输入/输出总线各≤1、蒸汽仓恰1，不能全用仓室代替塔砖逃造价。
-// 并行：最底层不计并行 = 层数-1（成型 2 层→1 并行；3→2，4→3，最高 5 层→4 并行）。由 recipeModifier
-// 按每层（塔砖或部件所在的 y 层）动态 setMaxParallels(layers-1)，再调用
-// SteamParallelMultiblockMachine.recipeModifier（它在被调用时读 maxParallels 字段）。
-// 层数是用当前机器 controllerPos 周围 ±2 格、controller 上下 ±4 格扫
-// gmnh:grace_tower_brick 的 tag **或 GTCEu 机器方块（蒸汽仓/总线/控制器）** 所在 y 层数得到的
-// （per-machine，不依赖共享 BlockPattern 数组）。不能只数塔砖：第2层若 3 个 T 全放了
-// 蒸汽仓+输入总线+输出总线，该层就没有砖，只数砖会把 4 层算成 3 层。
+// 并行：最底层不计并行 = 层数-1（成型 2 层→1 并行；3→2，4→3，最高 5 层→4 并行）。
+// 2027-01-03 P2 迁移：layers/并行/recipeModifier/蒸汽 EUt 修正已迁入 Java
+// `gmnh.addon.GmnhMachineRules.graceRefiningTowerModifier` 与 `createGraceRefiningTower`；
+// 本脚本只保留机器注册、pattern、tooltip、贴图模型等内容部分。
 // 朝向：NON_Y_AXIS（只能东西南北，不存在上/下朝向）。H 在 facing 正前方的第2层边中点：
 // 控制器正面朝塔外（facing 方向就是外露正面，方便看运行状态）；塔身向控制器背后延伸。
 // facing=north 时控制器在北边；facing=south 时控制器在南边，以此类推。
@@ -30,7 +27,6 @@ StartupEvents.registry('gtceu:machine', event => {
     const $GTRegistration = Java.loadClass('com.gregtechceu.gtceu.common.registry.GTRegistration')
     const $RL = Java.loadClass('net.minecraft.resources.ResourceLocation')
     const $Component = Java.loadClass('net.minecraft.network.chat.Component')
-    const $SteamMulti = Java.loadClass('com.gregtechceu.gtceu.common.machine.multiblock.steam.SteamParallelMultiblockMachine')
     const $MultiblockPatternBuilder = Java.loadClass('com.gregtechceu.gtceu.api.multiblock.pattern.MultiblockPatternBuilder')
     const $Predicates = Java.loadClass('com.gregtechceu.gtceu.api.multiblock.Predicates')
     const $PartAbility = Java.loadClass('com.gregtechceu.gtceu.api.machine.multiblock.PartAbility')
@@ -38,13 +34,7 @@ StartupEvents.registry('gtceu:machine', event => {
     const $RelativeDirection = Java.loadClass('com.gregtechceu.gtceu.api.multiblock.util.RelativeDirection')
     const $TagKey = Java.loadClass('net.minecraft.tags.TagKey')
     const $Registries = Java.loadClass('net.minecraft.core.registries.Registries')
-    const $ModifierFunction = Java.loadClass('com.gregtechceu.gtceu.api.recipe.modifier.ModifierFunction')
-
-    // GTCEu 7.0.2 的 SteamEnergyRecipeHandler 用 EnergyStack.EMPTY(0,1) 做 reduce 初值，
-    // EnergyStack.sum 会同时相加 voltage 与 amperage → totalEU = voltage×2，蒸汽耗量翻倍
-    // （上游 PR #3575“drawing twice as much steam as they should”修的就是它）。
-    // 在 SteamParallel modifier 之后把 EUt 再乘 0.5，抵消旧的蒸汽 handler，恢复正确耗汽。
-    const HALVE_STEAM_EUT = $ModifierFunction.builder().eutMultiplier(0.5).build()
+    const $GmnhRules = Java.loadClass('gmnh.addon.GmnhMachineRules')
 
     const MAX_LAYERS = 5
     const brickTag = $TagKey.create($Registries.BLOCK, $RL.parse('gmnh:grace_tower_brick'))
@@ -54,32 +44,8 @@ StartupEvents.registry('gtceu:machine', event => {
         .setEUIO($IO.IN)
         .register()
 
-    function countTowerLayers(machine) {
-        if (!machine.isFormed()) return 1
-        // 8.0：没有 getMultiblockState() 了。直接读 pattern 检查结果里可重复 slice 的 actualRepeats：
-        // 塔 = slice0(层1) + slice1(层2) + sliceRepeatable(0..3) → layers = 2 + actualRepeats。
-        try {
-            let slices = machine.getDefaultStructurePattern().getSlices()
-            if (slices.length >= 3) {
-                return Math.max(2, Math.min(MAX_LAYERS, 2 + slices[2].actualRepeats))
-            }
-        } catch (e1) { }
-        return 1
-    }
-
-    function refineTowerModifier(machine, recipe) {
-        let layers = countTowerLayers(machine)
-        // 2026-12-30 主创定稿：最底层不计并行；2层→1并行 … 5层→4并行（层数-1，最低1）
-        machine.setMaxParallels(Math.max(1, Math.min(MAX_LAYERS - 1, layers - 1)))
-        return $SteamMulti.recipeModifier(machine, recipe).andThen(HALVE_STEAM_EUT)
-    }
-
     event.create('gtceu:hp_gmnh_grace_refining_tower', 'multiblock')
-        .instanceFactory(info => {
-            const machine = new $SteamMulti(info)
-            machine.setMaxParallels(1)
-            return machine
-        })
+        .instanceFactory(info => $GmnhRules.createGraceRefiningTower(info))
         .langValue('炉泪精炼塔')
         .tooltips(
             $Component.literal('§7以炉泪粗矿、钢锭和焦炭提纯一级神赐金属'),
@@ -87,7 +53,7 @@ StartupEvents.registry('gtceu:machine', event => {
         )
         .rotationState($RotationState.NON_Y_AXIS)
         .recipeType('gmnh_grace_refining')
-        .recipeModifier((machine, recipe) => refineTowerModifier(machine, recipe))
+        .recipeModifier((machine, recipe) => $GmnhRules.graceRefiningTowerModifier(machine, recipe))
         .alwaysTryModifyRecipe(true)
         .pattern(definition => {
             // 防止用仓室替代结构砖逃避造价：输入、输出总线各至多 1 个；

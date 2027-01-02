@@ -145,8 +145,17 @@
 
 ## 9. 2027-01-03 主创指定开发任务（显示层 hotfix，优先于 P1–P4 排期）
 
-> 2027-01-02 晚写入；完整验收口径/现状/定位线索见 [2027-01-03-development-tasks.md](2027-01-03-development-tasks.md)。状态：**planned，尚未改代码**。
+> 2027-01-02 晚写入；完整验收口径/现状/定位线索见 [2027-01-03-development-tasks.md](2027-01-03-development-tasks.md)。状态：**done（2027-01-03 AI 侧实现+冒烟完成，视觉与机器长流程待主创实机验收）**；实际改动/证据见该文档「执行记录」与 `gmnh-addon/README.md`。
 
 1. **矿脉地图显示**：普通 GT 矿脉按 3×3 cell（维度+originChunk x/z）只保留一个图标；同格后来发现含量更大的新矿时先删旧图标再加新图标，保证不重叠；同格同时有 GT 矿脉图标与星髓符文时横向紧邻显示，不重叠。
 2. **小地图矿脉标识**：修复 FTB Chunks 小地图中矿脉标识不在 3×3 区域中心、且只表现为红色外轮廓的问题；小地图应回到中心并显示正常最高含量矿物图标，不回归大地图。
 3. **最小改动原则**：遵守 2027-01-02 基线/技术栈/代码风格协定；只改 `gmnh-addon` 地图显示相关类/mixin 的最小 diff，不重构、不迁机器逻辑、不做新内容/新工程；按门槛冒烟（启动 0 errors、无 InvalidInjection、定义=3、配方 0 failed、三处 jar SHA-256 一致），改完更新任务文档状态、README/CHANGELOG 必要部分并提交推送。
+
+### 9.1 2027-01-03 执行结果 / 交接必读
+
+- **显示层**：`GmnhOreIconIndex` + `FTBChunksRendererMixin` 按 3×3 cell 归并普通 GT 矿脉（主矿物权重→总权重评分，高分先删旧再加新）；`GmnhJourneyMapIndex` + `JourneymapRendererMixin` 对 JourneyMap 同口径；`GmnhMapLayout` 将同格可见的 `普通矿脉→魔法矿脉→符文` 横向居中排开（ore/magic 16 blocks、rune 20、gap 2；单图标 0），逻辑 cell 不变。日志已实测旧档缓存 `(12,-12)`、`(15,-9)`、`(9,-12)` 的 winner 替换同时出现在 FTB/JourneyMap。
+- **小地图真相**：实例可见小地图是 **JourneyMap**（FTB Chunks minimap `enabled: false`；JourneyMap minimap enabled）。GTCEu JourneyMap 的 `ore_veins` addon layer 原本 false，设为 true 后可复现红色轮廓。根因是 `JourneymapRenderer.createMarker` 用了带偏移的 `vein.center()`，且 `createOreImage` 把 `TextureAtlasSprite.getPixelRGBA` 的 ABGR 当 RGBA 乘材质色。`JourneymapRendererMixin` 已改 originChunk 中心 + `GmnhJourneyMapIcons` 正确 ABGR 彩色图标（按材质缓存），并把实例 `journeymap/config/6.0/addons/addon.gtceu.config` 的 `ore_veins.value` 保持 `true`。FTB minimap 分支也顺手修好（小地图去 border、矿脉 scale 2.0/符文 1.5；大地图不改）。
+- **P2 首批迁移（2027-01-03 主创追加「执行迁移并继续开发任务」）**：`GmnhMachineRules` 承接黄铜超压熔炉/炉泪精炼塔的实例并行默认值与 recipe modifier（蒸汽 EUt×0.5、4 并行、每份独立 25% 炉泪副产、层数 2..5→并行 1..4）。KJS 03/04 只留注册/pattern/tooltip/模型/配方内容，重复规则已删。未迁整机注册/pattern、未动配方数值；两台机器真实运行/产线回归待主创实机验收。
+- **最终验证**：jar 70,930 bytes SHA-256 `C4F647156A04EAA38A30AE9304140D95EEBA8980ED4E41C8D07FC1633262E3BB`（build/pack/实例一致）；KubeJS startup 10/10、client 4/4、server 4/4 全 0 errors/0 warnings；addon initialized/client map hooks registered；无 InvalidInjection/addon error；3 条魔法矿脉注册；`Found 38,023 recipes (skipped 37)`、0 failed；登录 `runes=23 magicVeins=29`；CUA 少量截图核对 JourneyMap 小地图彩色矿图标回中心、FTB 大地图符文格相邻无堆叠。
+- **坑**：`gmnh-addon/build.ps1` 必须纯 ASCII（无 BOM 中文字符被 Windows PowerShell 解码后可能吞换行，导致后面的 JM 提取代码变成注释）；JourneyMap API v2 在 mod jar 的 `META-INF/jarjar/journeymap-api-neoforge-2.0.0-1.21.1.jar`，构建脚本已解到 classpath。不要在游戏内 `/reload` 本包（本次踩到 GTCEu `ChemicalHelper.getMaterialEntry` 的 `ConcurrentModificationException` 崩溃，非 addon 引起；测试用重启）。临时 `zz_gmnh_*` 已删除。
+- **待主创**：JourneyMap 缩放/旋转/开关 `ore_veins`；FTB 大地图开关 `ore_veins`/`show_magic_veins` 后重排、hover/tooltip；两台机器真实运行（并行、概率副产、蒸汽消耗）。自动冒烟 CI/packwiz 仍未实装。

@@ -2,7 +2,7 @@
 
 状态：已用 **PCL CE** 在测试实例中实跑机器、JSON 配方与 FTB 任务。G0 完成（16 个任务）。2026-12-28 按主创反馈把 G1 改成 **黄铜超压熔炉 + steel 阶段**：焦炉/原始高炉炼钢 → 高压设备用钢 → 黄铜超压熔炉的普通烧制概率副产炉泪粗矿 → 炉泪精炼塔 240 秒提纯 SC1。旧的集渣滤芯/超压炭化已删除。G1 共 **14 个任务**（G0+G1 合计 24 个）。2026-12-28 二改：副产从 ChanceLogic 汇总改成 **每份烧制独立 25% 掷骰**（每批 0~4 份）；炉体改用 **黄铜超压炉壁** 方块；塔改用独立配方类型 `gtceu:gmnh_grace_refining`。贴图已采用主创确认的 **黄铜 brass-v1**（炉壁/炉口/塔正面）；2026-12-29 新增 **GMNH 黄铜蒸汽输入/输出总线与蒸汽输入仓**，与炉壁共用同一张 casing 纹理做无缝拼接（不改任何 `gtceu:` 原版贴图/模型）。7/7 startup、世界加载、结构成型与部件 overlay 已实测。2026-12-29 晚二改：黄铜超压熔炉控制器改为 Y_AXIS 默认向上、只有朝上成形（底心为不可放仓室的纯炉壁）；炉泪精炼塔改为十字砖塔（2~4 层、输入/输出总线各至多 1、蒸汽仓恰好 1）；并修好蒸汽多方块配方 EU 必须写 `tickInputs.eu` 的问题（4 层→4 并行、4800 tick=240 秒实跑已确认）。
 
-> **文档状态（2027-01-02）**：本 README 是长期历史记录，包含 **GTCEu 7.0.2 时代**、已删除的 **GMNH 石窑 / 集渣滤芯** 等章节（下文均按历史阅读）。**当前精确基线、技术栈分层、代码风格、升级复验与验证协定**以 [2027-01-02 基线文档](../docs/plans/2027-01-02-baseline-tech-stack-and-code-style.md)、[AGENTS.md](../AGENTS.md) 和本 README 末尾「2027-01-02：GMNH Addon 0.1.0」段为准：MC 1.21.1 / NeoForge 21.1.268 / GTCEu `1.21.1-8.0.0-SNAPSHOT+20261231-071633-88f6516`（固定）/ KubeJS 2101.7.2-build.381 / 第三方 21 个 / 第一方 `gmnh-addon 0.1.0`。自动冒烟脚本、packwiz manifest、G0/G1 完整实机验收与稳定机器迁 Java 仍是后续工作，未实装。
+> **文档状态（2027-01-03）**：本 README 是长期历史记录，包含 **GTCEu 7.0.2 时代**、已删除的 **GMNH 石窑 / 集渣滤芯** 等章节（下文均按历史阅读）。**当前精确基线、技术栈分层、代码风格、升级复验与验证协定**以 [2027-01-02 基线文档](../docs/plans/2027-01-02-baseline-tech-stack-and-code-style.md)、[AGENTS.md](../AGENTS.md) 和本 README 末尾「2027-01-03：矿脉显示/JourneyMap 修复与 P2 首批迁移」段为准：MC 1.21.1 / NeoForge 21.1.268 / GTCEu `1.21.1-8.0.0-SNAPSHOT+20261231-071633-88f6516`（固定）/ KubeJS 2101.7.2-build.381 / 第三方 21 个 / 第一方 `gmnh-addon 0.1.0`。自动冒烟 CI、packwiz manifest、G0/G1 完整实机验收与稳定机器全量迁 Java 仍未完成；P2 首批两条机器规则已于 2027-01-03 迁入现有 `gmnh-addon`。
 
 ## 当前版本锁定
 
@@ -18,7 +18,7 @@
 | 其它基础 mod | AE2 19.2.20、GuideME 21.1.22、JourneyMap 6.0.11、Jade 15.11.0、LDLib2 2.2.52、Configuration 3.1.1、MezzConfig 0.7.6 |
 | 任务/团队/地图 | FTB Quests 2101.1.42、FTB Library 2101.1.41、FTB Teams 2101.1.11、FTB XMod Compat 21.1.15、Architectury API 13.0.12、**FTB Chunks 2101.1.25**（2027-01-01 加，矿脉图标/星髓符文地图标记用） |
 | 血魔法（G3 备料，2026-12-31 装入） | NeoVitae 1.21.1-1.1.64、GeckoLib 4.9.6（neoforge 1.21.1）、Modonomicon 1.21.1-1.124.1（neoforge）；强制依赖已齐，Curios（可选）未装 |
-| 自研 addon（2027-01-02） | **GMNH Addon 0.1.0**（modId `gmnh_addon`，源码 `../gmnh-addon/`，jar `addon/gmnh-addon-0.1.0.jar`）：魔法金属专属探矿模式、探矿屏符文连线/解锁、FTB Chunks 自定义矿脉/符文图标与独立魔法图层按钮 |
+| 自研 addon（2027-01-03 更新） | **GMNH Addon 0.1.0**（modId `gmnh_addon`，源码 `../gmnh-addon/`，jar `addon/gmnh-addon-0.1.0.jar`）：魔法金属专属探矿模式、探矿屏符文连线/解锁、FTB Chunks/JourneyMap 自定义矿脉/符文图标与独立魔法图层按钮、3×3 cell 归并与相邻排布、黄铜超压熔炉/炉泪精炼塔稳定规则 Java helper |
 
 实际文件、来源和 SHA-512 在 [mods.lock.json](mods.lock.json)。当前锁定的第三方 mod 数为 **21**；没有把第三方 jar 放进仓库。**GMNH Addon** 是本仓库自研的第一方 mod，不计入 `mods.lock.json`（jar 随仓库提交，构建方法见 [`gmnh-addon/README.md`](../gmnh-addon/README.md)）。
 
@@ -391,7 +391,7 @@ setblock 31 202 30 gmnh:grace_tower_brick
 - G1 的完整“锅炉供水加煤→管道→石窑/高炉→黄铜超压熔炉”生存流程还没有手动跑通；本轮机器测试用 creative tank 直接供汽，且把塔临时塞进炉壳位置测试。
 - “高压石窑/锅炉用钢锭升级”“黄铜超压熔炉/炉泪精炼塔合成”只验证了 JSON 加载与物品 ID；没有逐个走工作台的合成预览。
 - G2（电磁与空间恶魔）尚未开始；T0/T1 魔法金属材料/矿脉尚未开始。
-- 独立 `gmnh_stone_kiln` 配方类型、Java `gmnh-core` 仍后置；G3 NeoVitae 血魔法/坠星尚未安装（等 G1/G2）。还没有 `packwiz` manifest。
+- 独立 `gmnh_stone_kiln` 配方类型仍后置；`gmnh-core` 是规划的 Java 层目标名，当前实现就是 `gmnh-addon`（不另建空壳工程；2027-01-03 已迁入首批稳定机器规则）。G3 NeoVitae 血魔法/坠星尚未安装（等 G1/G2/后续排期）。还没有 `packwiz` manifest。
 
 ## 贴图自绘工具：像素工坊
 
@@ -442,3 +442,13 @@ setblock 31 202 30 gmnh:grace_tower_brick
 - **实例同步**：把 `addon/gmnh-addon-0.1.0.jar` 拷到实例 `mods/`；`kubejs/` 变更（新 `gmnh_map_layers_client.js`、`gmnh_magic_veins.js`、09/10、语言文件；删旧星髓符文两脚本）同步到实例。
 - **冒烟**：最终启动 `10/10 startup 0 errors`、`4/4 client 0 errors`、`4/4 server 0 errors`；`gmnh vein definitions=3`；24×24 新区块 `magic veins=21`；普通 ORE 模式魔法泄漏 `0`；实开魔法探矿仪屏幕在新区块解锁符文；FTB 地图按钮可见、无 addon 报错。主创需实机验收的观感项见 addon README 末尾。
 - **之后（未做）**：低产加工链（粗矿/粉碎含杂矿→锭低比例、选矿略提）、地表指示矿苗、T1 月球（`ad_astra:moon`）三金属、坠星。
+
+## 2027-01-03：矿脉显示 / JourneyMap 小地图修复与 P2 首批迁移
+
+> 状态：AI 侧构建/启动/日志/少量位置截图冒烟通过；视觉细节与机器长流程待主创实机验收。详见 [任务文档](../docs/plans/2027-01-03-development-tasks.md)、[`gmnh-addon/README.md`](../gmnh-addon/README.md) 与 [CHANGELOG](../CHANGELOG.md)。
+
+- **矿脉显示**：`GmnhOreIconIndex` 按 `(维度,originChunk.x,z)` 归并普通 GT 矿脉；同格只显示分数最高 winner（优先主矿物权重、再总权重）；后发现的更高分矿脉先从 `oreElements` 删除旧 entry 再加新，低分/同分忽略；登录读回缓存也走同一入口。日志实测 `(12,-12) 3000006->5000011`、`(15,-9) 3000008->5000010`、`(9,-12) 3000006->4000006`。
+- **同格横向紧邻**：`GmnhMapLayout` 把同 cell 可见的 `普通矿脉 → 魔法矿脉 → 符文` 排成一行且居中；只显示一个时在中心；关层自动重排；逻辑 cell、hover/解锁不变。FTB 大地图在符文格 `(474,468)`（角色 `7580 120 7510`）可见符文与矿脉图标同行相邻。
+- **JourneyMap 小地图（真正的小地图）**：FTB minimap 关闭、JourneyMap enabled。修复 GTCEu `JourneymapRenderer` 用 `vein.center()` 与 ABGR 误当 RGBA 导致的“偏离 3×3 中心 + 只剩红色轮廓”：`JourneymapRendererMixin` redirect 到 originChunk 中心，`GmnhJourneyMapIcons` 重建正确彩色 raw-ore 图标并按材质缓存；`GmnhJourneyMapIndex` 归并并移除旧 overlay。实例 JourneyMap `ore_veins` addon 层已开启以显示矿脉标识。FTB minimap 分支也修好（小地图去 border、矿脉 scale 2.0/符文 1.5）。
+- **P2 首批迁移（主创追加）**：`GmnhMachineRules` 承接黄铜超压熔炉（4 并行、每份独立 25% 炉泪粗矿副产）与炉泪精炼塔（2..5 层→1..4 并行、蒸汽 EUt×0.5）规则；KJS 03/04 删除重复逻辑只留注册/pattern/模型/配方内容。
+- **冒烟**：构建通过；三处 `gmnh-addon-0.1.0.jar` SHA-256 = `C4F647156A04EAA38A30AE9304140D95EEBA8980ED4E41C8D07FC1633262E3BB`（70,930 bytes）；启动 `10/10 startup`、`4/4 client`、`4/4 server` 0 errors/0 warnings；addon initialized/client map hooks registered；无 InvalidInjection/addon error；3 条魔法矿脉注册；`Found 38,023 recipes (skipped 37)`、`0 failed`；登录 `runes=23 magicVeins=29`。未做/待主创：JourneyMap 缩放旋转、层开关重排、hover/tooltip、两台机器真实运行验证；自动冒烟 CI/packwiz 仍未实装。

@@ -2,73 +2,29 @@
 // 3×3×3 「黄铜超压炉壁」炉体；控制器在顶面中心；壳上可放蒸汽仓、蒸汽入/出口总线。
 // 只执行 electric_furnace（普通烧制）配方，不执行 alloy_smelter 合金配方。
 //
-// 副产物规则（主创确认）：每一份烧制（每个并行配方）独立 25% 概率额外产出 1 份炉泪粗矿。
-// 不用 Content.chance 的原因：GTCEu 7.0.2 的 ChanceLogic.OR 会把 chance 按
-// parallels × batchParallels 汇总成确定性产出（4 并行 + 25% => 每批必定 1 份，不随机）。
-// 这里自己在 recipe modifier 里按 modifiedRecipe.parallels 掷骰，把成功次数作为
-// chance == maxChance 的“必出”Content 追加（0 份就不追加）：每批 0~4 份，期望仍是
-// parallels × 25%。RecipeRunner 只把 chance < maxChance 的 Content 交给 ChanceLogic，
-// 所以这个必出 Content 不会再被并行放大。
+// 副产物/并行/蒸汽 EUt 规则（主创确认）：每份烧制独立 25% 额外产出 1 份炉泪粗矿。
+// 2027-01-03 P2 迁移：这些稳定规则已迁入 Java `gmnh.addon.GmnhMachineRules`
+// （brassOverpressureFurnaceModifier / createBrassOverpressureFurnace）；本脚本只保留
+// 机器注册、pattern、贴图模型等内容迭代部分，不再重复实现规则。
 
-const $SteamMulti = Java.loadClass('com.gregtechceu.gtceu.common.machine.multiblock.steam.SteamParallelMultiblockMachine')
 const $MultiblockPatternBuilder = Java.loadClass('com.gregtechceu.gtceu.api.multiblock.pattern.MultiblockPatternBuilder')
 const $Predicates = Java.loadClass('com.gregtechceu.gtceu.api.multiblock.Predicates')
 const $PartAbility = Java.loadClass('com.gregtechceu.gtceu.api.machine.multiblock.PartAbility')
 const $ResourceLocation = Java.loadClass('net.minecraft.resources.ResourceLocation')
 const $ItemRecipeCapability = Java.loadClass('com.gregtechceu.gtceu.api.capability.recipe.ItemRecipeCapability')
-const $Content = Java.loadClass('com.gregtechceu.gtceu.api.recipe.content.Content')
-const $ChanceLogic = Java.loadClass('com.gregtechceu.gtceu.api.recipe.chance.logic.ChanceLogic')
-const $GTValues = Java.loadClass('com.gregtechceu.gtceu.api.GTValues')
 const $Component = Java.loadClass('net.minecraft.network.chat.Component')
 const $TagKey = Java.loadClass('net.minecraft.tags.TagKey')
 const $Registries = Java.loadClass('net.minecraft.core.registries.Registries')
 const $RotationState = Java.loadClass('com.gregtechceu.gtceu.api.data.RotationState')
-const $ModifierFunction = Java.loadClass('com.gregtechceu.gtceu.api.recipe.modifier.ModifierFunction')
 const $RelativeDirection = Java.loadClass('com.gregtechceu.gtceu.api.multiblock.util.RelativeDirection')
 const $GTBlockStateProperties = Java.loadClass('com.gregtechceu.gtceu.api.block.property.GTBlockStateProperties')
 const $Direction = Java.loadClass('net.minecraft.core.Direction')
-
-// GTCEu 7.0.2 SteamEnergyRecipeHandler 的 EnergyStack.EMPTY reduce 会多加 1 amperage →
-// totalEU×2 → 蒸汽耗量翻倍。SteamParallel modifier 之后把 EUt 再乘 0.5 抵消（同炉泪塔）。
-const HALVE_STEAM_EUT = $ModifierFunction.builder().eutMultiplier(0.5).build()
-
-const GRACE_BYPRODUCT_CHANCE = 2500 // 10000 为 100%，即每份烧制 25%
-
-function addGraceByproduct(machine, recipe) {
-    let base = $SteamMulti.recipeModifier(machine, recipe)
-    return base.andThen(HALVE_STEAM_EUT).andThen(modifiedRecipe => {
-        if (modifiedRecipe == null) return null
-        let itemCap = $ItemRecipeCapability.CAP
-        let outputs = modifiedRecipe.outputs.get(itemCap)
-        if (outputs == null) {
-            outputs = new java.util.ArrayList()
-            modifiedRecipe.outputs.put(itemCap, outputs)
-        }
-        // 每个并行配方单独掷骰；成功多少份就给多少份。
-        let rolls = Math.max(1, modifiedRecipe.parallels)
-        let bonus = 0
-        for (let i = 0; i < rolls; i++) {
-            if ($GTValues.RNG.nextInt(10000) < GRACE_BYPRODUCT_CHANCE) bonus++
-        }
-        if (bonus > 0) {
-            // chance == maxChance → 必出、不经过 ChanceLogic 的并行放大。
-            let max = $ChanceLogic.getMaxChancedValue()
-            let sized = itemCap.of(Item.of('gmnh:raw_grace_ore', bonus))
-            outputs.add(new $Content(sized, max, max))
-        }
-        return modifiedRecipe
-    })
-}
+const $GmnhRules = Java.loadClass('gmnh.addon.GmnhMachineRules')
 
 StartupEvents.registry('gtceu:machine', event => {
     event.create('gtceu:gmnh_brass_overpressure_furnace', 'multiblock')
-        // Rhino 的整数字面量会被装箱为 Double，构造函数 varargs 只认 Integer；
-        // 直接传 4 会退回配置默认值 8。构造后调用 setMaxParallels(4) 才是可靠的。
-        .instanceFactory(info => {
-            const machine = new $SteamMulti(info)
-            machine.setMaxParallels(4)
-            return machine
-        })
+        // Java helper 内部 new SteamParallel + setMaxParallels(4)，避免 Rhino 装箱/重载坑。
+        .instanceFactory(info => $GmnhRules.createBrassOverpressureFurnace(info))
         .langValue('黄铜超压熔炉')
         .tooltips(
             $Component.literal('§7烧制普通配方，每份有 25% 概率额外产出炉泪粗矿')
@@ -82,7 +38,7 @@ StartupEvents.registry('gtceu:machine', event => {
         // 另外把底心 C 设为不可替换成仓室的纯炉壁（多一层防止拿仓室塞满；不影响成型）。
         .rotationState($RotationState.Y_AXIS)
         .recipeType('electric_furnace')
-        .recipeModifier((machine, recipe) => addGraceByproduct(machine, recipe))
+        .recipeModifier((machine, recipe) => $GmnhRules.brassOverpressureFurnaceModifier(machine, recipe))
         .alwaysTryModifyRecipe(true)
         .addOutputLimit($ItemRecipeCapability.CAP, 2)
         .pattern(definition => {

@@ -1,5 +1,13 @@
 # 更新日志
 
+## 2027-01-03 · 矿脉显示修复 / JourneyMap 小地图修复 / P2 首批机器规则迁 Java
+
+- **矿脉图标按 3×3 cell 归并**：普通 GT 矿脉新增 `GmnhOreIconIndex`（维度 + originChunk x/z），同格只保留含量最高 winner（分数 = 主矿物权重×1e6 + 总权重封顶）；后来发现更高分时先从 FTB `oreElements` 删除旧 entry 再放新图标，低分/同分忽略；`addMarker/removeMarker/clear` 全经过，per-player 缓存读回同样归并。JourneyMap 用 `GmnhJourneyMapIndex` + `JourneymapRendererMixin` 同口径处理。
+- **同格横向紧邻**：新增 `GmnhMapLayout`，按可见性将 `普通矿脉 → 魔法矿脉 → 符文` 排成一行（大地图世界宽度 16/16/20 blocks + gap 2，单图标偏移 0；关层自动重排）；逻辑仍归 cell 中心，hover/tooltip 不变。
+- **JourneyMap 小地图矿脉标识修复**：实机可见小地图是 JourneyMap（FTB minimap 关闭）。根因：GTCEu `JourneymapRenderer.createMarker` 用带偏移的 `vein.center()`，且 `createOreImage` 把 ABGR 像素当 RGBA 乘材质色导致只剩红色轮廓。现 redirect 到 `originChunk` 中心，并用 `GmnhJourneyMapIcons` 统一 ABGR 重做彩色 raw-ore 图标（按材质缓存）；实例 JourneyMap addon `ore_veins` 已开启复现并保持可见。FTB minimap 分支顺手修好：小地图不画 border、矿脉 scale 2.0、符文 1.5，大地图不改。
+- **P2 迁移（主创追加）**：新增 `GmnhMachineRules`；黄铜超压熔炉（4 并行、每份独立 25% 炉泪副产）与炉泪精炼塔（2..5 层→1..4 并行）的 recipe modifier、实例默认并行、蒸汽 EUt×0.5 从 03/04 KubeJS 迁入 Java；KJS 只留注册/pattern/tooltip/模型与配方内容，删除重复规则实现。
+- **验证**：addon 构建通过；build/pack/实例 `gmnh-addon-0.1.0.jar` SHA-256 均为 `C4F647156A04EAA38A30AE9304140D95EEBA8980ED4E41C8D07FC1633262E3BB`（70,930 bytes）；启动 `10/10 startup`、`4/4 client`、`4/4 server` 全 0 errors/0 warnings；addon initialized/client map hooks registered；无 InvalidInjection/addon error；3 条魔法矿脉注册；`Found 38,023 recipes (skipped 37)`、`0 failed`；登录 `runes=23 magicVeins=29`，日志出现 FTB/JourneyMap `ore icon replace cell=(12,-12) ... 3000006->5000011` 等 winner 替换。视觉、图层开关与机器长流程待主创实机验收；自动冒烟 CI/packwiz 仍未实装。
+
 ## 2027-01-02 · GMNH Addon 0.1.0（顺序 1–3 项）
 
 - 新增自研 NeoForge Java addon `gmnh-addon`（`gmnh-modpack/addon/gmnh-addon-0.1.0.jar`）：`MagicOreMode` 魔法金属专属探矿 + 普通 ORE 过滤魔法矿；探矿屏 3×3 矿点按 8 模板连线 → 解锁持久化 → 2.6s 庆祝后消失 → FTB 地图符文标记；普通 GT 矿脉自定义 `GmnhOreVeinIcon`（3×3 中心、最高含量单图标、tooltip 全部矿物）；魔法矿脉独立 `show_magic_veins` 图层与独立地图按钮。

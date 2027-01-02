@@ -11,6 +11,7 @@ import dev.ftb.mods.ftblibrary.ui.input.MouseButton;
 import dev.ftb.mods.ftblibrary.util.TooltipList;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -43,14 +44,15 @@ public class GmnhMagicVeinIcon implements MapIcon {
 
     @Override
     public Vec3 getPos(float partialTick) {
-        return pos;
+        double dx = GmnhMapLayout.offsetX(GmnhMapLayout.MAGIC, Level.OVERWORLD, originX, originZ);
+        return new Vec3(pos.x + dx, pos.y, pos.z);
     }
 
     @Override
     public double getIconScale(MapType mapType) {
         return mapType.isLargeMap()
                 ? Math.max(1.0D, ConfigHolder.INSTANCE.compat.minimap.oreIconSize / 8.0D)
-                : 1.0D;
+                : 2.0D;
     }
 
     @Override

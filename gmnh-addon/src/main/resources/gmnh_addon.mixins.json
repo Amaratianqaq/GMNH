@@ -11,7 +11,8 @@
   ],
   "client": [
     "ProspectorMapTextureMixin",
-    "LargeMapScreenMixin"
+    "LargeMapScreenMixin",
+    "JourneymapRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1

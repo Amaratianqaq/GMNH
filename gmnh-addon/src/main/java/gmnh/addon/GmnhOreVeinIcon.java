@@ -10,6 +10,8 @@ import dev.ftb.mods.ftblibrary.util.TooltipList;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.LinkedHashSet;
@@ -25,8 +27,12 @@ import java.util.Set;
  */
 public class GmnhOreVeinIcon extends OreVeinIcon {
 
-    public GmnhOreVeinIcon(Component name, com.gregtechceu.gtceu.api.data.worldgen.ores.GeneratedVeinMetadata veinMetadata) {
+    private final ResourceKey<Level> dimension;
+
+    public GmnhOreVeinIcon(Component name, com.gregtechceu.gtceu.api.data.worldgen.ores.GeneratedVeinMetadata veinMetadata,
+                           ResourceKey<Level> dimension) {
         super(name, veinMetadata);
+        this.dimension = dimension;
     }
 
     /** Highest-content mineral = getAllMaterials() is sorted by chance descending in GTCEu. */
@@ -42,20 +48,25 @@ public class GmnhOreVeinIcon extends OreVeinIcon {
 
     @Override
     public Vec3 getPos(float partialTick) {
-        return veinMetadata.originChunk().getMiddleBlockPosition(veinMetadata.center().getY()).getCenter();
+        Vec3 base = veinMetadata.originChunk().getMiddleBlockPosition(veinMetadata.center().getY()).getCenter();
+        double dx = GmnhMapLayout.offsetX(GmnhMapLayout.ORE, dimension,
+                veinMetadata.originChunk().x, veinMetadata.originChunk().z);
+        return new Vec3(base.x + dx, base.y, base.z);
     }
 
     @Override
     public double getIconScale(MapType mapType) {
         return mapType.isLargeMap()
                 ? (double) ConfigHolder.INSTANCE.compat.minimap.oreIconSize / 8.0D
-                : 1.0D;
+                : 2.0D; // 小地图：GTCEu 默认 1.0 只有 ~2-4px，实际看起来像小点/外框；放大到可辨认的矿图标
     }
 
     @Override
     public void draw(MapType mapType, GuiGraphics graphics, int x, int y, int w, int h, boolean outsideVisibleArea, int iconAlpha) {
         if (outsideVisibleArea || !isEnabled()) return;
-        GmnhMapDraw.drawRawOre(graphics, getMaterial(), x, y, w, h, veinMetadata.depleted());
+        // 小地图的 draw 在缩放 pose 内用 w=h=1 调用；若仍按 iconSize/16 画 border 会盖住整个图标
+        // （只剩红色外轮廓），因此仅大地图绘制边框，小地图直接画完整 raw-ore 图标。
+        GmnhMapDraw.drawRawOre(graphics, getMaterial(), x, y, w, h, veinMetadata.depleted(), mapType.isLargeMap());
     }
 
     @Override

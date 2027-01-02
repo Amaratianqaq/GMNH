@@ -37,6 +37,23 @@ try {
     $zip.Dispose()
 }
 
+# Extract JourneyMap API v2 (jarjar'd inside the mod jar) for compile-time access.
+$jma = @(Get-ChildItem -LiteralPath (Join-Path $Instance 'mods') | Where-Object { $_.Name -like '*journey*' })
+$jmJar = $jma[0]
+if ($jmJar) {
+    $zip = [System.IO.Compression.ZipFile]::OpenRead($jmJar.FullName)
+    try {
+        $entries = $zip.Entries | Where-Object { $_.FullName -like 'META-INF/jarjar/*.jar' }
+        foreach ($entry in $entries) {
+            $target = Join-Path $jarjarOut ([System.IO.Path]::GetFileName($entry.FullName))
+            [System.IO.Compression.ZipFileExtensions]::ExtractToFile($entry, $target, $true)
+            Write-Host "extracted journeyjar: $([System.IO.Path]::GetFileName($entry.FullName))"
+        }
+    } finally {
+        $zip.Dispose()
+    }
+}
+
 $cpParts = New-Object System.Collections.Generic.List[string]
 $cpParts.Add($stubOut)
 $cpParts.Add((Join-Path $Libs 'net\neoforged\neoforge\21.1.268\neoforge-21.1.268-client.jar'))

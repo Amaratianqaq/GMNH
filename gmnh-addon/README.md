@@ -1,13 +1,13 @@
 # gmnh-addon（GMNH Addon 0.1.0）
 
-GMNH 的**自研 NeoForge Java addon**（modId `gmnh_addon`），补上 KubeJS/Rhino 做不了的三件事：
+GMNH 的**自研 NeoForge Java addon**（modId `gmnh_addon`），补上 KubeJS/Rhino 做不了、或需要稳定/热路径/持久化的事：
 
-> 2027-01-02 起本模块被定为 README 原计划的 **GMNH Core** 的当前最小形态（暂不重命名 modId）：稳定机器/规则、mixin/AT、持久化/网络、渲染与地图钩子、性能敏感逻辑归这一层；KubeJS 只做内容快速迭代。精确基线、升级复验清单、Java/KJS 代码风格与验证门槛见 [../docs/plans/2027-01-02-baseline-tech-stack-and-code-style.md](../docs/plans/2027-01-02-baseline-tech-stack-and-code-style.md) 与 [../AGENTS.md](../AGENTS.md)。自动冒烟脚本 / packwiz / 稳定机器从 KJS 迁入仍是后续 P2/P3，不在 0.1.0 内宣称完成。
+> 2027-01-02 起本模块被定为 README 原计划的 **GMNH Core** 的当前最小形态（暂不重命名 modId）：稳定机器/规则、mixin/AT、持久化/网络、渲染与地图钩子、性能敏感逻辑归这一层；KubeJS 只做内容快速迭代。精确基线、升级复验清单、Java/KJS 代码风格与验证门槛见 [../docs/plans/2027-01-02-baseline-tech-stack-and-code-style.md](../docs/plans/2027-01-02-baseline-tech-stack-and-code-style.md) 与 [../AGENTS.md](../AGENTS.md)。**2027-01-03 已迁入 P2 第一批稳定机器规则**（黄铜超压熔炉/炉泪精炼塔的实例默认值与 recipe modifier）；自动冒烟脚本 / packwiz 仍未实装，G0/G1 完整实机与机器长流程仍待主创验收。
 
 1. **魔法金属专属探矿模式 `MagicOreMode`**
    - 继承 GTCEu `ProspectorMode`，只匹配 `gtceu:orichalcum / adamant / mithril` 的矿石方块。
    - `OreModeScanMixin` 替换普通 `ProspectorMode.ORE` 的 `scan` 实现（同一实例，仍保留 `mode == ProspectorMode.ORE` 的判定），过滤三种魔法金属。
-   - `GTClientCacheMixin` + `FTBChunksRendererMixin` 把魔法矿脉挡在普通 `ore_veins` 的发现聊天/缓存/地图之外；普通探矿仪右键矿石、地表岩也看不到魔法矿脉。
+   - `GTClientCacheMixin` + `FTBChunksRendererMixin` + `JourneymapRendererMixin` 把魔法矿脉挡在普通 `ore_veins` 的发现聊天/缓存/地图（FTB Chunks 与 JourneyMap）之外；普通探矿仪右键矿石、地表岩也看不到魔法矿脉。
    - `09_gmnh_arcane_prospector.js` 的 `ProspectorScannerBehavior` 使用 `MagicOreMode.INSTANCE`。
 
 2. **探矿仪屏幕内的星髓符文**
@@ -18,17 +18,30 @@ GMNH 的**自研 NeoForge Java addon**（modId `gmnh_addon`），补上 KubeJS/R
    - 8 模板位掩码沿用旧版：186/495/341/471/79/484/463/455；模板由中心 chunk 坐标确定性哈希分配（`RuneTemplates`）。玩家扫描进度存 `ServerPlayer.getPersistentData()` → `gmnh_magic_v2`。
    - 旧 KubeJS 9-bit 聊天进度脚本（`gmnh_star_runes.js` / `gmnh_star_runes_client.js`）已删除。
 
-3. **普通 GT 矿脉规整显示 + 魔法矿脉独立图层**
-   - `GmnhOreVeinIcon extends OreVeinIcon`（由 `FTBChunksRendererMixin` 的 `NEW` redirect 替换）：
-     - `getPos` = 原点 chunk（3×3 中心）的方块中心，而不是带随机偏移的 `vein.center()`；
-     - `getIconScale` = 大地图 `oreIconSize / 8`，小地图 1；
-     - `draw` 只画含量最高的矿物（`VeinGenerator.getAllMaterials()` 已按权重降序；取第一个）；
+3. **普通 GT 矿脉规整显示 + 魔法矿脉独立图层（2027-01-03 更新）**
+   - `GmnhOreVeinIcon extends OreVeinIcon`（`FTBChunksRendererMixin` 接管 `addMarker` 后写入 `oreElements`）：
+     - 每个 `(维度, originChunk.x, originChunk.z)` cell 只保留含量最高的一条普通矿脉（`GmnhOreIconIndex`）；含量分数优先比较矿物权重最大值、再比较总权重（`score = maxWeight*1_000_000 + min(totalWeight,999_999)`）；后来发现更高分时先从 `oreElements` 移除旧 entry 再放新图标，低分/同分不会产生第二个图标；`removeMarker`/`clear` 同步清索引；per-player 的 `readDimFile` 也走同一 `addMarker` 路径。
+     - `getPos` = 原点 chunk（3×3 中心）的方块中心，并按 `GmnhMapLayout` 与同格可见图标横向排开；
+     - `getIconScale` = 大地图 `oreIconSize / 8`，小地图 2.0；
+     - `draw` 只画含量最高的矿物（`VeinGenerator.getAllMaterials()` 已按权重降序；取第一个）；仅大地图画 border，小地图直接画 raw-ore（否则在缩放 pose 的 1×1 逻辑单位里旧 border 厚度 2 会盖住图标）；
      - `addTooltip` 标题后列出 3×3 矿脉内全部矿物种类（去重）。
    - 魔法金属矿脉由 `MagicOreMode` 扫描发现，按玩家持久化记录；FTB Chunks 单独图层显示：
      - 独立客户端配置 `gmnh_addon-client.toml` 的 `show_magic_veins`；
      - `LargeMapScreenMixin` 在 GTCEu 的 3 个地图按钮下方加一个独立按钮（不注册进 GTCEu `ButtonState`，所以不会和 `ore_veins` 互斥）；
      - `GmnhMagicVeinIcon` 在 3×3 中心画含量最高的魔法金属图标，悬浮列出各金属探测计数；`GmnhRuneMapIcon` 画已解锁符文。
-   - 客户端 map 图标列表按同步快照缓存，避免小地图每帧重复创建对象。
+   - **同格横向紧邻（`GmnhMapLayout`）**：同一 cell 的可见图标按 `普通矿脉 → 魔法矿脉 → 符文` 顺序排成一行并居中；只有一个可见时偏移 0。大地图按世界宽度 ore/magic 16 blocks、rune 20 blocks、间隙 2 blocks（与 zoom 同比例缩放，因此任意大地图缩放不重叠）；只统计 `ore_veins` 已开启且未隐藏的 winner、`show_magic_veins` 开启时的 magic/rune；关闭任一层会自动重排。位置只是显示偏移，逻辑 cell 中心、hover/tooltip、解锁判定不变。
+   - 客户端 map 图标列表按同步快照缓存；`GmnhMapLayout` 的魔法 cell 集合按 `GmnhClientState.version()` 缓存，避免小地图每帧全表扫描/新建对象。
+
+4. **JourneyMap 小地图矿脉标记修复（2027-01-03）**
+   - 本实例的可见小地图是 **JourneyMap**（`ftbchunks-client.snbt` 的 `minimap.enabled=false`；JourneyMap config enabled=true），不是 FTB Chunks minimap。之前只改 FTB `GmnhOreVeinIcon.draw`，没有修到真正的小地图。
+   - GTCEu `JourneymapRenderer.createMarker` 原先用 `oreVein.center()` 当标记位置 → 不在 3×3 中心；`createOreImage` 把 `TextureAtlasSprite.getPixelRGBA` 的 ABGR 当 RGBA 乘材质色 → 通道/alpha 错位，只显示红色外轮廓。`JourneymapRendererMixin` 将 `createMarker` 内的 `center()` redirect 到 `originChunk.getMiddleBlockPosition(center.y)`，把 `createOreImage(oreVein)` redirect 到 `GmnhJourneyMapIcons`（统一 ABGR 乘法 + secondary 混合，按材质缓存 `NativeImage`，输出正常彩色 raw-ore 图标）。
+   - `GmnhJourneyMapIndex` + `JourneymapRendererMixin` 同样按 3×3 cell 归并（先删旧 overlay 再加新），`removeMarker`/`clear` 同步清理；魔法矿脉不进入普通 JourneyMap 图层。
+   - 需要 JourneyMap 的 GTCEu 叠加层开启才能看到矿脉标记：本实例 `journeymap/config/6.0/addons/addon.gtceu.config` 的 `ore_veins.value` 已设为 `true`（原为 `false`，为了复现该问题而开启；该文件在实例配置，不在仓库内）。
+   - 另外仍修好 FTB Chunks minimap 分支（若以后启用 FTB minimap）：小地图不画 border、矿脉 scale 2.0、符文 1.5；FTB 大地图保持原 border/scale。
+
+5. **P2 第一批稳定机器规则 KJS → Java（2027-01-03）**
+   - 新增 `GmnhMachineRules`：`createBrassOverpressureFurnace`（setMaxParallels(4)）、`brassOverpressureFurnaceModifier`（GTCEu 蒸汽并行修正 → EUt×0.5 → 按 `parallels` 每份独立 25% 掷骰；成功 n 份追加 `gmnh:raw_grace_ore` n 个、`chance==maxChance` 的必出 Content，0 份不追加）；`createGraceRefiningTower`（setMaxParallels(1)）、`graceRefiningTowerModifier`（读可重复层 `getActualRepeats()` 得到 2..5 层 → setMaxParallels(clamp(layers-1,1,4)) → GTCEu 蒸汽并行修正 → EUt×0.5）。
+   - `03_gmnh_brass_overpressure_furnace.js` / `04_gmnh_grace_refining.js` 已删除重复的规则函数/常量，仅保留机器注册、pattern、tooltip、模型与配方内容；`instanceFactory`/`recipeModifier` 改调 `gmnh.addon.GmnhMachineRules`。行为与迁移前逐行等价。
 
 ## 构建 / 安装
 
@@ -41,8 +54,8 @@ pwsh -File gmnh-addon\build.ps1 -DeployToPack -Install
 ```
 
 默认路径：实例 `D:\Game\PCL\.minecraft\versions\GMNH-1.21.1`、libraries `D:\Game\PCL\.minecraft\libraries`；
-可用 `-Instance` / `-Libs` 覆盖。依赖版本：NeoForge 21.1.268、GTCEu 1.21.1-8.0.0-SNAPSHOT、FTB Chunks 2101.1.25、FTB Library 2101.1.41。
-构建脚本会把 GTCEu jar 的 `META-INF/jarjar/*`（ModularUI、Registrate、Configuration）解到 `build/jarjar` 作为编译依赖。
+可用 `-Instance` / `-Libs` 覆盖。依赖版本：NeoForge 21.1.268、GTCEu 1.21.1-8.0.0-SNAPSHOT、FTB Chunks 2101.1.25、FTB Library 2101.1.41、JourneyMap 1.21.1-6.0.11（API 2.0.0）。
+构建脚本会把 GTCEu jar 的 `META-INF/jarjar/*`（ModularUI、Registrate、Configuration）和 JourneyMap jar 的 `META-INF/jarjar/*`（API v2、common-networking、pngj）解到 `build/jarjar` 作为编译依赖。**build.ps1 必须保持纯 ASCII**（Windows PowerShell 对无 BOM 的中文注释可能吞换行，导致解析异常）。
 最终 jar 提交在 [`gmnh-modpack/addon/gmnh-addon-0.1.0.jar`](../gmnh-modpack/addon/gmnh-addon-0.1.0.jar)，实例 `mods\gmnh-addon-0.1.0.jar` 由同一文件拷贝而来。它是第一方 addon，**不写入**第三方 `mods.lock.json`（锁文件仍是 21 个第三方 mod）。
 
 ## 结构 / 关键实现
@@ -55,11 +68,16 @@ pwsh -File gmnh-addon\build.ps1 -DeployToPack -Install
 | `src/main/java/gmnh/addon/GmnhRuneData.java` | 世界级 `SavedData`（解锁集合） |
 | `src/main/java/gmnh/addon/GmnhRuneOverlay.java` | 探矿屏符文连线绘制（部分节点/完整符文/庆祝态） |
 | `src/main/java/gmnh/addon/GmnhOreVeinIcon.java` / `GmnhMagicVeinIcon.java` / `GmnhRuneMapIcon.java` | 三类自定义 FTB `MapIcon` |
+| `src/main/java/gmnh/addon/GmnhOreIconIndex.java` / `GmnhJourneyMapIndex.java` | 普通 GT 矿脉按 3×3 cell 的 winner 索引（FTB `oreElements` / JourneyMap markers） |
+| `src/main/java/gmnh/addon/GmnhMapLayout.java` | 同 cell 可见图标横向排开的位置计算（ore → magic → rune） |
+| `src/main/java/gmnh/addon/GmnhMapDraw.java` | raw-ore 图标绘制（border 可由调用方关闭，小地图不画 border） |
+| `src/main/java/gmnh/addon/GmnhJourneyMapIcons.java` | JourneyMap 正确 ABGR 的 raw-ore `NativeImage`（按材质缓存） |
+| `src/main/java/gmnh/addon/GmnhMachineRules.java` | 黄铜超压熔炉/炉泪精炼塔的稳定 Java 规则（实例默认值、并行、概率副产、蒸汽 EUt 修正） |
 | `src/main/java/gmnh/addon/GmnhOreVeinFactory.java` | KubeJS 建矿脉时绕过 Rhino 重载歧义的 Java 配置入口 |
-| `src/main/java/gmnh/addon/mixin/` | `OreModeScanMixin`、`ProspectorMapHandlerMixin`、`ProspectorMapTextureMixin`、`LargeMapScreenMixin`、`FTBChunksRendererMixin`、`GTClientCacheMixin` |
+| `src/main/java/gmnh/addon/mixin/` | `OreModeScanMixin`、`ProspectorMapHandlerMixin`、`ProspectorMapTextureMixin`、`LargeMapScreenMixin`、`FTBChunksRendererMixin`、`GTClientCacheMixin`、`JourneymapRendererMixin` |
 | `src/main/java-stub/.../ProspectorMode.java` | **仅编译用 stub**，不打包。真实构造器包级私有 |
 | `src/main/resources/META-INF/accesstransformer.cfg` | 运行时把 `ProspectorMode(String,int)` 构造器放宽为 public |
-| `src/main/resources/gmnh_addon.mixins.json` | 6 个 mixin 配置（client 2 个 + common 4 个） |
+| `src/main/resources/gmnh_addon.mixins.json` | 7 个 mixin 配置（client 3 个 + common 4 个） |
 
 ### 为什么有 stub + AT
 
@@ -76,7 +94,7 @@ pwsh -File gmnh-addon\build.ps1 -DeployToPack -Install
 - **Rhino 重载歧义**：`veinedVeinGenerator` 的 `oreBlock(Material,int)` / `oreBlock(BlockState,int)` 以及 `VeinBlockDefinition` 构造器在 Rhino 里都报 ambiguous（即使传 Material 或 BlockState）。改由 Java `GmnhOreVeinFactory.configureVeined(g, name)` 设置。
 - **普通 ORE 过滤已验证**：冒烟 `GmnhOreFilter.countMagicViaOreMode` 对真实魔法矿 chunk 返回 0；普通探矿屏侧栏只列非魔法矿。
 - **客户端验证**：获得 `gmnh:arcane_prospector` 后右键打开同款 ModularUI；在刚生成的魔法矿脉中心格打开屏幕 → 自动扫描 25 chunk → 解锁符文日志；已解锁格再次打开屏幕，符文隐藏；FTB 大地图正常打开、左侧新增独立符文按钮、无 addon 报错。
-- 测试存档被冒烟写入 21 个已解锁符文 / 27 条玩家已发现魔法脉（都在远区块 300–600 附近）；玩家已传送回出生点附近 `12.5 118 186.5`。
+- 测试存档被冒烟写入（2027-01-02 时为 21/27；2027-01-03 最终登录读回 **23 个已解锁符文 / 29 条已发现魔法脉**，都在远区块 300–600 附近；玩家 2027-01-03 冒烟时位于 `180 120 -184` 附近，曾传送到 `7580 120 7510` 看符文相邻显示）。
 
 ### 需主创实机确认的观感项（AI 不擅长）
 
@@ -84,3 +102,14 @@ pwsh -File gmnh-addon\build.ps1 -DeployToPack -Install
 - 普通矿脉新图标是否在 3×3 正中、只显示含量最高矿物、悬浮列出全部矿物；
 - 魔法图层按钮的位置、图标、开/关工具条，以及魔法矿脉/符文标记在小地图与大地图上的观感；
 - 长线游玩：新世界找魔法矿脉 → 开屏扫描 → 看到符文 → 解锁 → 地图标记出现的完整体验（当前冒烟用远区块 + 脚本模拟/实开屏幕，非正式新世界开局）。
+
+## 2027-01-03 冒烟记录（显示层修复 + P2 首批规则迁移）
+
+- **最终构建**：`gmnh-addon\build\gmnh-addon-0.1.0.jar` = 70,930 bytes，SHA-256 `C4F647156A04EAA38A30AE9304140D95EEBA8980ED4E41C8D07FC1633262E3BB`；build / `gmnh-modpack/addon` / 实例 `mods` 三处一致。`build.ps1 -DeployToPack -Install` 成功，JourneyMap API jarjar 也进入编译 classpath。
+- **启动**：KubeJS startup `Loaded 10/10 ... 0 errors and 0 warnings`；client `Loaded 4/4 ... 0 errors and 0 warnings`；server `Loaded 4/4 ... 0 errors and 0 warnings`；addon `initialized`、`client map hooks registered`；日志无 `InvalidInjection`/addon error。3 条魔法矿脉注册日志（orichalcum/adamant/mithril）正常；`Found 38,023 recipes (skipped 37)`，`0 failed recipes`。
+- **登录回归**：`map sync (login) ... runes=23 magicVeins=29`；旧存档 per-player 缓存读回时自动走归并，日志连续出现 FTB 与 JourneyMap 的 winner 替换：
+  - `ore icon replace cell=(12,-12) old=ore_veins@[198,14,-184] new=ore_veins@[198,-20,-192] score=3000006->5000011`；`journey ore icon replace ...` 同格同样替换；
+  - `cell=(15,-9) 3000008->5000010`、`cell=(9,-12) 3000006->4000006` 同样只保留一个 winner。
+- **JourneyMap 小地图**：把实例 JourneyMap GT addon 的 `ore_veins` 打开后复现“红色外轮廓”；修复后同位置（玩家 `180 120 -184`，目标 cell origin `(12,-12)` 中心 `x=200.5,z=-183.5`）小地图在玩家正东 20 blocks 处显示正常的灰/橙色 raw-ore 图标（不再是红轮廓，位置回到 3×3 中心）。`ore_veins` 实例配置现保持开启。
+- **FTB 大地图**：玩家 `7580 120 7510` 打开 M，旧档符文格 `(474,468)` 附近可见符文/魔法矿脉同行横向相邻，无堆叠（截图核对了行内图标）；普通 GT 矿在 `(12,-12)` 只显示 winner 一个图标。
+- **待主创实机验收**：JourneyMap 放大/缩小/旋转/开关 `ore_veins`；FTB 大地图开关 `ore_veins`/魔法图层后的重排与 hover/tooltip；黄铜超压熔炉与炉泪精炼塔实际运行（4 并行/概率副产 25% 每份独立、2..5 层→1..4 并行、蒸汽耗量）——AI 本轮只完成构建/启动/日志/位置截图级冒烟，机器规则是逐行等价迁移，未跑长流程产线。

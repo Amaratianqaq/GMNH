@@ -17,7 +17,17 @@ public final class GmnhMapDraw {
 
     private GmnhMapDraw() {}
 
+    /** 不画边框（魔法矿脉图标/旧调用）的 raw-ore 绘制。 */
     public static void drawRawOre(GuiGraphics graphics, Material material, int x, int y, int w, int h, boolean depleted) {
+        drawRawOre(graphics, material, x, y, w, h, depleted, false);
+    }
+
+    /**
+     * @param border 是否绘制边框。小地图（MapType.MINIMAP）的 pose 把 1×1 逻辑单位放大到几像素，
+     *               旧代码用 iconSize/16=2 个逻辑单位画边框会盖住整个图标，只剩外轮廓；小地图应传 false。
+     */
+    public static void drawRawOre(GuiGraphics graphics, Material material, int x, int y, int w, int h,
+                                  boolean depleted, boolean border) {
         if (material == null) return;
         int iconSize = ConfigHolder.INSTANCE.compat.minimap.oreIconSize;
         int color = material.getMaterialARGB();
@@ -28,7 +38,7 @@ public final class GmnhMapDraw {
         }
         int borderColor = ConfigHolder.INSTANCE.compat.minimap.getBorderColor(color | 0xFF000000);
         int thickness = Math.max(1, iconSize / 16);
-        if ((borderColor & 0xFF000000) != 0) {
+        if (border && (borderColor & 0xFF000000) != 0) {
             graphics.fill(x, y, x + w, y + h + thickness, borderColor);
             graphics.fill(x, y - thickness, x + w, y + h + thickness, borderColor);
             graphics.fill(x, y, x + w + thickness, y + h, borderColor);
