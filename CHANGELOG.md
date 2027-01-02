@@ -1,5 +1,10 @@
 # 更新日志
 
+## 2027-01-03 · 修复机器名汉化缺失（KubeJS lang namespace）
+
+- `client_scripts/gmnh_machine_lang.js` 初版调用 `event.add(key, value)` 两参重载；KubeJS 会把命名空间默认成 `minecraft`，导致 `gtceu:` 机器名键查不到（验收反馈“机器名汉化缺失”的直接原因）。
+- 改为三参 `event.add('gtceu', key, value)`，zh_cn/en_us 各 5 个机器显示名。临时客户端 probe 实测 `Component.translatable(...).getString()` 5 个名称全部返回正确中文（黄铜超压熔炉/炉泪精炼塔/黄铜蒸汽输入总线/黄铜蒸汽输出总线/黄铜蒸汽输入仓）；probe 用完已删除，最终干净重启 KubeJS 6/6 startup、2/2 client、2/2 server 全 0 errors/0 warnings。jar 不变，仍为 95,169 bytes / SHA-256 `2396AA43BD71060519E838AA405A1B0CCB419F1CB6C49446BC2B7FD295AF7F6A`。
+
 ## 2027-01-03 · P2 第三批：整机注册 / pattern / 运行时模型生成迁 Java
 
 - **整机注册 `/ pattern` 全部迁到 Java（`edea66d`）**：新增 `GmnhMachines`，通过 GTCEu `GTRegistration.REGISTRATE` 注册 `gmnh_grace_refining` 配方类型、`gtceu:gmnh_brass_overpressure_furnace`、`gtceu:hp_gmnh_grace_refining_tower`、`gtceu:hp_gmnh_brass_steam_{input_bus,output_bus,input_hatch}`；ID/命名空间/pattern/rotation/tooltip/模型/规则调用逐项保持。删除 `00_gmnh_overlay_tracking.js`、`03_gmnh_brass_overpressure_furnace.js`、`04_gmnh_grace_refining.js`、`06_gmnh_brass_steam_parts.js`（325 行 KJS startup）。

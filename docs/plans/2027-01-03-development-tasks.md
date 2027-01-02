@@ -177,3 +177,9 @@
 - client 1 个 GMNH 脚本：`gmnh_machine_lang.js`（仅机器显示名）；server 2 个：`gmnh_magic_veins.js`（矿脉数值内容）、`gmnh_g1_recipes.js`（配方删改）。
 - 无机器注册、pattern、tick、网络、状态、渲染/模型逻辑留在 KJS；`gmnh-core` 就是现有 `gmnh-addon`，无第二工程。
 - **待主创实机验收**：Java 注册后的机器成型/朝向/模型/贴图/配方类型 GUI、黄铜炉与炉泪塔真实运行（4 并行/每份独立 25% 副产/层数→并行/蒸汽 EUt×0.5）、以及前两批空罐拆除/结构检测器右键粒子/bloom 残留/地图按钮与图层开关。自动冒烟 CI、packwiz 仍未实装；未开新内容。
+
+### N. 验收反馈修复：机器名汉化缺失（2027-01-03）
+
+- 主创验收反馈：第三批 Java 注册后机器可正常使用，但机器中文名缺失。定位：`gmnh_machine_lang.js` 用了 `ClientEvents.lang` 的**两参** `event.add(key, value)`，KubeJS 内部固定按 `"minecraft"` 命名空间写入；机器名键实际属于 `gtceu` 命名空间（`block.gtceu.*`），因此查不到翻译。
+- 修复：`zh_cn`/`en_us` 各 5 个键全部改成三参 `event.add('gtceu', key, value)`。临时客户端 probe（已删除）调用 `Component.translatable(key).getString()` 日志实测：`黄铜超压熔炉`、`炉泪精炼塔`、`黄铜蒸汽输入总线`、`黄铜蒸汽输出总线`、`黄铜蒸汽输入仓` 全部正确解析。
+- 最终干净重启（无 probe）：KubeJS startup `6/6`、client `2/2`、server `2/2` 全 0 errors/0 warnings；addon 日志 `machines registered (Java)`、`tracked 20`、`generated runtime models for 5 Java machines`，无 InvalidInjection/addon error。jar 未变：95,169 bytes / SHA-256 `2396AA43BD71060519E838AA405A1B0CCB419F1CB6C49446BC2B7FD295AF7F6A`。

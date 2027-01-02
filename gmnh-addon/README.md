@@ -165,3 +165,9 @@ pwsh -File gmnh-addon\build.ps1 -DeployToPack -Install
 - **最终干净启动**：KubeJS startup `6/6`、client `2/2`（GMNH 只剩语言 `gmnh_machine_lang.js` + KJS 自带 `main.js`）、server `2/2`，全部 0 errors / 0 warnings；addon `machines registered (Java): 2 multiblocks + 3 steam parts, recipe type gmnh_grace_refining`、`initialized`、`tracked 20 ...`、`generated runtime models for 5 Java machines`、`client map hooks registered`、`layer buttons synced: 2`；无 InvalidInjection/addon error；3 条魔法矿脉注册；`Found 38,023 recipes (skipped 37)`、`0 failed recipes`；登录 `map sync (login) ... runes=48 magicVeins=58`（主创验收后存档当前计数）。
 - **少量 CUA 核对**：玩家在 `26 37 105` 附近截图可见黄铜超压熔炉、炉泪精炼塔、黄铜蒸汽部件仍正常渲染（模型/overlay 未丢失）。
 - **剩余 KJS（全部为内容/本地化）**：startup `02/05/07/08/09/10`（物品/方块/材质/道具注册）、client `gmnh_machine_lang.js`（名称本地化）、server `gmnh_magic_veins.js`（矿脉数值）与 `gmnh_g1_recipes.js`（配方删改）。无机器注册/pattern/tick/网络/状态/渲染钩子。**待主创实机验收**：Java 注册后机器成型/朝向/模型贴图、黄铜炉/炉泪塔真实运行与配方类型 GUI；前两批空罐/结构检测器/bloom/地图按钮等实机项；自动冒烟 CI/packwiz 仍未实装。
+
+### 机器名汉化修复（2027-01-03）
+
+- **根因**：`gmnh_machine_lang.js` 初版用了 `ClientEvents.lang` 的两参 `event.add(key, value)`；KubeJS 该重载把命名空间硬编码为 `minecraft`（javap：`add(String,String)` → `add("minecraft", key, value)`），而 5 个机器名键属于 `gtceu` 命名空间 → 游戏里查不到中文名。
+- **修复**：改用三参 `event.add('gtceu', key, value)`（zh_cn / en_us 各 5 个键）。临时客户端 probe（`zz_gmnh_lang_probe.js`，用后已删）实测 `Component.translatable(...).getString()` 输出：`block.gtceu.gmnh_brass_overpressure_furnace => 黄铜超压熔炉`、`block.gtceu.hp_gmnh_grace_refining_tower => 炉泪精炼塔`、`block.gtceu.hp_gmnh_brass_steam_input_bus => 黄铜蒸汽输入总线`、`block.gtceu.hp_gmnh_brass_steam_output_bus => 黄铜蒸汽输出总线`、`block.gtceu.hp_gmnh_brass_steam_input_hatch => 黄铜蒸汽输入仓`。
+- **最终干净重启**（probe 已删）：KubeJS startup 6/6、client 2/2、server 2/2 全部 0 errors/0 warnings；jar 不变（95,169 bytes，SHA-256 `2396AA43BD71060519E838AA405A1B0CCB419F1CB6C49446BC2B7FD295AF7F6A`）。
